@@ -102,6 +102,20 @@ def test_json_api_rejects_empty_body(client):
     assert "error" in response.get_json()
 
 
+@pytest.mark.parametrize("body", [[1, 2], "hello", 3])
+def test_json_api_rejects_non_object_body(client, body):
+    response = client.post("/api/predict", json=body)
+    assert response.status_code == 422
+    assert "error" in response.get_json()
+
+
+@pytest.mark.parametrize("body", [[1, 2], "hello", 3])
+def test_analyze_media_rejects_non_object_body(client, body):
+    response = client.post("/api/analyze-media", json=body)
+    assert response.status_code == 422
+    assert "error" in response.get_json()
+
+
 def test_unknown_api_route_returns_json_404(client):
     response = client.get("/api/does-not-exist")
     assert response.status_code == 404

@@ -52,3 +52,11 @@ def test_health_lists_ai_engine(client):
 def test_home_page_mentions_ai_text_check(client):
     response = client.get("/")
     assert b"AI-text check" in response.data
+
+
+@pytest.mark.parametrize("body", [[1, 2], "x", 3])
+def test_api_routes_reject_non_object_json_body(client, body):
+    for path in ("/api/predict", "/api/analyze-media"):
+        response = client.post(path, json=body)
+        assert response.status_code == 422
+        assert "error" in response.get_json()

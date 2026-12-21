@@ -333,6 +333,16 @@ def _save_audit(
     return record
 
 
+def _json_object_body() -> dict | None:
+    """Return the parsed JSON body when it is an object (or empty/absent)."""
+    raw = request.get_json(silent=True)
+    if raw is None:
+        return {}
+    if isinstance(raw, dict):
+        return raw
+    return None
+
+
 def _error_response(message: str, *, json_response: bool, status: int = 422, method: str = "Input check"):
     if json_response:
         return jsonify({"error": message}), status
@@ -376,7 +386,9 @@ def _handle(
         return render_template("error.html", code=413, message=message), 413
 
     if json_response:
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object_body()
+        if payload is None:
+            return _error_response("JSON body must be an object.", json_response=json_response)
         url_input = normalize_whitespace(str(payload.get("url", "")))
         text_input = normalize_whitespace(str(payload.get("text", "")))
     else:
@@ -481,7 +493,11 @@ def _handle_media(
         content_type = upload.mimetype or ""
         data = upload.read()
     else:
-        payload = request.get_json(silent=True) or {}
+        payload = _json_object_body()
+        if payload is None:
+            return _media_error(
+                "JSON body must be an object.", json_response=json_response, status=422
+            )
         filename = str(payload.get("filename", "upload.bin"))
         content_type = str(payload.get("content_type", ""))
         encoded = payload.get("data_base64") or payload.get("data") or ""
