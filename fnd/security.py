@@ -48,7 +48,8 @@ def key_is_valid(provided: str, expected: tuple[str, ...]) -> bool:
         return True
     if not provided:
         return False
-    return any(hmac.compare_digest(provided, key) for key in expected)
+    supplied = provided.encode("utf-8")
+    return any(hmac.compare_digest(supplied, key.encode("utf-8")) for key in expected)
 
 
 class RateLimiter:
