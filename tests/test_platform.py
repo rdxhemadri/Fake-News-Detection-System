@@ -210,6 +210,19 @@ def test_api_key_and_rate_limit_headers():
     assert third.remaining == 0
 
 
+def test_non_ascii_api_key_is_rejected_without_server_error():
+    assert key_is_valid("é", ("secret-key",)) is False
+    assert key_is_valid("x" * 4096, ("secret-key",)) is False
+    assert key_is_valid("secret-key", ("secret-key",)) is True
+
+    settings = Settings(enable_web_check=False, api_keys=("secret-key",))
+    app = create_app(settings, detector=Detector(settings, transformer=FakeModel("Real", 90.0)))
+    app.config.update(TESTING=False)
+    client = app.test_client()
+    response = client.post("/api/predict", json={"text": NEWS}, headers={"X-API-Key": "é"})
+    assert response.status_code == 401
+
+
 def test_api_protection_and_audit_endpoint():
     settings = Settings(
         enable_web_check=False,
