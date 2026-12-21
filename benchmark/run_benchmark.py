@@ -8,6 +8,7 @@ Usage::
 
     python benchmark/run_benchmark.py
     python benchmark/run_benchmark.py --skip-web
+    python benchmark/run_benchmark.py --format markdown > benchmark-table.md
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import platform
 import sys
 import time
 from datetime import datetime, timezone
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -134,6 +136,40 @@ def summarize(results: list[dict]) -> dict:
     return summary
 
 
+def _markdown_cell(value: object) -> str:
+    # Keep every value on a single line and keep literal pipes inside the cell.
+    return escape(" ".join(str(value).split())).replace("\\", "&#92;").replace("|", "&#124;")
+
+
+def _markdown_table(results: list[dict]) -> str:
+    lines = [
+        "| ID | Expected | Web check | RoBERTa | TF-IDF | Full pipeline |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in results:
+        roberta = _markdown_cell(_cell(row["transformer"]))
+        if _is_confident_wrong(row, row):
+            roberta = "**WRONG** " + roberta
+        pipeline = row["pipeline"]
+        if pipeline.get("label"):
+            label = pipeline["label"]
+            confidence = pipeline.get("confidence")
+            method = pipeline.get("method")
+            pipeline_cell = f"{label} ({confidence}%, {method})"
+        else:
+            pipeline_cell = f"- ({pipeline.get('note') or 'no answer'})"
+        cells = (
+            _markdown_cell(row["id"]),
+            _markdown_cell(row["expected"]),
+            _markdown_cell(_cell(row["web"])),
+            roberta,
+            _markdown_cell(_cell(row["legacy"])),
+            _markdown_cell(pipeline_cell),
+        )
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def build_report(payload: dict) -> str:
     results = payload["results"]
     summary = payload["summary"]
@@ -221,21 +257,7 @@ def build_report(payload: dict) -> str:
     add("that decided (`method`). A warning mark means RoBERTa was >= 99.95%")
     add("confident and wrong by the scoring above.")
     add("")
-    add("| ID | Expected | Web check | RoBERTa | TF-IDF | Full pipeline |")
-    add("| --- | --- | --- | --- | --- | --- |")
-    for row in results:
-        roberta = _cell(row["transformer"])
-        if _is_confident_wrong(row, row):
-            roberta = "**WRONG** " + roberta
-        pipeline = row["pipeline"]
-        if pipeline.get("label"):
-            pipeline_cell = f"{pipeline['label']} ({pipeline.get('confidence')}%, {pipeline.get('method')})"
-        else:
-            pipeline_cell = f"- ({pipeline.get('note') or 'no answer'})"
-        add(
-            f"| {row['id']} | {row['expected']} | {_cell(row['web'])} | "
-            f"{roberta} | {_cell(row['legacy'])} | {pipeline_cell} |"
-        )
+    add(_markdown_table(results))
     add("")
     add("## Notes")
     add("")
@@ -289,6 +311,12 @@ def main(argv=None) -> int:
     )
     parser.add_argument(
         "--limit", type=int, default=0, help="Only run the first N items (0 = all)"
+    )
+    parser.add_argument(
+        "--format",
+        choices=("console", "markdown"),
+        default="console",
+        help="Print a paste-ready Markdown table instead of the console summary",
     )
     args = parser.parse_args(argv)
 
@@ -374,6 +402,7 @@ def main(argv=None) -> int:
         print(
             f"[{index:02d}/{len(items)}] {item['id']} {item['category']:<6} "
             f"pipeline={pipeline_result.get('label')} ({mark})",
+            file=sys.stderr if args.format == "markdown" else sys.stdout,
             flush=True,
         )
 
@@ -406,6 +435,10 @@ def main(argv=None) -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     args.report.write_text(build_report(payload), encoding="utf-8")
+
+    if args.format == "markdown":
+        print(_markdown_table(results))
+        return 0
 
     print("\nSummary")
     for stage in STAGES:
