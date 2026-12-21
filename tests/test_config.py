@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import re
+from pathlib import Path
 
 from fnd import config
 from fnd.config import Settings, load_dotenv
@@ -63,3 +65,15 @@ def test_dotenv_can_be_disabled(tmp_path, monkeypatch):
     env_file.write_text("FND_DOTENV_DISABLED_KEY=1\n", encoding="utf-8")
     assert load_dotenv(env_file) == {}
     assert "FND_DOTENV_DISABLED_KEY" not in os.environ
+
+
+def test_env_example_documents_all_config_settings():
+    root = Path(__file__).resolve().parents[1]
+    config_text = (root / "fnd" / "config.py").read_text(encoding="utf-8")
+    env_example_text = (root / ".env.example").read_text(encoding="utf-8")
+
+    config_keys = set(re.findall(r"\bFND_[A-Z0-9_]+\b", config_text))
+    env_keys = set(re.findall(r"\bFND_[A-Z0-9_]+\b", env_example_text))
+
+    missing = sorted(config_keys - env_keys)
+    assert not missing, f"Missing FND_* settings in .env.example: {missing}"
