@@ -41,8 +41,11 @@ EVIDENCE_STANCES: tuple[str, ...] = (
 _SATIRE_PATTERNS: tuple[tuple[re.Pattern[str], float], ...] = (
     (
         re.compile(
-            r"\b(satire|satirical|parody|spoof|fictional|not real|humou?r|"
-            r"faking news|beaverton|babylon bee|reductress|the onion (?:reports|reported|satire))\b",
+            # A report can discuss satire or debunk a story without being satire itself.
+            r"^\[(?:satire|parody|spoof|humou?r)\]|"
+            r"^(?:satire|parody|spoof|humou?r)(?=:|$)|"
+            r"^this(?: article| story| post| piece)? is (?:satire|satirical|a parody|a spoof)\b|"
+            r"\b(faking news|beaverton|babylon bee|reductress|the onion (?:reports|reported|satire))\b",
             re.IGNORECASE,
         ),
         0.65,
