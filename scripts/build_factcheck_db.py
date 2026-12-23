@@ -22,6 +22,7 @@ import argparse
 import json
 import sys
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,17 +46,25 @@ def _download(url: str, target: Path) -> None:
                     handle.write(chunk)
 
 
-def _load_with_ijson(path: Path) -> dict:
-    import ijson  # noqa: PLC0415 - optional streaming parser
+def _load_feed(path: Path) -> Iterator[dict]:
+    try:
+        import ijson  # noqa: PLC0415 - optional streaming parser
+    except ImportError:
+        pass
+    else:
+        with path.open("rb") as handle:
+            elements = ijson.items(handle, "dataFeedElement.item")
+            for first in elements:
+                yield first
+                yield from elements
+                return
 
-    elements = []
-    with path.open("rb") as handle:
-        for item in ijson.items(handle, "dataFeedElement.item"):
-            if isinstance(item, list):
-                elements.extend(item)
-            elif isinstance(item, dict):
-                elements.append(item)
-    return {"dataFeedElement": [{"item": element} for element in elements]}
+    with path.open(encoding="utf-8") as handle:
+        feed = json.load(handle)
+    if isinstance(feed, dict):
+        yield from feed.get("dataFeedElement", [feed]) or []
+    elif isinstance(feed, list):
+        yield from feed
 
 
 def main() -> int:
@@ -77,11 +86,7 @@ def main() -> int:
             _download(args.url, feed_path)
         else:
             feed_path = Path(args.feed)
-        try:
-            feed = _load_with_ijson(feed_path)
-        except Exception:  # noqa: BLE001 - ijson is optional
-            feed = json.loads(feed_path.read_text(encoding="utf-8"))
-        count = factcheck_index.build_index(feed, args.db)
+        count = factcheck_index.build_index(_load_feed(feed_path), args.db)
         print(f"Indexed {count} ClaimReview items into {args.db}")
         return 0
     finally:
