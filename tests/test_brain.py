@@ -804,6 +804,29 @@ def test_brain_status_and_route(clean_env):
     assert body["primary"]["provider"] == "ollama"
 
 
+def test_tool_availability_follows_local_index(tmp_path):
+    from fnd.brain.tools import Tool, ToolRegistry
+
+    index_path = tmp_path / "index.txt"
+    registry = ToolRegistry([
+        Tool(
+            name="read_index",
+            description="Read the local index",
+            parameters={"type": "object", "properties": {}},
+            handler=lambda: index_path.read_text(encoding="utf-8"),
+            available=index_path.is_file,
+        )
+    ])
+
+    assert registry.schemas() == []
+    index_path.write_text("local result", encoding="utf-8")
+    assert [schema["function"]["name"] for schema in registry.schemas()] == ["read_index"]
+    assert json.loads(registry.execute("read_index")) == "local result"
+
+    index_path.unlink()
+    assert json.loads(registry.execute("read_index")) == {"error": "tool unavailable: read_index"}
+
+
 def test_cli_providers_and_status(clean_env, capsys):
     assert brain_main(["providers"]) == 0
     out = capsys.readouterr().out
