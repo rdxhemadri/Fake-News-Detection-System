@@ -11,6 +11,7 @@ Ambiguous search results return ``None`` so the next stage gets the final say.
 from __future__ import annotations
 
 import hashlib
+import importlib
 import logging
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -83,10 +84,14 @@ def _matches(domain: str, candidates: Sequence[str]) -> bool:
     return any(domain == item or domain.endswith("." + item) for item in candidates)
 
 
+def _load_ddgs() -> type:
+    return importlib.import_module("ddgs").DDGS
+
+
 def default_search(query: str, max_results: int) -> list[dict]:
     """Run a web search with ``ddgs``. Returns [] when the package is missing."""
     try:
-        from ddgs import DDGS
+        DDGS = _load_ddgs()
     except Exception as exc:  # noqa: BLE001 - optional dependency
         logger.error("ddgs is not installed, live check disabled: %s", exc)
         return []
@@ -119,6 +124,19 @@ class WebChecker:
         else:
             self.gatekeeper = None
         self.fallback = HeuristicSystemOne()
+
+    def status(self) -> str:
+        """Check the local search dependency without contacting a search provider."""
+        if self.search is not default_search:
+            return "enabled"
+        try:
+            return "ready" if callable(_load_ddgs()) else "missing"
+        except Exception as exc:
+            logger.debug("Search backend unavailable: %s", exc)
+            return "missing"
+
+    def __call__(self, text: str) -> WebResult | None:
+        return self.check(text)
 
     def check(self, text: str) -> WebResult | None:
         """Return a verdict backed by evidence, or ``None`` when unclear."""
