@@ -5,6 +5,30 @@ from fnd.config import Settings
 from fnd.media import analyze_media
 
 
+def _mp4_header(brand: bytes) -> bytes:
+    return b"\x00\x00\x00\x18ftyp" + brand + b"\x00\x00\x00\x00"
+
+
+def test_classify_mp4_audio_brands_without_content_type():
+    assert media.classify_media_type("voice.m4a", _mp4_header(b"M4A ")) == "audio"
+    assert media.classify_media_type("book.m4b", _mp4_header(b"M4B ")) == "audio"
+    assert media.classify_media_type("recording", _mp4_header(b"M4A ")) == "audio"
+
+
+def test_classify_audio_suffix_in_generic_mp4_container():
+    assert media.classify_media_type("voice.M4A", _mp4_header(b"mp42")) == "audio"
+    assert media.classify_media_type("voice.aac", _mp4_header(b"isom")) == "audio"
+    assert media.classify_media_type("voice.m4a", _mp4_header(b"M4A "), "audio/mp4") == "audio"
+
+
+def test_classify_mp4_video_and_other_media():
+    assert media.classify_media_type("clip.mp4", _mp4_header(b"isom")) == "video"
+    assert media.classify_media_type("clip.mp4", _mp4_header(b"mp42")) == "video"
+    assert media.classify_media_type("unknown", _mp4_header(b"isom")) == "video"
+    assert media.classify_media_type("picture.m4a", b"GIF89a") == "image"
+    assert media.classify_media_type("clip.m4a", _mp4_header(b"isom"), "video/mp4") == "video"
+
+
 def test_label_matching_is_token_aware():
     assert media._label_is_ai("AI-generated") is True
     assert media._label_is_ai("fake") is True

@@ -59,6 +59,13 @@ def classify_media_type(filename: str, data: bytes, content_type: str = "") -> s
     if prefix[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image"
     if b"ftyp" in prefix[4:12]:
+        # An MP4 container does not necessarily contain video. Recognise its
+        # audio-specific major brands and use the filename for generic brands.
+        suffix = Path(filename or "").suffix.lower()
+        if prefix[4:8] == b"ftyp" and prefix[8:12] in {b"M4A ", b"M4B "}:
+            return "audio"
+        if suffix in {".m4a", ".m4b", ".aac"}:
+            return "audio"
         return "video"
     if prefix[:4] == b"\x1a\x45\xdf\xa3":
         return "video"
