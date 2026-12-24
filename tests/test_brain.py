@@ -825,6 +825,29 @@ def test_cli_test_reports_failure_without_server(clean_env, monkeypatch, capsys)
     assert "FAILED" in capsys.readouterr().err
 
 
+def test_saved_message_search_indexes_existing_and_new_messages(tmp_path, clean_env, monkeypatch, capsys):
+    from fnd.brain.cli import main
+    from fnd.brain.sessions import SessionStore
+
+    db = str(tmp_path / "sessions.sqlite")
+    monkeypatch.setenv("FND_BRAIN_SESSION_DB", db)
+    store = SessionStore(db)
+    store.ensure_session("first")
+    store.save_message("first", "user", "The local index contains published claims.")
+    assert main(["sessions", "--search", "local index"]) == 0
+    assert [row["session_id"] for row in json.loads(capsys.readouterr().out)] == ["first"]
+
+    store.ensure_session("second")
+    store.save_message("second", "assistant", "The local index is available.")
+    assert len(store.search("local index")) == 2
+    assert len(store.search('"local index"')) == 2
+    assert len(store.search("local index", limit=1)) == 1
+    assert store.search("index OR published") == []
+
+    store.delete("first")
+    assert [row["session_id"] for row in store.search("local index")] == ["second"]
+
+
 def test_session_store_roundtrip_extra_fields(tmp_path: Path):
     store = SessionStore(str(tmp_path / "nested" / "sessions.db"))
     store.ensure_session("s1", title="My check")

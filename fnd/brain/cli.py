@@ -133,7 +133,8 @@ def cmd_sessions(args) -> int:
     if store is None:
         print("Set FND_BRAIN_SESSION_DB to keep sessions.", file=sys.stderr)
         return 1
-    print(json.dumps(store.list_sessions(), indent=2))
+    rows = store.list_sessions() if args.search is None else store.search(args.search)
+    print(json.dumps(rows, indent=2, ensure_ascii=False))
     return 0
 
 
@@ -158,7 +159,9 @@ def build_parser() -> argparse.ArgumentParser:
     aux = sub.add_parser("aux", help="Run one auxiliary text task")
     aux.add_argument("prompt")
     aux.set_defaults(func=cmd_aux)
-    sub.add_parser("sessions", help="List saved brain sessions").set_defaults(func=cmd_sessions)
+    sessions = sub.add_parser("sessions", help="List or search saved brain sessions")
+    sessions.add_argument("--search", metavar="PHRASE", help="Find a phrase in saved messages")
+    sessions.set_defaults(func=cmd_sessions)
     return parser
 
 
