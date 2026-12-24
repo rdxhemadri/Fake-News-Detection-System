@@ -17,7 +17,7 @@ import json
 import logging
 import re
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from .text_utils import normalize_whitespace, similarity
@@ -74,7 +74,7 @@ def iter_claim_reviews(feed) -> Iterator[dict]:
         elements = feed.get("dataFeedElement")
         if elements is None:
             elements = [feed]
-    elif isinstance(feed, list):
+    elif isinstance(feed, Iterable):
         elements = feed
     else:
         return
@@ -96,11 +96,25 @@ def iter_claim_reviews(feed) -> Iterator[dict]:
                 yield _review_dict(item)
 
 
+def _index_rows(feed) -> Iterator[tuple[str, ...]]:
+    for item in iter_claim_reviews(feed):
+        if not item["text"]:
+            continue
+        search_text = " ".join(
+            item[key] for key in ("text", "rating", "publisher", "language") if item[key]
+        )
+        yield (
+            item["text"], item["rating"], item["publisher"], item["url"],
+            item["review_date"], item["language"], search_text,
+        )
+
+
 def build_index(feed, db_path: str | Path) -> int:
-    """Create or replace a search index from a parsed feed. Returns item count."""
+    """Replace an index from a parsed feed or iterable and return its row count."""
     target = Path(db_path)
     target.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(target) as connection:
+        connection.execute("BEGIN")
         connection.execute("DROP TABLE IF EXISTS claim_reviews_fts")
         connection.execute("DROP TABLE IF EXISTS claim_reviews")
         connection.execute(
@@ -126,42 +140,17 @@ def build_index(feed, db_path: str | Path) -> int:
             )
             """
         )
-        rows = []
-        for item in iter_claim_reviews(feed):
-            if not item["text"]:
-                continue
-            search_text = " ".join(
-                part
-                for part in (
-                    item["text"],
-                    item["rating"],
-                    item["publisher"],
-                    item["language"],
-                )
-                if part
-            )
-            rows.append(
-                (
-                    item["text"],
-                    item["rating"],
-                    item["publisher"],
-                    item["url"],
-                    item["review_date"],
-                    item["language"],
-                    search_text,
-                )
-            )
-        connection.executemany(
+        inserted = connection.executemany(
             "INSERT INTO claim_reviews "
             "(text, rating, publisher, url, review_date, language, search_text) "
             "VALUES (?, ?, ?, ?, ?, ?, ?)",
-            rows,
+            _index_rows(feed),
         )
         connection.execute(
             "INSERT INTO claim_reviews_fts(rowid, search_text) "
             "SELECT id, search_text FROM claim_reviews"
         )
-        count = len(rows)
+        count = inserted.rowcount
     return count
 
 
