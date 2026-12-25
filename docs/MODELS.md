@@ -243,6 +243,8 @@ the data, licence, seed and held-out score.
 
 ## 6. Related documents
 
+- [Model card template](../training/models/TEMPLATE.md) for documenting a trained model and its evaluation.
+
 - [`FREE_MODELS.md`](FREE_MODELS.md): free APIs, GPU notebooks, datasets.
 - [`../training/README.md`](../training/README.md): runnable training recipes.
 - [`PLATFORM.md`](PLATFORM.md): providers, NLI, media and System 1 contracts.
