@@ -185,16 +185,25 @@ def _http_transport(ip, port, use_tls, host, path, headers, timeout):
     import http.client
     import ssl
 
+    parsed_ip = ipaddress.ip_address(ip)
+    safe_ip = parsed_ip.compressed
+    safe_port = int(port)
+    if not (1 <= safe_port <= 65535):
+        raise UnsafeURLError(f"Invalid port: {port}")
+    safe_path = path if path.startswith("/") else "/" + path
+    if "\r" in safe_path or "\n" in safe_path:
+        raise UnsafeURLError("Invalid characters in request path")
+
     if use_tls:
         context = ssl.create_default_context()
-        raw = socket.create_connection((ip, port), timeout=timeout)
+        raw = socket.create_connection((safe_ip, safe_port), timeout=timeout)
         sock = context.wrap_socket(raw, server_hostname=host)
-        conn = http.client.HTTPSConnection(host, port, timeout=timeout, context=context)
+        conn = http.client.HTTPSConnection(host, safe_port, timeout=timeout, context=context)
         conn.sock = sock
     else:
-        conn = http.client.HTTPConnection(ip, port, timeout=timeout)
+        conn = http.client.HTTPConnection(safe_ip, safe_port, timeout=timeout)
     try:
-        conn.request("GET", path, headers=headers)
+        conn.request("GET", safe_path, headers=headers)
         response = conn.getresponse()
         body = response.read(MAX_RESPONSE_BYTES + 1)
         return response.status, {k.lower(): v for k, v in response.getheaders()}, body
