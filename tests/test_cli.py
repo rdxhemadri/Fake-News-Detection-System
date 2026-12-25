@@ -183,3 +183,31 @@ def test_cli_check_jsonl_missing_file_and_mixed_input(tmp_path, capsys):
     with pytest.raises(SystemExit) as excinfo:
         cli.main(["check", ARTICLE, "--jsonl", "batch.jsonl"])
     assert excinfo.value.code == 2
+
+
+def test_cli_media_refuses_oversized_file_before_reading(monkeypatch, tmp_path, capsys):
+    import types
+    from pathlib import Path
+
+    sample = tmp_path / "huge.mp4"
+    sample.write_bytes(b"small")
+
+    monkeypatch.setenv("FND_MAX_MEDIA_BYTES", "10000")
+    real_stat = Path.stat
+
+    def fake_stat(self, *args, **kwargs):
+        if self == sample:
+            return types.SimpleNamespace(st_size=20_000, st_mode=real_stat(self).st_mode)
+        return real_stat(self, *args, **kwargs)
+
+    def fail_read_bytes(self):
+        if self == sample:
+            raise AssertionError("oversized file must not be read into memory")
+        return b""
+
+    monkeypatch.setattr(Path, "stat", fake_stat)
+    monkeypatch.setattr(Path, "read_bytes", fail_read_bytes)
+
+    assert cli.main(["media", str(sample)]) == 2
+    assert "byte limit" in capsys.readouterr().err
+

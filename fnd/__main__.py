@@ -157,12 +157,23 @@ def _cmd_media(args: argparse.Namespace) -> int:
     if not path.is_file():
         print(f"File not found: {path}", file=sys.stderr)
         return 2
+    settings = Settings.from_env()
+    try:
+        size = path.stat().st_size
+    except OSError as exc:
+        print(f"Could not read {path}: {exc}", file=sys.stderr)
+        return 2
+    if size > settings.max_media_bytes:
+        print(
+            f"Media file is larger than the {settings.max_media_bytes} byte limit.",
+            file=sys.stderr,
+        )
+        return 2
     try:
         data = path.read_bytes()
     except OSError as exc:
         print(f"Could not read {path}: {exc}", file=sys.stderr)
         return 2
-    settings = Settings.from_env()
     try:
         result = media.analyze_media(path.name, data, settings=settings)
     except ValueError as exc:

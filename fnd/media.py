@@ -150,14 +150,20 @@ def _label_is_real(label: str) -> bool:
 def _classify_image(data: bytes, model_name: str) -> dict:
     """Run a Hugging Face image classifier and return a 0..1 AI score."""
     try:
-        from PIL import Image  # noqa: PLC0415
+        import PIL.Image  # noqa: F401, PLC0415
     except Exception as exc:  # noqa: BLE001
         return {"error": f"Pillow is not installed: {exc}"}
     import io  # noqa: PLC0415
 
     try:
+        raw_image = provenance.open_bounded_image(io.BytesIO(data))
+        try:
+            image = raw_image.convert("RGB")
+        finally:
+            close = getattr(raw_image, "close", None)
+            if callable(close):
+                close()
         pipeline = _load_image_pipeline(model_name)
-        image = Image.open(io.BytesIO(data)).convert("RGB")
         output = pipeline(image, top_k=5)
     except Exception as exc:  # noqa: BLE001
         return {"error": str(exc)}
@@ -387,6 +393,8 @@ def _findings(media_type: str, c2pa: dict, metadata: dict, detector: dict | None
     if c2pa.get("available") is False:
         findings.append("Install c2pa-python to verify Content Credentials signatures.")
     image_meta = metadata.get("image") or {}
+    if image_meta.get("error"):
+        findings.append(f"Image rejected: {image_meta['error']}")
     exif = image_meta.get("exif") or {}
     if any(key in exif for key in ("Software", "Make", "Model", "DateTime")):
         findings.append("EXIF camera or software metadata is present.")

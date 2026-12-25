@@ -214,3 +214,60 @@ def test_local_video_detector_aggregates_frames(monkeypatch):
     assert result["frames_analyzed"] == 2
     assert len(result["timestamps"]) == 1
     assert result["timestamps"][0]["frame_time"] == 10.0
+
+
+def test_oversized_image_rejected_without_decoding(monkeypatch):
+    import sys
+    import types
+
+    from fnd import provenance
+
+    fake_pil = types.ModuleType("PIL")
+    fake_image_module = types.ModuleType("PIL.Image")
+    fake_exif_module = types.ModuleType("PIL.ExifTags")
+    fake_exif_module.TAGS = {}
+    fake_image_module.MAX_IMAGE_PIXELS = 89_478_485
+
+    class OversizedFakeImage:
+        width = 200
+        height = 200
+        format = "PNG"
+        mode = "RGB"
+        info = {}
+        closed = False
+
+        def convert(self, _mode):
+            raise AssertionError("oversized image must not be decoded")
+
+        def getexif(self):
+            return {}
+
+        def close(self):
+            self.closed = True
+
+    opened = []
+
+    def fake_open(_source):
+        img = OversizedFakeImage()
+        opened.append(img)
+        return img
+
+    fake_image_module.open = fake_open
+    fake_pil.Image = fake_image_module
+    fake_pil.ExifTags = fake_exif_module
+    monkeypatch.setitem(sys.modules, "PIL", fake_pil)
+    monkeypatch.setitem(sys.modules, "PIL.Image", fake_image_module)
+    monkeypatch.setitem(sys.modules, "PIL.ExifTags", fake_exif_module)
+    monkeypatch.setattr(provenance, "MAX_IMAGE_PIXELS", 10_000)
+    monkeypatch.setattr(provenance, "MAX_IMAGE_DIMENSION", 1_000)
+
+    classify = media._classify_image(b"fake-bytes", "fake-model")
+    assert "error" in classify and "pixel limit" in classify["error"]
+    assert fake_image_module.MAX_IMAGE_PIXELS == 10_000
+
+    meta = provenance.extract_metadata(b"fake-bytes", "big.png")
+    assert "pixel limit" in meta["image"]["error"]
+
+    assert provenance.perceptual_hash(b"fake-bytes") is None
+    assert all(img.closed for img in opened)
+

@@ -30,6 +30,59 @@ from .text_utils import normalize_whitespace
 
 logger = logging.getLogger(__name__)
 
+# Cap decoded image dimensions and total pixels to block decompression bombs.
+MAX_IMAGE_PIXELS = 40_000_000
+MAX_IMAGE_DIMENSION = 16_384
+
+
+def open_bounded_image(
+    source,
+    *,
+    max_pixels: int | None = None,
+    max_dimension: int | None = None,
+):
+    """Open an image with Pillow after enforcing pixel and dimension limits.
+
+    Raises ``ValueError`` with a clear message if the image exceeds the bounds.
+    """
+    from PIL import Image  # noqa: PLC0415 - optional dependency
+
+    pixel_limit = MAX_IMAGE_PIXELS if max_pixels is None else max_pixels
+    dim_limit = MAX_IMAGE_DIMENSION if max_dimension is None else max_dimension
+
+    if hasattr(Image, "MAX_IMAGE_PIXELS"):
+        current = Image.MAX_IMAGE_PIXELS
+        if current is None or current > pixel_limit:
+            Image.MAX_IMAGE_PIXELS = pixel_limit
+
+    try:
+        image = Image.open(source)
+    except Exception as exc:  # noqa: BLE001
+        if exc.__class__.__name__ == "DecompressionBombError":
+            raise ValueError(
+                f"Image exceeds the {pixel_limit} pixel limit."
+            ) from exc
+        raise
+
+    width = getattr(image, "width", None)
+    height = getattr(image, "height", None)
+    if isinstance(width, int) and isinstance(height, int):
+        if width > dim_limit or height > dim_limit:
+            close = getattr(image, "close", None)
+            if callable(close):
+                close()
+            raise ValueError(
+                f"Image dimensions ({width}x{height}) exceed the {dim_limit}px limit."
+            )
+        if width * height > pixel_limit:
+            close = getattr(image, "close", None)
+            if callable(close):
+                close()
+            raise ValueError(
+                f"Image size ({width}x{height}) exceeds the {pixel_limit} pixel limit."
+            )
+    return image
+
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -51,22 +104,32 @@ def sha256_file(path: str | os.PathLike) -> str:
     return digest.hexdigest()
 
 
-def perceptual_hash(data: bytes | None = None, path: str | os.PathLike | None = None) -> str | None:
+def perceptual_hash(
+    data: bytes | None = None,
+    path: str | os.PathLike | None = None,
+    *,
+    max_pixels: int | None = None,
+    max_dimension: int | None = None,
+) -> str | None:
     """Return a 64-bit difference hash for an image, or ``None``.
 
     Needs Pillow. A perceptual hash finds reposted media that was resized or
     recompressed. It is not a proof of origin.
     """
     try:
-        from PIL import Image  # noqa: PLC0415 - optional dependency
-    except Exception:  # noqa: BLE001
-        return None
-
-    try:
         source = path if path is not None else io.BytesIO(data or b"")
-        with Image.open(source) as image:
+        image = open_bounded_image(
+            source,
+            max_pixels=max_pixels,
+            max_dimension=max_dimension,
+        )
+        try:
             gray = image.convert("L").resize((9, 8))
             pixels = list(gray.getdata())
+        finally:
+            close = getattr(image, "close", None)
+            if callable(close):
+                close()
         bits = 0
         for row in range(8):
             for col in range(8):
@@ -74,7 +137,7 @@ def perceptual_hash(data: bytes | None = None, path: str | os.PathLike | None = 
                 right = pixels[row * 9 + col + 1]
                 bits = (bits << 1) | (1 if left > right else 0)
         return f"{bits:016x}"
-    except Exception as exc:  # noqa: BLE001 - unreadable image
+    except Exception as exc:  # noqa: BLE001 - unreadable or oversized image
         logger.info("Perceptual hash failed: %s", exc)
         return None
 
@@ -100,6 +163,9 @@ def extract_metadata(
     data: bytes,
     filename: str = "",
     content_type: str = "",
+    *,
+    max_pixels: int | None = None,
+    max_dimension: int | None = None,
 ) -> dict:
     """Read basic file metadata and image EXIF/XMP when Pillow is installed."""
     metadata: dict = {
@@ -110,9 +176,14 @@ def extract_metadata(
     }
     image_meta: dict = {}
     try:
-        from PIL import ExifTags, Image  # noqa: PLC0415 - optional dependency
+        from PIL import ExifTags  # noqa: PLC0415 - optional dependency
 
-        with Image.open(io.BytesIO(data)) as image:
+        image = open_bounded_image(
+            io.BytesIO(data),
+            max_pixels=max_pixels,
+            max_dimension=max_dimension,
+        )
+        try:
             image_meta["format"] = image.format
             image_meta["width"] = image.width
             image_meta["height"] = image.height
@@ -133,6 +204,12 @@ def extract_metadata(
                         continue
                     tags[name] = _safe_value(value)
                 image_meta["exif"] = tags
+        finally:
+            close = getattr(image, "close", None)
+            if callable(close):
+                close()
+    except ValueError as exc:
+        image_meta["error"] = str(exc)
     except Exception:  # noqa: BLE001 - not an image or Pillow not installed
         pass
     if image_meta:
