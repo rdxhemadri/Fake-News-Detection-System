@@ -4,6 +4,12 @@ Every tool is a plain Python function with a JSON schema. A tool never raises:
 an error becomes ``{"error": "..."}`` so the model can read it and continue.
 All default tools are free and keyless. They reuse the existing pipeline
 modules (provenance, claims, decision, scraper).
+
+Use the optional ``available`` callback for a cheap local dependency check.
+For example, a tool that reads a local index can pass
+``available=index_path.is_file``, where ``index_path`` is a ``Path``. The
+registry checks availability on each schema export and again before running
+the handler, so an index removed after export is handled gracefully.
 """
 
 from __future__ import annotations
