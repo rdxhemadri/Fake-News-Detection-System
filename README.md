@@ -1,5 +1,7 @@
 # Fake News Detection System
 
+[English](README.md) · [简体中文快速入门](docs/i18n/README.zh-CN.md)
+
 **Local-first misinformation verification with evidence, separate AI-text and clickbait signals, and a verifiable audit trail.**
 
 [![Try the browser demo](https://img.shields.io/badge/try%20it-GitHub%20Pages-222?logo=githubpages)](https://rdxhemadri.github.io/Fake-News-Detection-System/)
