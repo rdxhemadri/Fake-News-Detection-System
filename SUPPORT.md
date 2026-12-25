@@ -13,6 +13,21 @@ Open a [question issue](https://github.com/rdxhemadri/Fake-News-Detection-System
 
 Remove private text, URLs and tokens before you post logs.
 
+## Costs and data sent to services
+
+Local text classifiers and the local ClaimReview index run without an API key.
+The default live web and fact-check searches are also keyless, and send search
+queries derived from the article to external search services. Checking an
+article URL may also contact the publisher to retrieve its text.
+
+Hosted model providers are optional. If you configure a hosted provider and
+your own API key, requests to that provider may contain article text or claims.
+Provider free tiers, quotas and data policies can change.
+
+For a local text check, paste the text and use local models and data with live
+search and hosted providers disabled. See [Platform configuration](docs/PLATFORM.md)
+and the [security policy](SECURITY.md) for details.
+
 ## Report a bug
 
 Use the [bug report form](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/new?template=bug_report.yml). Steps to reproduce help most.
