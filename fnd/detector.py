@@ -338,13 +338,16 @@ class Detector:
             return None, {"enabled": False}, claims
 
         content = self.gatekeeper.classify_content(text)
-        try:
-            checkworthy, worth_score, claims = self.gatekeeper.checkworthy(
-                text, max_claims=self.settings.max_claims
-            )
-        except Exception as exc:  # noqa: BLE001 - gatekeeper must not stop the run
-            logger.info("Check-worthiness failed: %s", exc)
-            checkworthy, worth_score, claims = True, 0.0, []
+        if self.settings.enable_claims:
+            try:
+                checkworthy, worth_score, claims = self.gatekeeper.checkworthy(
+                    text, max_claims=self.settings.max_claims
+                )
+            except Exception as exc:  # noqa: BLE001 - gatekeeper must not stop the run
+                logger.info("Check-worthiness failed: %s", exc)
+                checkworthy, worth_score, claims = True, 0.0, []
+        else:
+            checkworthy, worth_score, claims = True, 0.0, ()
         trail.append(
             TrailStep(
                 "decision",

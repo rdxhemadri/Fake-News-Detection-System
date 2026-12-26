@@ -119,3 +119,11 @@ def test_missing_legacy_artifacts_are_reported():
 def test_loaded_backend_is_reported_as_ready():
     status = Detector(Settings(), transformer=FakeModel()).engine_status()
     assert status["transformer"] == "ready"
+
+
+def test_enable_claims_false_skips_claim_extraction_with_gatekeeper():
+    settings = Settings(enable_claims=False, enable_decision=True)
+    verdict = Detector(settings, transformer=FakeModel("Real", 80.0)).analyze(ARTICLE)
+    assert verdict.claims == ()
+    assert verdict.decision is not None
+    assert verdict.decision["claims"] == []
