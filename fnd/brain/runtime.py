@@ -411,4 +411,6 @@ def resolve_target(
     profile = get_provider(provider)
     if profile is None:
         raise ValueError(f"Unknown provider: {provider}")
-    return _make_target(profile, model, settings, primary=True, source=source)
+    brain_provider = normalise_provider_id(getattr(settings, "brain_provider", ""))
+    same_as_primary = bool(brain_provider) and profile.id == brain_provider
+    return _make_target(profile, model, settings, primary=same_as_primary, source=source)

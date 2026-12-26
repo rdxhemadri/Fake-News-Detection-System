@@ -947,3 +947,18 @@ def test_agent_status_never_calls_a_hosted_model(clean_env, monkeypatch):
         Settings(enable_agent=True, brain_provider="openai", brain_api_key="sk-test")
     )
     assert agent.status() == "unverified"
+
+
+def test_auxiliary_provider_does_not_receive_main_brain_key(clean_env):
+    from fnd.brain.auxiliary import resolve_auxiliary_runtime
+
+    clean_env.setenv("OPENROUTER_API_KEY", "sk-openrouter-real")
+    settings = Settings(
+        brain_provider="openai",
+        brain_api_key="sk-main-secret",
+        aux_provider="openrouter",
+    )
+    runtime = resolve_auxiliary_runtime(settings)
+    assert runtime is not None
+    assert runtime.target.key_pool == ("sk-openrouter-real",)
+    assert "sk-main-secret" not in runtime.target.key_pool
