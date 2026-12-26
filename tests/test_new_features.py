@@ -62,6 +62,16 @@ def test_reputation_matches_domain_and_parent():
     assert "not the same as reliable" in miss["note"]
 
 
+def test_reputation_rejects_malformed_url_before_lookup():
+    def unexpected_load():
+        raise AssertionError("invalid hosts need no dataset")
+
+    result = reputation.lookup("https://[broken", loader=unexpected_load)
+    assert result["checked"] is False
+    assert result["known"] is False
+    assert result["note"] == "no host"
+
+
 def test_reputation_handles_errors_gracefully():
     reputation.clear_cache()
 

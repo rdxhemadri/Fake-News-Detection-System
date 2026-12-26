@@ -48,7 +48,10 @@ def clear_cache() -> None:
 def _normalise_host(host: str) -> str:
     raw = (host or "").strip().lower()
     if "://" in raw:
-        raw = urlparse(raw).hostname or ""
+        try:
+            raw = urlparse(raw).hostname or ""
+        except ValueError:
+            return ""
     raw = raw.split("/", 1)[0].split(":", 1)[0]
     return raw.removeprefix("www.").rstrip(".")
 
