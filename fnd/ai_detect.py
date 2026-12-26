@@ -134,9 +134,12 @@ def _sigmoid(value: float) -> float:
     return 1.0 / (1.0 + math.exp(-value))
 
 
-def _count_phrase(text: str, phrase: str) -> int:
-    pattern = r"\b" + re.escape(phrase) + r"\b"
-    return len(re.findall(pattern, text))
+def _compile_markers(markers: tuple[str, ...]) -> dict[str, re.Pattern[str]]:
+    return {marker: re.compile(r"\b" + re.escape(marker) + r"\b") for marker in markers}
+
+
+_AI_PATTERNS = _compile_markers(_AI_MARKERS)
+_HUMAN_PATTERNS = _compile_markers(_HUMAN_MARKERS)
 
 
 def _sentence_ai_probability(sentence: str) -> float:
@@ -146,10 +149,10 @@ def _sentence_ai_probability(sentence: str) -> float:
         return 50.0
     lower = sentence.lower()
     logit = -0.8
-    ai_hits = [marker for marker in _AI_MARKERS if _count_phrase(lower, marker)]
+    ai_hits = [marker for marker, pattern in _AI_PATTERNS.items() if pattern.search(lower)]
     if ai_hits:
         logit += min(2.2, 0.75 * len(ai_hits))
-    human_hits = [marker for marker in _HUMAN_MARKERS if _count_phrase(lower, marker)]
+    human_hits = [marker for marker, pattern in _HUMAN_PATTERNS.items() if pattern.search(lower)]
     if human_hits:
         logit -= min(1.5, 0.6 * len(human_hits))
     if _CONTRACTION_RE.search(sentence):
@@ -255,14 +258,14 @@ class HeuristicAIDetector:
                 add(0.3, "long sentences on average")
 
         # 2. Formulaic AI-style phrases.
-        ai_hits = [marker for marker in _AI_MARKERS if _count_phrase(lower, marker)]
+        ai_hits = [marker for marker, pattern in _AI_PATTERNS.items() if pattern.search(lower)]
         if len(ai_hits) >= 2:
             add(min(3.0, 0.7 * len(ai_hits)), "formulaic phrases: " + ", ".join(ai_hits[:4]))
         elif ai_hits:
             add(0.35, "one formulaic phrase: " + ai_hits[0])
 
         # 3. Informal human markers and contractions.
-        human_hits = [marker for marker in _HUMAN_MARKERS if _count_phrase(lower, marker)]
+        human_hits = [marker for marker, pattern in _HUMAN_PATTERNS.items() if pattern.search(lower)]
         if human_hits:
             add(
                 -min(1.8, 0.6 * len(human_hits)),
