@@ -76,6 +76,12 @@ def _cmd_check(args: argparse.Namespace) -> int:
         return _cmd_check_batch(args, settings)
     text = (args.text or "").strip()
     if args.url:
+        if settings.offline:
+            print(
+                "URL checks are disabled in offline mode. Pass article text instead.",
+                file=sys.stderr,
+            )
+            return 2
         text = _scrape(args.url, settings).strip()
         if not text:
             print(

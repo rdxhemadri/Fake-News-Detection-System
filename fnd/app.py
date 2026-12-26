@@ -429,6 +429,12 @@ def _handle(
 
     content = ""
     if url_input:
+        if settings.offline:
+            return _error_response(
+                "URL checks are disabled in offline mode. Paste article text instead.",
+                json_response=json_response,
+                method="URL check",
+            )
         article = scrape_url(
             url_input,
             timeout=settings.url_timeout,

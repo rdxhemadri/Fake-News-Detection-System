@@ -110,6 +110,20 @@ def test_predict_with_unsafe_url_returns_422(client):
     assert b"public" in response.data
 
 
+def test_predict_offline_rejects_url_without_scraping(monkeypatch):
+    import fnd.app as app_module
+
+    def fail_scrape(*_args, **_kwargs):
+        raise AssertionError("scrape_url must not be called in offline mode")
+
+    monkeypatch.setattr(app_module, "scrape_url", fail_scrape)
+    settings = Settings(offline=True, enable_web_check=False)
+    app = create_app(settings, detector=Detector(settings, transformer=FakeModel()))
+    response = app.test_client().post("/api/predict", json={"url": "https://example.com/story"})
+    assert response.status_code == 422
+    assert "offline" in response.get_json()["error"].lower()
+
+
 def test_json_api_returns_a_verdict(client):
     response = client.post("/api/predict", json={"text": ARTICLE})
     assert response.status_code == 200

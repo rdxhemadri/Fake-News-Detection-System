@@ -72,6 +72,15 @@ def test_cli_url_failure_returns_input_error(monkeypatch, capsys):
     assert "Could not read that URL" in capsys.readouterr().err
 
 
+def test_cli_offline_rejects_url_without_scraping(monkeypatch, capsys):
+    def fail_scrape(_url, _settings):
+        raise AssertionError("_scrape must not be called in offline mode")
+
+    monkeypatch.setattr(cli, "_scrape", fail_scrape)
+    assert cli.main(["check", "--offline", "--url", "https://example.com/story"]) == 2
+    assert "offline" in capsys.readouterr().err.lower()
+
+
 def test_cli_media_reports_hashes(tmp_path, capsys):
     image = tmp_path / "sample.png"
     image.write_bytes(b"\x89PNG\r\n\x1a\n" + b"fake-image-body")
