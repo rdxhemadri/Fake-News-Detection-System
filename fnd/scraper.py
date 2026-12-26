@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ipaddress
 import logging
+import re
 import socket
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -127,6 +128,7 @@ def validate_url(
 
 MAX_RESPONSE_BYTES = 5_000_000
 _REDIRECTS = {301, 302, 303, 307, 308}
+_CHARSET_RE = re.compile(r"charset\s*=\s*['\"]?([^'\"\s;]+)", re.IGNORECASE)
 
 
 def _resolve_validated(host, port, *, allow_private, resolver):
@@ -175,9 +177,14 @@ def fetch_url_pinned(url, *, timeout=15, allow_private=False, resolver=None, tra
             raise UnsafeURLError("response body too large")
         charset = "utf-8"
         ctype = resp_headers.get("content-type", "")
-        if "charset=" in ctype:
-            charset = ctype.split("charset=", 1)[1].split(";")[0].strip() or charset
-        return current, body.decode(charset, errors="replace")
+        match = _CHARSET_RE.search(ctype)
+        if match:
+            charset = match.group(1)
+        try:
+            text = body.decode(charset, errors="replace")
+        except LookupError:
+            text = body.decode("utf-8", errors="replace")
+        return current, text
     raise UnsafeURLError("too many redirects")
 
 
