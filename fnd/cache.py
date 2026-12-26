@@ -29,7 +29,7 @@ class TTLCache:
 
     def __init__(self, ttl_seconds: int, max_entries: int = 256) -> None:
         self.ttl = max(0, ttl_seconds)
-        self.max_entries = max_entries
+        self.max_entries = max(0, max_entries)
         self._store: dict[str, tuple[float, object]] = {}
         self._lock = threading.Lock()
 
@@ -47,13 +47,18 @@ class TTLCache:
             return value
 
     def set(self, key: str, value) -> None:
-        if self.ttl <= 0:
+        if self.ttl <= 0 or self.max_entries <= 0:
             return
+        now = time.monotonic()
         with self._lock:
             if key not in self._store and len(self._store) >= self.max_entries:
-                oldest = min(self._store, key=lambda k: self._store[k][0])
-                self._store.pop(oldest, None)
-            self._store[key] = (time.monotonic(), value)
+                expired = [k for k, (stored_at, _) in self._store.items() if now - stored_at > self.ttl]
+                for k in expired:
+                    self._store.pop(k, None)
+                if len(self._store) >= self.max_entries:
+                    oldest = min(self._store, key=lambda k: self._store[k][0])
+                    self._store.pop(oldest, None)
+            self._store[key] = (now, value)
 
     def clear(self) -> None:
         with self._lock:
