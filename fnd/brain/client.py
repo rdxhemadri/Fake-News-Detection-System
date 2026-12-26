@@ -482,6 +482,7 @@ class BrainClient:
                 headers["Authorization"] = f"Bearer {api_key}"
             payload = {
                 "model": model_name,
+                "max_tokens": max_tokens or self.max_tokens,
                 "messages": messages,
                 "temperature": temperature,
             }

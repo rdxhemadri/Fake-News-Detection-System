@@ -947,3 +947,26 @@ def test_agent_status_never_calls_a_hosted_model(clean_env, monkeypatch):
         Settings(enable_agent=True, brain_provider="openai", brain_api_key="sk-test")
     )
     assert agent.status() == "unverified"
+
+
+def test_client_sends_max_tokens_for_chat_completions_and_anthropic(clean_env):
+    for api_mode, base_url in (
+        ("chat_completions", "http://127.0.0.1:11434/v1"),
+        ("anthropic_messages", "https://api.anthropic.com"),
+    ):
+        target = ModelTarget(
+            provider="test",
+            model="test-model",
+            api_mode=api_mode,
+            base_url=base_url,
+            api_key="sk-test",
+        )
+        body = (
+            {"choices": [{"message": {"content": "ok"}}]}
+            if api_mode == "chat_completions"
+            else {"content": [{"type": "text", "text": "ok"}]}
+        )
+        center = FakeCenter(FakeResponse(200, body))
+        client = BrainClient(make_runtime(target), http_post=center, sleep=lambda _s: None)
+        client.chat([{"role": "user", "content": "hi"}], max_tokens=16)
+        assert center.calls[0]["json"]["max_tokens"] == 16
