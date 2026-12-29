@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fake-news-detection-system"
-version = "0.2.0"
+version = "0.3.0"
 description = "Claim-level fake news detector with live fact-checking, RoBERTa, TF-IDF fallback, provenance, media analysis and a separate AI-text check."
 readme = "README.md"
 requires-python = ">=3.10"

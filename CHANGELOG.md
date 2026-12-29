@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Added
 
 - `fnd check --jsonl FILE` checks one article per line (plain text or JSON with a `text` field, `-` for stdin) and prints one JSON result per line.
@@ -36,8 +38,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `scripts/create_good_first_issues.py` (called by `scripts/create_good_first_issues.sh`) creates the 8 good-first issues through the GitHub API without `gh`, skips existing titles, and supports `--dry-run`. Tests cover the issue list, the topics endpoint and package metadata.
 - `fnd serve [--host HOST] [--port PORT]` starts the web app and API from the CLI.
 - `scripts/media_smoke.py` (and `make media-smoke`): reproducible real-file smoke test. It downloads a real photo and an AI image, builds a 6-second video from each with FFmpeg, and checks that `python -m fnd media` scores all four files with a local model.
-- Published on PyPI: [`fake-news-detection-system`](https://pypi.org/project/fake-news-detection-system/) 0.2.0 (wheel + sdist). README has the PyPI badge, light and `[ml]` install commands, and a "Help wanted: test with real models" section.
-- Community outreach: 15 deep-review issues opened (#62–#75) plus the call for real-model testers (#76); start-here Discussion #77 created. Contributors were thanked on merged and open PRs, and #17 was closed as fixed by #55.
+- CLI additions from the community batch: `python -m fnd.brain sessions --search PHRASE` searches saved brain messages with SQLite FTS5 (the index backfills existing messages); `python benchmark/run_benchmark.py --format markdown` prints a paste-ready per-item table (progress goes to stderr).
+- Simplified Chinese quick-start guide `docs/i18n/README.zh-CN.md` (linked from the README header) and a model card template at `training/models/TEMPLATE.md`.
+- `SUPPORT.md` documents free-tier limits, paid provider costs and the data sent by each check; `docs/BRAIN.md` documents tool-availability checks and schema pruning.
 
 ### Changed
 
@@ -55,6 +58,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Image model guidance now points to models that load with the transformers `image-classification` pipeline: `Organika/sdxl-detector` (CC BY-NC 3.0) and `umm-maybe/AI-image-detector` (CC BY 4.0). `OwensLab/commfor-model-384` is a custom PyTorch model, so docs now list it behind `FND_MEDIA_DETECTOR_ENDPOINT` instead of `FND_MEDIA_IMAGE_MODEL`.
 - `.dockerignore` now also excludes `.env.*` (while keeping `.env.example`), build output, caches and audit data.
 - README, `.env.example`, `ROADMAP.md`, `docs/PLATFORM.md`, `docs/MODELS.md`, `docs/FREE_MODELS.md`, `docs/FLAGSHIP.md` and `training/README.md` use the tested model names and link the launch kit.
+- Docker publish workflow lowercases the GHCR image name for mixed-case repository owners, and `fnd/ai_detect.py` reuses its marker regexes and stops at the first match.
+- `fnd/scraper.py` handles quoted or uppercase charset declarations and unknown encodings instead of failing or mis-decoding the page.
+- `SECURITY.md` now lists the supported `0.x` release line and documents the current pinned-IP SSRF defense, media limits and audit-signing caveats (#123).
 
 ### Fixed
 
@@ -70,12 +76,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The Gemini OpenAI-compatible base URL (`/v1beta/openai`) is kept as is. It no longer gets an extra `/v1` path.
 - Auto-detection now uses `FND_BRAIN_BASE_URL` (or `brain_base_url`) as a custom endpoint when no provider is set. This also works when no model is set.
 - The brain modules use `datetime.timezone.utc` instead of `datetime.UTC`, so the test suite passes on Python 3.10 again.
-- The version is now `0.2.0` in `pyproject.toml`, `fnd/__init__.py`, `CITATION.cff`, `extension/manifest.json`, the README example, the issue templates and the release workflow default. The old `[2.1.0]`, `[2.0.0]` and `[1.0.0]` changelog sections were removed.
-
 - `.env.example` had a stray `[TEMPLATE]` first line, which broke the first setting when copied to `.env`. Removed.
 - `fnd` package metadata listed only `fnd`, so a built wheel omitted `fnd.brain`, templates, static files and the satire model. The wheel is now complete and tested by installing it in a clean virtual environment.
 - Local image scoring no longer treats JPEG recompression artifacts as strong AI evidence for video keyframes.
 - `scripts/create_good_first_issues.sh` needed the GitHub CLI and created duplicates on every run; it now uses the API, needs only Python 3 and skips existing issues.
+- **Security:** the SSRF guard rejects all non-global addresses, pins each validated IP for the connection and re-validates every redirect hop, with redirect and response-size caps (#90). Redis cache values are stored as JSON instead of pickle (#89). Invalid API-key attempts and HTML prediction/media forms are rate-limited, and the leftmost `X-Forwarded-For` value is no longer trusted (#86, #87, #88). The transport helper sanitizes IP, port and path (#104), and System 1 decisions and brain model calls honor offline mode (#105).
+- **Brain:** `brain_api_key` is scoped to the matching provider in `resolve_target` (#109); `max_tokens` is sent in OpenAI-compatible chat-completion requests (#106); setting `enable_claims` to false skips claim extraction (#107); URL checks are rejected in offline mode before scraping (#108). SQLite connections in the audit store, ClaimReview index and brain sessions close after each operation (#91).
+- **Media and cache:** media uploads and CLI media files are bounded by read size before decoding, and image decoding rejects images over 40,000,000 pixels or 16,384 px per side without mutating Pillow's global limit (#110). `TTLCache` validates `max_entries` and evicts expired entries first (#111). MP4 audio containers are classified as audio (#96).
+- **Evidence and decisions:** the ClaimReview index streams feed rows into SQLite in one transaction, keeps the previous index if the feed fails, and flattens list-shaped `ijson` items (#99). Satire cue regexes are anchored to explicit labels and disclaimers so debunks and fiction are not labeled satire (#94). `/readyz` checks that search works before reporting the web engine ready (#95). Malformed URLs are handled before the reputation dataset loads (#114).
+- **Rate limits and reporting:** the Redis limiter is atomic via Lua (#55) and repairs missing key expiry without extending an active window (#103). The benchmark report uses actual totals, explains unanswered-stage scoring, escapes cells in Markdown tables and can print a Markdown table (#58, #80, #56). Clickbait scoring handles single-line articles, and audit listing order matches across storage backends (#78, #79). Third-party search loggers are silenced (#82).
+
+Thanks to everyone who contributed code, docs, tests and reviews to this release: @AbuSufian777, @AndresBarriosProgramacion26, @Ash1-gif, @AshishBytes, @CraftCamp1, @dantebo3010, @feige7007, @ganesk1298, @kadnaoui, @pranaykhodade1922-dot, @Rainyyyyyyy111, @Siddardha-CH, @Song-d-s and @sws168.
 
 ## [0.2.0] - 2026-12-19
 
@@ -103,6 +114,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Manifest V3 browser extension scaffold in `extension/`.
 - `requirements-platform.txt`, `make install-platform`, `docs/PLATFORM.md` and expanded configuration/API docs.
 - Release workflow (`.github/workflows/release.yml`) that creates a GitHub Release on `v*` tags or on manual run, including a `v0.2.0` default tag.
+- Published on PyPI: [`fake-news-detection-system`](https://pypi.org/project/fake-news-detection-system/) 0.2.0 (wheel + sdist). README has the PyPI badge, light and `[ml]` install commands, and a "Help wanted: test with real models" section.
+- Community outreach: 15 deep-review issues opened (#62–#75) plus the call for real-model testers (#76); start-here Discussion #77 created. Contributors were thanked on merged and open PRs, and #17 was closed as fixed by #55.
 - GitHub Codespaces dev container (`.devcontainer/devcontainer.json`) with test dependencies and port 5000 forwarded.
 - Dependabot configuration for pip, GitHub Actions and Docker updates.
 - Issue template chooser (`.github/ISSUE_TEMPLATE/config.yml`), question issue form, `SUPPORT.md`, `CITATION.cff`, `.editorconfig`, optional pre-commit configuration and `AGENTS.md`.
@@ -110,5 +123,6 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- The version is now `0.2.0` in `pyproject.toml`, `fnd/__init__.py`, `CITATION.cff`, `extension/manifest.json`, the README example, the issue templates and the release workflow default. The old `[2.1.0]`, `[2.0.0]` and `[1.0.0]` changelog sections were removed.
 - CI now installs `requirements.txt` before pytest, so tests that use `requests` pass on every matrix version.
 - The Docker publish workflow now sets up Docker Buildx before the build step, so the GitHub Actions cache works on the first run. It also tags the image with the branch or release tag name.

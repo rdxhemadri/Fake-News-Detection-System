@@ -549,6 +549,7 @@ CI runs on Python 3.10, 3.11 and 3.12.
 - [Model choices and training roadmap](docs/MODELS.md) · [Flagship review and growth plan](docs/FLAGSHIP.md)
   · [Launch and growth kit](docs/LAUNCH.md)
   · [Training recipes](training/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+  · [Release process](docs/RELEASING.md)
   · [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Support](SUPPORT.md)
 
 ## Limitations

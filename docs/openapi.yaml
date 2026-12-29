@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Fake News Detector API
-  version: 0.2.0
+  version: 0.3.0
   description: >-
     HTTP API for the local-first fake-news verification platform. The HTML UI and
     JSON API share the same pipeline: System 1 gate, claim-level evidence, local
