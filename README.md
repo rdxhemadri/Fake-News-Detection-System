@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文快速入门](docs/i18n/README.zh-CN.md)
 
-**Local-first misinformation verification with evidence, separate AI-text and clickbait signals, and a verifiable audit trail.**
+**Local-first, evidence-first claim verification with measured error rates, separate AI-text and clickbait signals, and a verifiable audit trail.**
 
 [![Try the browser demo](https://img.shields.io/badge/try%20it-GitHub%20Pages-222?logo=githubpages)](https://rdxhemadri.github.io/Fake-News-Detection-System/)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rdxhemadri/Fake-News-Detection-System/blob/main/docs/demo.ipynb)
@@ -24,9 +24,17 @@ fact-checkers, reads the wording with local models, and writes a tamper-evident 
 record. Every default runs locally or keyless. Paid and hosted services are optional and
 use your own key.
 
+> **Measured results (50-item benchmark, 2026-12-20):** 36/50 total — 16/20 real news,
+> 11/20 viral hoaxes and 9/10 satire not flagged `Fake`. RoBERTa was 100% confident and
+> wrong on five hoaxes. This is a failure analysis on 50 items, not a general accuracy
+> claim; see [Benchmark and evaluation](#benchmark-and-evaluation) for per-item results
+> and limitations.
+
 > **A verdict is a hint, not the truth.** The app always shows the method, confidence,
-> evidence and stage trail so a human can check the result. Read [Limitations](#limitations)
-> before using it for decisions.
+> evidence and stage trail so a human can check the result. Confidence is a model or
+> formula score, not a calibrated probability of truth. Read [Limitations](#limitations)
+> before using it for decisions. Nothing here replaces a professional fact-checker,
+> editor or legal review.
 
 ## Contents
 
@@ -117,13 +125,16 @@ verdict, then check a satire sample and see the System 1 satire gate.*
 
 More ways to try it:
 
-- **Browser demo (offline AI-text heuristic only):** <https://rdxhemadri.github.io/Fake-News-Detection-System/>
-  runs only the stylometric AI-text check in your browser. It does not check claims, search
-  evidence, scrape URLs or produce a Real/Fake verdict; use Colab or the local quick start for
-  the full pipeline. Text stays in the browser.
+- **Browser demo (static, offline AI-text heuristic only):** <https://rdxhemadri.github.io/Fake-News-Detection-System/>
+  runs only the stylometric AI-text check in your browser. It does not check claims,
+  search evidence, run the verdict model or provenance, or produce a Real/Fake verdict;
+  use Colab or the local quick start for the full pipeline. Text stays in the browser.
 - **Colab (full local pipeline, free CPU):** [docs/demo.ipynb](docs/demo.ipynb).
 - **Docker image:** `docker run --rm -p 5000:5000 ghcr.io/rdxhemadri/fake-news-detection-system:latest`
   (or use Compose below for production settings).
+
+> The demo and local pipeline are research tools: they do not replace professional
+> fact-checking, editorial review or legal advice.
 
 The static demo is served from [`docs/index.html`](docs/index.html) and [`docs/demo.js`](docs/demo.js)
 by the **Deploy GitHub Pages** workflow (`.github/workflows/pages.yml`) on pushes that change
