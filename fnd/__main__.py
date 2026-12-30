@@ -20,10 +20,9 @@ from dataclasses import replace
 from pathlib import Path
 
 from . import __version__, media
+from .batch import MIN_ARTICLE_CHARS, parse_line
 from .config import Settings
 from .detector import Detector, Verdict
-
-MIN_ARTICLE_CHARS = 40
 
 
 def build_detector(settings: Settings) -> Detector:
@@ -100,27 +99,6 @@ def _cmd_check(args: argparse.Namespace) -> int:
     return 1 if verdict.is_error else 0
 
 
-def _batch_row(line: str, number: int) -> tuple[dict, str, str | None]:
-    """Turn one batch line into an output row, the text to check and an error, if any."""
-    row: dict = {"line": number}
-    if not line.startswith(("{", "[")):
-        return row, line, None
-    try:
-        item = json.loads(line)
-    except json.JSONDecodeError as exc:
-        if line.startswith("["):
-            return row, line, None
-        return row, "", f"Line is not valid JSON: {exc.msg}."
-    if not isinstance(item, dict):
-        return row, "", 'Expected a JSON object with a "text" field.'
-    if "id" in item:
-        row["id"] = item["id"]
-    text = item.get("text", "")
-    if not isinstance(text, str):
-        return row, "", 'The "text" field must be a string.'
-    return row, text.strip(), None
-
-
 def _cmd_check_batch(args: argparse.Namespace, settings: Settings) -> int:
     if args.jsonl == "-":
         return _check_lines(sys.stdin, settings)
@@ -142,7 +120,7 @@ def _check_lines(lines: Iterable[str], settings: Settings) -> int:
         line = raw.strip()
         if not line:
             continue
-        row, text, error = _batch_row(line, number)
+        row, text, error = parse_line(line, number)
         if error is None and len(text) < MIN_ARTICLE_CHARS:
             error = "Add at least a few sentences of news text to analyse."
         if error:

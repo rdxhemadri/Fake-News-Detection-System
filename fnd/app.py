@@ -2,20 +2,22 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import logging
 import os
 import time
 import uuid
+from itertools import islice
 from pathlib import Path
 
 from flask import Flask, Response, g, jsonify, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import __version__, audit, media, provenance, security, webhooks
+from . import __version__, audit, batch, media, provenance, security, webhooks
 from .config import Settings
-from .detector import Detector
+from .detector import Detector, Verdict
 from .resources import resource_root
 from .scraper import scrape_url
 from .text_utils import normalize_whitespace
@@ -117,6 +119,7 @@ def create_app(
             provided = security.extract_api_key(request.headers)
             if is_api and settings.api_auth_enabled and provided:
                 identifier = "key:" + hashlib.sha256(provided.encode("utf-8")).hexdigest()[:16]
+            g.rate_limit_identifier = identifier
             result = rate_limiter.check(identifier)
             g.rate_limit_headers = result.headers()
             if not result.allowed:
@@ -251,6 +254,57 @@ def create_app(
     @app.post("/api/predict")
     def api_predict():
         return _handle(engine, settings, audit_store, json_response=True)
+
+    @app.post("/api/predict/batch")
+    def api_predict_batch():
+        if request.mimetype not in ("application/json", "text/csv", *batch.JSONL_TYPES):
+            return jsonify({"error": "Send JSON, JSONL or CSV."}), 415
+        if (request.content_length or 0) > settings.max_upload_bytes:
+            return too_large(None)
+        data = request.stream.read(settings.max_upload_bytes + 1)
+        if len(data) > settings.max_upload_bytes:
+            return too_large(None)
+        try:
+            items = batch.iter_rows(data.decode("utf-8-sig"), request.mimetype)
+            rows = list(islice(items, batch.MAX_BATCH_ITEMS + 1))
+        except (ValueError, RecursionError, csv.Error):
+            message = "Expected UTF-8 JSON with an items array, JSONL or CSV with a text header."
+            return jsonify({"error": message}), 422
+        if not rows:
+            return jsonify({"error": "Provide at least one article."}), 422
+        if len(rows) > batch.MAX_BATCH_ITEMS:
+            message = f"Send at most {batch.MAX_BATCH_ITEMS} articles per batch."
+            return jsonify({"error": message}), 413
+
+        # protect_api charged the first row. Reserve the rest before producing any audits.
+        if rate_limiter.enabled and len(rows) > 1:
+            limit = rate_limiter.check(g.rate_limit_identifier, cost=len(rows) - 1)
+            g.rate_limit_headers = limit.headers()
+            if not limit.allowed:
+                return (
+                    jsonify({"error": "rate limit exceeded; try again later"}),
+                    429,
+                    {"Retry-After": str(limit.reset_seconds)},
+                )
+
+        for row, text, error in rows:
+            content = normalize_whitespace(text)
+            if not error and len(content) < batch.MIN_ARTICLE_CHARS:
+                error = "Add at least a few sentences of news text to analyse."
+            if not error and len(text) > settings.max_content_chars:
+                error = f"Article exceeds {settings.max_content_chars} characters."
+            if error:
+                row["error"] = error
+                continue
+            try:
+                verdict, payload = _analyse_article(engine, settings, audit_store, content)
+                row.update(payload)
+                if verdict.is_error:
+                    row["error"] = verdict.reason
+            except Exception:  # One failed article must not discard completed results.
+                logger.warning("Batch analysis failed at line %d", row["line"])
+                row["error"] = "Could not analyse this article."
+        return jsonify({"results": [row for row, _, _ in rows]}), 200
 
     @app.post("/analyze-media")
     def analyze_media_page():
@@ -402,6 +456,40 @@ def _error_response(message: str, *, json_response: bool, status: int = 422, met
     )
 
 
+def _analyse_article(
+    detector: Detector,
+    settings: Settings,
+    store: audit.AuditStore,
+    content: str,
+    url_input: str = "",
+) -> tuple[Verdict, dict]:
+    verdict = detector.analyze(content)
+    verdict_dict = verdict.to_dict()
+    record_provenance: dict = {}
+    if settings.enable_provenance:
+        try:
+            record_provenance = provenance.provenance_report(
+                text=content,
+                url=url_input,
+                settings=settings,
+            )
+        except Exception as exc:  # noqa: BLE001 - provenance must not stop a check
+            logger.info("Provenance report failed: %s", exc)
+            record_provenance = {"error": str(exc)}
+
+    record = _save_audit(
+        store,
+        settings,
+        verdict=verdict_dict,
+        input_info=audit.input_summary(text=content, url=url_input),
+        record_provenance=record_provenance,
+        decision=verdict.decision,
+        claims=list(verdict.claims),
+    )
+    webhooks.notify_verdict(settings, verdict_dict)
+    return verdict, {**verdict_dict, "provenance": record_provenance, "audit": record}
+
+
 def _handle(
     detector: Detector,
     settings: Settings,
@@ -449,45 +537,16 @@ def _handle(
     else:
         content = text_input
 
-    if len(content) < 40:
+    if len(content) < batch.MIN_ARTICLE_CHARS:
         return _error_response(
             "Add at least a few sentences of news text to analyse.",
             json_response=json_response,
         )
 
-    verdict = detector.analyze(content)
-    verdict_dict = verdict.to_dict()
-
-    record_provenance: dict = {}
-    if settings.enable_provenance:
-        try:
-            record_provenance = provenance.provenance_report(
-                text=content,
-                url=url_input,
-                settings=settings,
-            )
-        except Exception as exc:  # noqa: BLE001 - provenance must not stop a check
-            logger.info("Provenance report failed: %s", exc)
-            record_provenance = {"error": str(exc)}
-
-    record = _save_audit(
-        store,
-        settings,
-        verdict=verdict_dict,
-        input_info=audit.input_summary(text=content, url=url_input),
-        record_provenance=record_provenance,
-        decision=verdict.decision,
-        claims=list(verdict.claims),
-    )
-
+    verdict, payload = _analyse_article(detector, settings, store, content, url_input)
     if json_response:
-        payload = dict(verdict_dict)
-        payload["provenance"] = record_provenance
-        payload["audit"] = record
-        webhooks.notify_verdict(settings, verdict_dict)
         return jsonify(payload), 200 if not verdict.is_error else 422
 
-    webhooks.notify_verdict(settings, verdict_dict)
     return render_template(
         "prediction.html",
         result=verdict.label,
@@ -502,8 +561,8 @@ def _handle(
         content_confidence=verdict.content_confidence,
         claims=list(verdict.claims),
         decision=verdict.decision,
-        provenance=record_provenance,
-        audit=record,
+        provenance=payload["provenance"],
+        audit=payload["audit"],
         clickbait=verdict.clickbait,
         conflict=verdict.conflict,
     )

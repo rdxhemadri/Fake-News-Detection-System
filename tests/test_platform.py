@@ -222,13 +222,13 @@ class _FakeRedis:
         self.counts = {}
         self.fail = fail
 
-    def eval(self, script, numkeys, key, window):
-        self.calls.append((script, numkeys, key, window))
+    def eval(self, script, numkeys, key, window, cost):
+        self.calls.append((script, numkeys, key, window, cost))
         if self.fail:
             raise RuntimeError("redis down")
-        count = self.counts.get(key, 0) + 1
+        count = self.counts.get(key, 0) + cost
         self.counts[key] = count
-        ttl = window if count == 1 else window - 1
+        ttl = window if count == cost else window - 1
         return count, ttl
 
 
