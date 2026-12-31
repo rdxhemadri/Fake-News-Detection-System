@@ -11,6 +11,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- Provenance checks reuse the live web stage's fact-checker evidence instead of repeating the `ddgs` search, cache standalone fact-check lookups for `FND_CACHE_TTL`, gate RDAP/WHOIS registration lookups behind `FND_ENABLE_EXTERNAL_OSINT`, and bound `python-whois` with `FND_OSINT_TIMEOUT` (#30).
 - Minimum Python is now 3.11 (Python 3.10 reached end of life and current secure Pillow, soupsieve, filelock and cssselect releases require 3.11+). CI runs full tests on 3.11 and 3.12 and smoke tests on 3.13 and 3.14. Runtime dependencies are hash-locked in `requirements.lock`, Docker/Redis images are digest-pinned, and `pip-audit`, OpenSSF Scorecard, coverage floor, clean-wheel and Docker Compose smoke checks run in CI.
 - All GitHub Actions are pinned to full commit SHAs, top-level workflow tokens are read-only with per-job write scopes, and CI, release and Docker installs use hash-locked requirement files (`requirements.lock`, `requirements-tools.lock`, `requirements-container.lock`). GHCR images publish an SBOM and build provenance; CodeQL runs through the repository default setup (#148).
 - PyPI Trusted Publishing is configured and version `0.3.0` was published on 2026-12-31 through `publish-pypi.yml`; the live PyPI metadata includes Homepage, Repository, Issues and Changelog links (#116).

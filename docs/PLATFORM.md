@@ -14,7 +14,7 @@ This guide covers the platform layer. The default install is free, open source a
 | Science / reference context | OpenAlex, Crossref, Wikidata, Wikipedia and GDELT APIs | None needed |
 | Archived page history | Internet Archive Wayback Machine API | None needed |
 | System 1 content/stance gatekeeper | Local rule-based heuristic (`HeuristicSystemOne`) or local NLI (`cross-encoder/nli-deberta-v3-xsmall`) | Local open-source Laya/Kev, or hosted Jev/any HTTP endpoint |
-| Domain age / registration | RDAP (`rdap.org`, keyless) | `python-whois` optional fallback |
+| Domain age / registration | RDAP (`rdap.org`, keyless, with external OSINT on) | `python-whois` optional fallback |
 | System 2 second opinion | Local open-source model with Ollama (`qwen3`, `llama3.1` and others) | Any OpenAI-compatible endpoint with `FND_AGENT_API_KEY` |
 | Image/video/audio ML detector | Local open-source Hugging Face image model, or a self-hosted detector | Any hosted detector endpoint with optional key |
 | Auth, cache, queue, audit store | API keys you generate, in-memory cache, SQLite | Redis, PostgreSQL (both open source, self-hosted) |
@@ -50,6 +50,8 @@ All packages in `requirements-platform.txt` and `requirements.txt` are open sour
 ## Fact-check lookup (free, keyless by default)
 
 `provenance.fact_checks` searches known fact-checker domains with `ddgs` and reads the rating word (for example False, Hoax, Misleading) from the result title or snippet. No key is needed.
+
+When the live web check already ran for a request (hit or miss), `provenance.fact_checks` reuses its fact-checker evidence (`source: "web_stage"`) instead of running the same search again. When the web check did not run, a successful standalone lookup is cached for `FND_CACHE_TTL` seconds (`FND_CACHE_TTL=0` disables caching); errors are not cached.
 
 ```bash
 # Default: keyless search of fact-checker sites.
@@ -127,14 +129,17 @@ The default model is small (about 70M parameters, Apache-2.0) and runs on CPU. F
 
 NLI neutral does not mean "not enough evidence". Absence of evidence is handled by retrieval coverage, not by this score.
 
-## Domain age with RDAP (free, keyless)
+## Domain age with RDAP and WHOIS (free, keyless, opt-in)
 
-`provenance.domain` now includes `rdap` with the registration date and registrar from `https://rdap.org/domain/<host>`. Since 2025, RDAP is the current source for gTLD registration data. No package or key is needed. `python-whois` is kept as an optional extra.
+When `FND_ENABLE_EXTERNAL_OSINT=true`, `provenance.domain` includes `rdap` with the registration date and registrar from `https://rdap.org/domain/<host>`, plus an optional `whois` record when the `python-whois` package is installed. Since 2025, RDAP is the current source for gTLD registration data. No key is needed.
+
+Registration lookups are off by default: a normal URL check does DNS and TLS only, so it does not wait on RDAP/WHOIS registry latency. Both lookups use `FND_OSINT_TIMEOUT`; WHOIS runs in a bounded daemon thread so a slow registry cannot block a worker. If a lookup times out, the domain record carries `whois_error` instead of failing the check.
 
 ## Open OSINT lookups
 
 These use free, keyless, open APIs:
 
+- **RDAP** and optional **WHOIS** for domain registration age and registrar.
 - **OpenAlex** and **Crossref** for science papers.
 - **Wikidata** and **Wikipedia** for encyclopedia context.
 - **GDELT** for recent news coverage.
@@ -146,7 +151,7 @@ Turn on the slower lookups with:
 export FND_ENABLE_EXTERNAL_OSINT=true
 ```
 
-These calls are off by default because they add network delay. Results appear in `provenance.references` and `provenance.wayback`.
+These calls are off by default because they add network delay. Results appear in `provenance.domain.rdap`/`provenance.domain.whois`, `provenance.references` and `provenance.wayback`.
 
 ## C2PA Content Credentials
 
