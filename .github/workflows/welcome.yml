@@ -7,6 +7,7 @@ on:
     types: [opened]
 
 permissions:
+  contents: read
   issues: write
   pull-requests: write
 
@@ -14,14 +15,18 @@ jobs:
   welcome:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/first-interaction@v3
+      # Checkout the trusted default branch only. pull_request_target must never
+      # run code from a pull request head with a write token.
+      - uses: actions/checkout@v7
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          issue_message: |
-            Thanks for opening your first issue! Please include the input,
-            the expected result and the actual result. Remove private text
-            before you post logs.
-          pr_message: |
-            Thanks for your first pull request! Please run `make check`
-            (lint + tests) and describe what you changed and how you checked
-            it. Read CONTRIBUTING.md if you have not yet.
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Thank first-time contributor once
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/welcome_contributor.py

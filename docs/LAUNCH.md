@@ -1,9 +1,9 @@
 # Launch and growth kit
 
-Research date: **2026-12-21**. This file turns the plan in
-[`FLAGSHIP.md`](FLAGSHIP.md) into a short checklist and ready-to-paste text.
-The goal is simple: a person who reads one post should be able to try the tool,
-and a developer who likes it should know how to help.
+Research date: **2026-12-21**; status updated **2026-12-31**. This file turns
+the plan in [`FLAGSHIP.md`](FLAGSHIP.md) into a short checklist and
+ready-to-paste text. The goal is simple: a person who reads one post should be
+able to try the tool, and a developer who likes it should know how to help.
 
 ## What is already live
 
@@ -15,8 +15,18 @@ and a developer who likes it should know how to help.
   labelled as the offline AI-text heuristic only, not the full claim/evidence
   pipeline. `scripts/check_links.py` runs in `.github/workflows/link-check.yml`
   on docs changes and weekly to catch broken README/docs links.
-- Discussions enabled. Issue forms, pull request template, area labels and a
-  welcome message for first-time contributors.
+- Discussions enabled. Issue forms, pull request template and area labels.
+  Since 2026-12-31, `scripts/welcome_contributor.py` (run by
+  `.github/workflows/welcome.yml`) posts one thank-you comment on a
+  contributor's first issue or pull request. It adds a one-time star invitation
+  only when the author has not starred the repository, skips maintainers,
+  collaborators and bots, and never repeats the comment on later items.
+- Evidence-first README (#125), model/dataset cards (#128), bounded evidence
+  snapshots (#129), v1.0 evaluation gate (#130), hardened Chrome/Edge extension
+  (#131) and release-grade CI with locked dependencies, audit, Scorecard and
+  signed release artifacts (#132) are merged.
+- `v0.3.0` GitHub Release is published with contributor credits; the signed
+  release workflow is ready for the next tag.
 - Good-first and help-wanted issues (start with #4, #6, #8, #9, #11 and the new
   #62–#75) plus the call for real-model testers (#76). Start-here Discussion
   #77 lists the best entry points. `scripts/create_good_first_issues.sh` is
@@ -25,10 +35,11 @@ and a developer who likes it should know how to help.
 - Installable package: `pip install .` adds the `fnd` command and puts
   templates, static files, the satire model and `fnd.brain` in the wheel.
 - Published on PyPI: [`fake-news-detection-system`](https://pypi.org/project/fake-news-detection-system/)
-  0.2.0 (wheel + sdist). README has the PyPI badge and base/`[ml]` install
-  commands. The 0.2.0 metadata was uploaded before `[project.urls]` was added,
-  so the PyPI page will show Homepage/Repository/Issues from the next release
-  (0.2.1).
+  0.2.0 (wheel + sdist). The 0.2.0 metadata was uploaded before
+  `[project.urls]` was added, so PyPI still lacks Homepage/Repository/Issues
+  links. Version 0.3.0 is tagged and the `publish-pypi.yml` workflow is ready;
+  uploading it is waiting on the maintainer's PyPI Trusted Publisher setup or
+  API token (issue #116).
 
 ## What still needs the maintainer
 
@@ -38,10 +49,13 @@ and a developer who likes it should know how to help.
    the brand asset changes.
 2. ~~Publish the package to PyPI.~~ **Done 2026-12-21:** `fake-news-detection-system`
    0.2.0 is live at <https://pypi.org/project/fake-news-detection-system/>
-   (wheel + sdist). Next release: bump to 0.2.1 so the `[project.urls]` links
-   (Homepage, Repository, Issues, Changelog) appear on the PyPI page.
+   (wheel + sdist). **Still pending for 0.3.0:** configure the PyPI Trusted
+   Publisher for `rdxhemadri/Fake-News-Detection-System`, workflow
+   `publish-pypi.yml`, environment `pypi`, then run that workflow with tag
+   `v0.3.0` (or upload a token manually below). Verify the 0.3.0 page shows
+   Homepage, Repository, Issues and License; track status in issue #116.
 
-   For later uploads, use the same flow:
+   For a manual upload instead:
 
    ```bash
    python -m pip install build twine
@@ -55,11 +69,19 @@ and a developer who likes it should know how to help.
 3. Pin Discussion #77 (`Start here: good first issues + call for real-model
    testers`) in the Discussions UI, and pin the 3 best issues or open them as a
    GitHub Project.
-4. Cut a release: update the version files, run `git tag v0.3.0`, then
-   `git push origin main --tags`. The Release and Docker workflows publish
-   notes and a fresh GHCR image.
-5. Post the launch texts below. Do not ask for upvotes or comments. Answer
-   questions in the thread for the first few hours.
+4. Activate funding: the repository's **Sponsor** button is wired to
+   `.github/FUNDING.yml` (`github: [rdxhemadri]`), but no GitHub Sponsors
+   listing is published yet. Enable 2FA, join GitHub Sponsors, connect
+   payout/tax details, create tiers and publish. Optionally add one alternative
+   channel (Ko-fi, Buy Me a Coffee, Polar or a custom India-friendly payment
+   page) once a real account exists. See [SPONSORSHIP.md](SPONSORSHIP.md) for
+   the checklist, and [MONETIZATION.md](MONETIZATION.md) for hosted API,
+   private deployments and grants.
+5. Post the launch texts below. Do not ask for upvotes or comments, and do not
+   ask for stars in public launch posts (only the one-time contributor welcome
+   comment may include the optional star invitation). Answer questions in the
+   thread for the first few hours. A v0.3.0 announcement Discussion is a good
+   place to link the release and ask for real-model testers.
 
 ## Day-one launch posts
 

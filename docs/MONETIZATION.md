@@ -54,10 +54,26 @@ Indian-language benchmark, a WhatsApp-tipline integration, or a public report.
 
 ## 4. Sponsorships and bounties
 
-- GitHub Sponsors button is already in the repo (`.github/FUNDING.yml`).
-- Add a sponsor tier for organizations: logo in README, priority on issues.
+- `.github/FUNDING.yml` already points the repository's **Sponsor** button at
+  `github: [rdxhemadri]`. The button is displayed, but GitHub Sponsors is not
+  accepting payments until the maintainer publishes the listing (enable 2FA,
+  join GitHub Sponsors, connect payout/tax details, create tiers, publish).
+  See [SPONSORSHIP.md](SPONSORSHIP.md) for the full checklist.
+- Add at most one or two alternative channels once real accounts exist. The
+  supported keys in `.github/FUNDING.yml` are `buy_me_a_coffee`, `ko_fi`,
+  `patreon`, `open_collective`, `liberapay`, `polar`, `thanks_dev`, `tidelift`,
+  `issuehunt` and `custom` (up to four URLs). Do not commit placeholder links.
+  India-friendly options include GitHub Sponsors (supported region), Ko-fi,
+  Buy Me a Coffee and a custom UPI/Razorpay/Stripe Payment Link page.
+- Add sponsor tiers for people and organizations: name/logo in the supporter
+  list, priority on issues, or a monthly project update. Keep benefits modest
+  and accurate.
 - Accept paid bounties for features organizations need (e.g., Hindi/Bengali
   models, Redis cache, claim extraction). Publish a "sponsor a feature" list.
+- Explore grant and fiscal-host options if you want to accept organization
+  invoices or grant funding: Open Collective (with a fiscal host), IFCN,
+  Google News Initiative, Knight Foundation, Mozilla and Internews. Grants need
+  real usage numbers, so apply after the first pilot users.
 - Do not sell user data or inject ads into verdicts. Trust is the product.
 
 ## 5. Products built on top of the engine

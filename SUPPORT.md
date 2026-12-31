@@ -43,4 +43,7 @@ Do not open a public issue. Use [GitHub Security Advisories](https://github.com/
 - Open the repository in GitHub Codespaces from the badge in the README. The dev container installs the test dependencies for you.
 - Pick an item from the [Roadmap](ROADMAP.md) or a `good first issue`.
 - Read [GOVERNANCE.md](GOVERNANCE.md) for roles, decisions and how to become a reviewer.
-- Sponsor development through the **Sponsor** button on the repository page.
+- Star the repository or share it with someone who checks news claims.
+- Sponsor development through the **Sponsor** button on the repository page, or read [docs/SPONSORSHIP.md](docs/SPONSORSHIP.md) for current funding status and alternatives.
+
+A first issue or pull request from a new contributor gets one thank-you comment from the repository bot. If that author has not starred the repository, the comment includes a single optional star invitation. The bot skips maintainers, collaborators and bots, does not comment on later contributions, and never repeats the comment on the same issue or pull request.

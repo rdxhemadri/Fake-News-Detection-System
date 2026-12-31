@@ -8,6 +8,7 @@
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/rdxhemadri/Fake-News-Detection-System/blob/main/docs/demo.ipynb)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/rdxhemadri/Fake-News-Detection-System)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Support the project](https://img.shields.io/badge/support-star%20%26%20sponsor-ea4aaa?logo=githubsponsors&logoColor=white)](docs/SPONSORSHIP.md)
 [![Good first issues](https://img.shields.io/github/issues/rdxhemadri/Fake-News-Detection-System/good%20first%20issue?label=good%20first%20issues&color=blue)](https://github.com/rdxhemadri/Fake-News-Detection-System/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 [![GitHub release](https://img.shields.io/github/v/release/rdxhemadri/Fake-News-Detection-System?include_prereleases)](https://github.com/rdxhemadri/Fake-News-Detection-System/releases)
 [![PyPI version](https://img.shields.io/pypi/v/fake-news-detection-system.svg)](https://pypi.org/project/fake-news-detection-system/)
@@ -582,6 +583,7 @@ CI runs full tests on Python 3.11 and 3.12, with smoke tests on Python 3.13 and 
   · [Training recipes](training/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
   · [Release process](docs/RELEASING.md) · [Model and dataset licenses](MODEL_LICENSES.md)
   · [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Support](SUPPORT.md)
+  · [Sponsorship options and status](docs/SPONSORSHIP.md)
 
 ## Dependency and supply-chain policy
 
@@ -646,8 +648,10 @@ help? Read [SUPPORT.md](SUPPORT.md).
 
 Good first issues are in [ROADMAP.md](ROADMAP.md#good-first-issues-small-scoped-no-gpu-needed)
 and on the [GitHub issues page](https://github.com/rdxhemadri/Fake-News-Detection-System/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
-Pull requests get automatic area labels, and first-time contributors get a welcome
-message. Start in GitHub Codespaces from the badge above, or locally with `make check`
+Pull requests get automatic area labels. First-time issue and pull-request authors get
+one thank-you message; it includes a one-time, optional star invitation only when that
+author has not starred the repository, and it is not repeated on later contributions.
+Start in GitHub Codespaces from the badge above, or locally with `make check`
 (lint + tests) and `make hooks` (optional pre-commit hook). Read
 [GOVERNANCE.md](GOVERNANCE.md) for roles, decisions and how to become a reviewer.
 Maintainers publish releases with the **Release** workflow by `v*` tag or manual run,
@@ -679,9 +683,18 @@ model cards and roadmap.
 
 Fake News Detection System is free and open source under the MIT License, with no paid
 tier or locked features. If it saves your team time, or you want to support open
-misinformation research, evaluation datasets and multilingual support, use the **Sponsor**
-button at the top of the repository. Organizations that need an invoice or fiscal-host
-receipt can open an issue to coordinate.
+misinformation research, evaluation datasets and multilingual support, you can:
+
+- **Star and share** the repository if it is useful to you.
+- Use the **Sponsor** button at the top of the repository. It is wired to
+  [`.github/FUNDING.yml`](.github/FUNDING.yml) (`github: [rdxhemadri]`) and becomes
+  active once the GitHub Sponsors listing is published.
+- Read [`docs/SPONSORSHIP.md`](docs/SPONSORSHIP.md) for the current funding status,
+  alternative platforms (Ko-fi, Buy Me a Coffee, Patreon, Open Collective, Polar and
+  others), and the GitHub Sponsors activation checklist. Only live, owned accounts are
+  added; we do not publish placeholder payment links.
+
+Organizations that need an invoice or fiscal-host receipt can open an issue to coordinate.
 
 ## License
 

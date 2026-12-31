@@ -319,3 +319,36 @@ def test_about_script_verifies_the_demo_url(monkeypatch):
         False,
         404,
     )
+
+
+def test_sponsorship_config_and_docs_are_consistent():
+    funding = (ROOT / ".github" / "FUNDING.yml").read_text(encoding="utf-8")
+    active = [
+        line.split(":", 1)[0].strip()
+        for line in funding.splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    assert active == ["github"]
+    assert "github: [rdxhemadri]" in funding
+    sponsorship = (ROOT / "docs" / "SPONSORSHIP.md").read_text(encoding="utf-8")
+    for expected in (
+        "Current channel status",
+        "not published yet",
+        "activate GitHub Sponsors",
+        "two-factor authentication",
+        "buy_me_a_coffee",
+        "ko_fi",
+        "polar",
+        "liberapay",
+        "open_collective",
+        "patreon",
+        "custom",
+    ):
+        assert expected in sponsorship, expected
+    for path in ("README.md", "SUPPORT.md", "CONTRIBUTING.md", "docs/LAUNCH.md", "docs/MONETIZATION.md"):
+        assert "SPONSORSHIP.md" in (ROOT / path).read_text(encoding="utf-8"), path
+    index = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert 'property="og:image"' in index
+    assert "assets/social-preview.png" in index
+    assert "Star on GitHub" in index
+    assert "ways to support the project" in index

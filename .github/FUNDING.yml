@@ -1,15 +1,20 @@
-# These are supported funding model platforms
+# GitHub reads the uncommented entries below to render the repository's
+# Sponsor button. Only add accounts/URLs that are live and controlled by the
+# maintainer; see docs/SPONSORSHIP.md for the current status and activation
+# checklist. Commented lines show the supported keys for adding other channels.
+#
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
 
-github: [rdxhemadri] # Replace with up to 4 GitHub Sponsors-enabled usernames e.g., [user1, user2]
-patreon: # Replace with a single Patreon username
-open_collective: # Replace with a single Open Collective username
-ko_fi: # Replace with a single Ko-fi username
-tidelift: # Replace with a single Tidelift platform-name/package-name e.g., npm/babel
-community_bridge: # Replace with a single Community Bridge project-name e.g., cloud-foundry
-liberapay: # Replace with a single Liberapay username
-issuehunt: # Replace with a single IssueHunt username
-lfx_crowdfunding: # Replace with a single LFX Crowdfunding project-name e.g., cloud-foundry
-polar: # Replace with a single Polar username
-buy_me_a_coffee: # Replace with a single Buy Me a Coffee username
-thanks_dev: # Replace with a single thanks.dev username
-custom: # Replace with up to 4 custom sponsorship URLs e.g., ['link1', 'link2']
+github: [rdxhemadri] # https://github.com/sponsors/rdxhemadri (publish listing to activate)
+# patreon: # https://www.patreon.com/<username>
+# open_collective: # https://opencollective.com/<slug>
+# ko_fi: # https://ko-fi.com/<username>
+# tidelift: # <platform-name>/<package-name>, e.g. pypi/fake-news-detection-system
+# community_bridge: # https://funding.communitybridge.org/projects/<slug>
+# liberapay: # https://liberapay.com/<username>
+# issuehunt: # https://issuehunt.io/r/<owner>/<repo>
+# lfx_crowdfunding: # https://crowdfunding.lfx.linuxfoundation.org/projects/<slug>
+# polar: # https://polar.sh/<slug>
+# buy_me_a_coffee: # https://www.buymeacoffee.com/<username>
+# thanks_dev: # https://thanks.dev/<username>
+# custom: # up to 4 URLs, e.g. ['https://example.com/donate']

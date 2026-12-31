@@ -82,11 +82,18 @@ Edit `DEFAULT_TRUSTED_SOURCES` or `DEFAULT_FACT_CHECKERS` in `fnd/config.py`, or
 ## Recognition and growth
 
 - Every merged contribution is credited in the release notes and changelog.
+- First-time issue and pull-request authors receive one thank-you comment. The
+  comment includes an optional star invitation only when that author has not
+  starred the repository. It is sent once per contributor, never on later
+  issues or pull requests and never repeated on the same item.
 - After a few focused pull requests in one area you can ask to become a reviewer
   for that area. Maintainers are invited after sustained, reliable work; see
   [GOVERNANCE.md](GOVERNANCE.md).
 - There is no Contributor License Agreement. Contributions are under the MIT
   License.
+- Want to support the project without writing code? Star it, share a real use
+  case, or read [docs/SPONSORSHIP.md](docs/SPONSORSHIP.md) for the optional
+  funding channels and their current status.
 
 ## Reporting a bug or asking a question
 
