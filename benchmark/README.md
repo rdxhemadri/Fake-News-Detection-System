@@ -14,6 +14,9 @@ satire gate, claim-level checks, RoBERTa, TF-IDF fallback and live web search.
   100% confident and wrong. Live web results depend on the day of the run.
 - `heldout.jsonl`: 24 fresh items (12 satire, 6 news-style, 6 hoax-style) used
   only to evaluate the satire classifier. They are never used in training.
+- `annotation/GUIDELINES.md` and `annotation/TEMPLATE.csv`: how to collect and
+  double-annotate the independent v1.0 held-out set (#138), with
+  `scripts/annotation_agreement.py` for pre-adjudication Krippendorff's alpha.
 - `eval_satire.py`: writes `SATIRE.md`, comparing generic cues only, the
   trained classifier and the combined gate.
 - `../training/train_satire.py`: trains the small pure-Python scorer shipped

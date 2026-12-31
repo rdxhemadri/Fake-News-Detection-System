@@ -9,6 +9,11 @@ accuracy claim. The v1.0 evaluation gate is defined in
 - `items.schema.json`: required fields for each independent held-out item.
 - `frozen/`: place for the canonical frozen dataset and manifest (currently
   pending collection; the gate is blocked until it exists).
+- `../../benchmark/annotation/GUIDELINES.md` and `TEMPLATE.csv`: blind
+  annotation guidelines, label definitions and the long-format label sheet for
+  collecting the held-out set (#138).
+- `../../scripts/annotation_agreement.py`: computes Krippendorff's alpha,
+  pairwise agreement and the disagreement list before adjudication.
 - `../../scripts/freeze_eval_set.py`: validates, de-duplicates, freezes and
   hashes a candidate dataset.
 - `../../scripts/run_evaluation.py`: runs the pipeline or consumes raw

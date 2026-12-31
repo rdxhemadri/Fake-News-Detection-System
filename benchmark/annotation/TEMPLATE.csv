@@ -1,0 +1,5 @@
+item_id,annotator,label
+EXAMPLE-001,annotator-a,Real
+EXAMPLE-001,annotator-b,Real
+EXAMPLE-002,annotator-a,Fake
+EXAMPLE-002,annotator-b,Fake
