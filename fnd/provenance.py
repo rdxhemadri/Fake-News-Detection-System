@@ -666,7 +666,8 @@ def _fact_check_osint(
 
 def _fact_check_cache_key(
     query: str,
-    api_key: str,
+    *,
+    use_api_key: bool,
     domains,
     limit: int,
     index_path: str,
@@ -676,7 +677,7 @@ def _fact_check_cache_key(
         "domains": sorted(str(domain) for domain in domains),
         "limit": limit,
         "index": index_path,
-        "api": hashlib.sha256(api_key.encode("utf-8")).hexdigest() if api_key else "",
+        "provider": "google_fact_check_api" if use_api_key else "keyless",
     }
     digest = hashlib.sha256(
         json.dumps(parts, sort_keys=True).encode("utf-8")
@@ -709,7 +710,13 @@ def fact_check_lookup(
         return {"enabled": True, "results": [], "note": "empty query"}
     cache_key = ""
     if cache is not None:
-        cache_key = _fact_check_cache_key(cleaned, api_key, domains, limit, index_path)
+        cache_key = _fact_check_cache_key(
+            cleaned,
+            use_api_key=bool(api_key),
+            domains=domains,
+            limit=limit,
+            index_path=index_path,
+        )
         cached = cache.get(cache_key)
         if isinstance(cached, dict):
             return cached
