@@ -365,6 +365,38 @@ Verify an exported file yourself:
 python -c "import json; from fnd.audit import verify_audit; r=json.load(open('data/audit-exports/<id>.json')); print(verify_audit(r, 'your-secret'))"
 ```
 
+## Batch article checks
+
+`POST /api/predict/batch` accepts 1 to 50 articles in one UTF-8 request. Send article text directly.
+For an article URL, use `POST /api/predict`.
+
+```bash
+curl -H "X-API-Key: $FND_API_KEY" -H "Content-Type: application/json" \
+  --data '{"items":[{"id":"a","text":"The city council approved two new bus routes after a public meeting on Tuesday."},{"id":"b","text":"Short"}]}' \
+  http://127.0.0.1:5000/api/predict/batch
+```
+
+| Content type | Body | `line` in the response |
+|---|---|---|
+| `application/json` | An object with an `items` array of objects with `text` and optional `id` | Position from 1 |
+| `application/x-ndjson`, `application/jsonl` or `application/ndjson` | The same input as `fnd check --jsonl`, one object or plain article per line | Physical line from 1, skipping blank lines |
+| `text/csv` | A header with a `text` column and optional `id`, then one record per article | Record from 1 after the header |
+
+Use `--data-binary @articles.jsonl` with curl to preserve line breaks. A `200` response contains a
+`results` array in input order. Every row has `line` and echoes `id` when provided. In the example,
+the first row gets the same verdict fields and `audit` as a single request. The second gets an
+`error` because it is shorter than 40 characters. Inspect each row for `error`, including an
+`Unknown` verdict with its audit. Text longer than `FND_MAX_CONTENT_CHARS` gets a row error.
+
+The server rejects a request over `FND_MAX_UPLOAD_BYTES` or 50 rows with `413`, an unsupported
+content type with `415` and an empty or malformed batch with `422`. It checks the same API key as
+for single articles. Each submitted row counts towards the rate limit, including invalid rows.
+A `429` means no article was processed. Wait for `Retry-After` and keep batches within the limit.
+
+The server checks one row at a time and sends one response at the end. Start with small batches
+when web checks are enabled. Allow time for all rows within the client, proxy and worker timeouts.
+After a timeout, completed rows may already have audit records and have sent notifications.
+
 ## API keys and rate limits
 
 These are keys you create for your own deployment. They are not a paid service.

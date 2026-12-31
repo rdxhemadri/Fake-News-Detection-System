@@ -57,7 +57,7 @@ def key_is_valid(provided: str, expected: tuple[str, ...]) -> bool:
 
 
 _RATE_LIMIT_LUA = """
-local count = redis.call('INCR', KEYS[1])
+local count = redis.call('INCRBY', KEYS[1], ARGV[2])
 local ttl = redis.call('TTL', KEYS[1])
 -- Both new counters and legacy counters without an expiry have TTL -1.
 if ttl == -1 then
@@ -102,7 +102,9 @@ class RateLimiter:
     def enabled(self) -> bool:
         return self.limit > 0
 
-    def check(self, identifier: str) -> RateLimitResult:
+    def check(self, identifier: str, *, cost: int = 1) -> RateLimitResult:
+        if cost < 1:
+            raise ValueError("Rate limit cost must be positive.")
         if self.limit <= 0:
             return RateLimitResult(True, 0, 0, 0)
         now = time.time()
@@ -110,10 +112,10 @@ class RateLimiter:
         if self._client is not None:
             try:
                 key = self.prefix + identifier
-                # Atomic INCR + EXPIRE: a crash between two separate calls could
+                # Atomic INCRBY + EXPIRE: a crash between two separate calls could
                 # leave the counter key in Redis without a TTL forever.
                 count, ttl = self._client.eval(
-                    _RATE_LIMIT_LUA, 1, key, window
+                    _RATE_LIMIT_LUA, 1, key, window, cost
                 )
                 count, ttl = int(count), int(ttl)
                 if ttl < 0:
@@ -131,7 +133,7 @@ class RateLimiter:
             count, reset_at = self._hits.get(identifier, (0, now + window))
             if now >= reset_at:
                 count, reset_at = 0, now + window
-            count += 1
+            count += cost
             self._hits[identifier] = (count, reset_at)
             # Remove expired entries so the dictionary cannot grow forever.
             if len(self._hits) > 2048:

@@ -118,6 +118,88 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
         "429":
           $ref: "#/components/responses/RateLimited"
+  /api/predict/batch:
+    post:
+      tags: [Predict]
+      summary: Analyse up to 50 text articles in order
+      description: >-
+        Send UTF-8 text. FND_MAX_UPLOAD_BYTES limits the request and
+        FND_MAX_CONTENT_CHARS limits each article. Each row costs one rate
+        limit unit. Results include the input line and optional id.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [text]
+                    properties:
+                      id: { description: Caller-supplied identifier echoed in the result }
+                      text:
+                        type: string
+                        description: Fewer than 40 characters produces an error for this row.
+          application/x-ndjson:
+            schema: { $ref: "#/components/schemas/BatchLines" }
+          application/jsonl:
+            schema: { $ref: "#/components/schemas/BatchLines" }
+          application/ndjson:
+            schema: { $ref: "#/components/schemas/BatchLines" }
+          text/csv:
+            schema:
+              type: string
+              description: CSV with a text column and optional id column
+      responses:
+        "200":
+          description: One verdict with an audit record or an error for each row
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    minItems: 1
+                    maxItems: 50
+                    items:
+                      allOf:
+                        - $ref: "#/components/schemas/VerdictResponse"
+                        - type: object
+                          required: [line]
+                          properties:
+                            line: { type: integer, minimum: 1 }
+                            id: { description: Input identifier if supplied }
+                            error: { type: string }
+                          anyOf:
+                            - required: [label, audit]
+                            - required: [error]
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          description: More than 50 rows or the request exceeds the upload limit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "415":
+          description: Unsupported media type
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "422":
+          description: Empty or malformed batch
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /predict:
     post:
       tags: [Predict]
@@ -276,6 +358,9 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
   schemas:
+    BatchLines:
+      type: string
+      description: One text article or JSON object with text and optional id per nonblank line
     Error:
       type: object
       required: [error]
