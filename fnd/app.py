@@ -113,22 +113,25 @@ def create_app(
         if request.method == "OPTIONS":
             return None
         provided = security.extract_api_key(request.headers)
-        if is_api and settings.api_auth_enabled:
-            if not security.key_is_valid(provided, settings.api_keys):
-                if rate_limiter.enabled:
-                    result = rate_limiter.check("auth:" + (request.remote_addr or "unknown"))
-                    g.rate_limit_headers = result.headers()
-                    if not result.allowed:
-                        response = jsonify({"error": "rate limit exceeded; try again later"})
-                        response.status_code = 429
-                        response.headers.update(result.headers())
-                        response.headers["Retry-After"] = str(result.reset_seconds)
-                        return response
-                return (
-                    jsonify({"error": "invalid or missing API key; use X-API-Key"}),
-                    401,
-                    {"WWW-Authenticate": "Bearer"},
-                )
+        if (
+            is_api
+            and settings.api_auth_enabled
+            and not security.key_is_valid(provided, settings.api_keys)
+        ):
+            if rate_limiter.enabled:
+                result = rate_limiter.check("auth:" + (request.remote_addr or "unknown"))
+                g.rate_limit_headers = result.headers()
+                if not result.allowed:
+                    response = jsonify({"error": "rate limit exceeded; try again later"})
+                    response.status_code = 429
+                    response.headers.update(result.headers())
+                    response.headers["Retry-After"] = str(result.reset_seconds)
+                    return response
+            return (
+                jsonify({"error": "invalid or missing API key; use X-API-Key"}),
+                401,
+                {"WWW-Authenticate": "Bearer"},
+            )
         key_bucket = security.api_key_bucket(provided, settings.api_keys)
         g.api_key_bucket = key_bucket
         if rate_limiter.enabled:
