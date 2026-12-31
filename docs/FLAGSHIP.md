@@ -140,40 +140,49 @@ In the repo now:
   social preview image.
 - Installable package (`pip install .`): adds the `fnd` command (`fnd serve`,
   `fnd check`, `fnd media`) and ships `fnd.brain`, templates, static files and
-  the satire model in the wheel. **Published on PyPI 2026-12-21:**
-  `fake-news-detection-system` 0.2.0 (wheel + sdist). README has the PyPI badge,
-  base/`[ml]` install commands and a "Help wanted: test with real models"
-  section pointing to issue #76 and Discussion #77.
+  the satire model in the wheel. **Latest GitHub Release:** `v0.3.0` with signed
+  sdist/wheel, Sigstore bundles and a CycloneDX SBOM. **PyPI:** `0.2.0` is live;
+  `0.3.0` is prepared in `publish-pypi.yml` and waits on the PyPI Trusted
+  Publisher setup (issue #116). README has the PyPI badge, base/`[ml]` install
+  commands and a "Help wanted: test with real models" section pointing to issue
+  #76 and Discussion #77.
 
 Maintainer checklist:
 
-1. ~~Run the good-first-issue script.~~ **Done 2026-12-21:** issues #4–#11 are
-   open with `good first issue` and `help wanted`. Pin the 3 best issues or
-   open them as a GitHub Project.
+1. ~~Run the good-first-issue script.~~ **Done 2026-12-21:** issues #4–#11 were
+   opened with `good first issue` and `help wanted`. Most are now closed; the
+   current queue is #4, #139, #140, #141 and #142. Pin the best three issues or
+   add them to a GitHub Project.
 2. ~~Run the topics/About script.~~ **Done 2026-12-21:** About, 20 topics, Pages
    and Discussions are live.
-3. Upload `docs/assets/social-preview.png` in **Settings → General → Social
-   preview**.
-4. ~~Publish the package to PyPI.~~ **Done 2026-12-21:** `fake-news-detection-system`
-   0.2.0 is live. Release 0.2.1 next so the `[project.urls]` links appear on
-   the PyPI page.
-5. Tag a release (`git tag v0.3.0 && git push origin main --tags`) so the
-   Release and GHCR workflows publish notes and a fresh image.
+3. ~~Upload `docs/assets/social-preview.png`.~~ **Verified 2026-12-31:** the
+   repository serves a custom Open Graph image.
+4. ~~Publish the package to PyPI.~~ **Done 2026-12-21 for 0.2.0.** Still to do:
+   add the PyPI Trusted Publisher (`rdxhemadri` / `Fake-News-Detection-System` /
+   `publish-pypi.yml` / environment `pypi`) and run the **Publish to PyPI**
+   workflow with tag `v0.3.0`; see `docs/RELEASING.md` and issue #116.
+5. ~~Tag a release.~~ **Done 2026-12-31:** `v0.3.0` is tagged, the GHCR image
+   has a `v0.3.0` tag, and the GitHub Release now carries the signed
+   sdist/wheel, `.sigstore.json` bundles, build attestation and SBOM (rebuilt
+   from the tag through the fixed manual dispatch in #137).
 6. Follow `docs/LAUNCH.md` for the day-one posts, then open a monthly
    "benchmark run" issue where contributors post one new result or one labelled
-   row. Credit them in the release notes.
+   row. Credit them in the release notes. **Not done yet.**
 7. Ask 5 fact-checkers or researchers for one labelled row or one failure case
-   each; add short write-ups under `docs/case-studies/`.
+   each; add short write-ups under `docs/case-studies/`. **Not done yet.**
 8. Label a second and third reviewer from regular contributors (see
-   `GOVERNANCE.md`).
+   `GOVERNANCE.md`). **Not done yet** — CODEOWNERS still lists only the
+   maintainer. Invite the most consistent contributors (`CraftCamp1`, `sws168`,
+   `Siddardha-CH`, `AbuSufian777`) after a short private message.
 
 Good places for experienced contributors:
 
-- NLI stance default and multilingual routing.
-- Calibration (ECE/Brier) and model cards.
-- Audio detector wrapper (`pellav2` / AASIST) behind the media contract.
+- NLI stance default and multilingual routing (#40).
+- Calibration (ECE/Brier) and the v1.0 held-out evaluation set (#39, #138).
+- Audio detector wrapper (`pellav2` / AASIST) behind the media contract (#37).
 - MCP client, skills/playbooks and per-claim subagents in the brain.
-- Batch API, durable webhook retries and a full hosted demo.
+- Durable webhook retries (#31), per-key usage quotas (#144) and a full hosted
+  demo (#143).
 
 ## 5. Priority gaps still open
 
@@ -184,26 +193,27 @@ Good places for experienced contributors:
 - [x] Publish `fake-news-detection-system` 0.2.0 to PyPI (2026-12-21).
 - [x] Open deep-review issues #62–#75 and the call for real-model testers (#76);
   create start-here Discussion #77 (pin it in the UI).
-- [ ] Upload `docs/assets/social-preview.png`.
-- [ ] Tag and publish a fresh release with the GHCR image.
-- [ ] Hosted full-pipeline demo on free infrastructure.
-- [ ] Calibration on a frozen held-out set; publish ECE/Brier (gate and protocol in `docs/EVALUATION_GATE.md`; blocked pending dataset).
-- [x] Evidence snapshots (URL, time, SHA-256) in audit bundles.
+- [x] Upload `docs/assets/social-preview.png` (verified custom Open Graph image, 2026-12-31).
+- [x] Tag and publish a fresh release with the GHCR image (`v0.3.0`, 2026-12-31).
+- [ ] Publish `0.3.0` to PyPI (waiting on the PyPI Trusted Publisher setup; #116).
+- [ ] Hosted full-pipeline demo on free infrastructure (#143).
+- [ ] Build and freeze the independent 500+ item v1.0 held-out set (#138) and publish calibration (ECE/Brier) on it (#39); gate and protocol in `docs/EVALUATION_GATE.md`.
+- [x] Evidence snapshots (URL, time, SHA-256) in audit bundles (#129).
 
 ### P1 — newsroom features
 
-- [ ] Audio deepfake detector wrapper and keyframe model card.
-- [ ] Batch API (CLI `--jsonl` is in approved PR #60; HTTP endpoint still open).
-- [ ] Durable webhook retry queue.
-- [ ] Multilingual UI strings and language routing.
+- [ ] Audio deepfake detector wrapper (#37) and keyframe model card.
+- [x] Batch API (`POST /api/predict/batch`, #126).
+- [ ] Durable webhook retry queue (#31).
+- [ ] Multilingual UI strings and language routing (#40).
 - [ ] Chrome/Edge/Firefox extension listings.
 
 ### P2 — ecosystem and scale
 
 - [ ] Model cards and reproducible notebooks for every fine-tuned checkpoint.
 - [ ] Leaderboard / community benchmark runs and case studies.
-- [ ] Usage dashboard and per-key quotas.
-- [ ] OpenSSF Scorecard and signed releases.
+- [ ] Usage dashboard and per-key quotas (#144).
+- [x] OpenSSF Scorecard and signed releases (#132, attached to `v0.3.0`).
 
 ## 6. Related documents
 

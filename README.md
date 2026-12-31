@@ -637,7 +637,8 @@ Priorities now:
 - [ ] More in-domain and multilingual satire/evidence data (expand the held-out set)
 - [ ] Cross-encoder/NLI re-ranking of search evidence enabled by default
 - [ ] Audio/video deepfake wrappers and a self-hosted reverse-image hash index
-- [ ] Batch API, durable webhook retries and chat/slash-command integrations
+- [x] Batch API (`POST /api/predict/batch`, 1–50 articles as JSON, JSONL or CSV)
+- [ ] Durable webhook retries and chat/slash-command integrations
 - [ ] Confidence calibration (reliability diagrams / ECE) on a frozen held-out set (see [docs/EVALUATION_GATE.md](docs/EVALUATION_GATE.md))
 
 ## Contributing
@@ -674,7 +675,8 @@ pipeline and report what breaks.
 - Run one test with a local LLM (Ollama, vLLM, llama.cpp, LM Studio), a hosted key, a
   media model or labelled data, then share the model, hardware, settings (never API keys)
   and stage trail in issue #76 or a new issue.
-- Add a benchmark row (#4), a fact-checker domain (#6) or a model card (#11).
+- Add a benchmark row (#4), a translation (#139), tests for `fnd/provenance.py` (#140) or
+  `fnd/transformer.py` (#141), or a Windows/macOS CI smoke job (#142).
 
 If you have spare compute or model access, one small report helps shape the defaults,
 model cards and roadmap.

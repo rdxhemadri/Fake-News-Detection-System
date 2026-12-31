@@ -36,6 +36,14 @@ source projects, out-of-the-box steps and contributor growth plan, read
 - [x] GitHub About topics and 8 good-first issues applied through the API; the helper scripts need no `gh`
 - [x] Installable package: `pip install .` adds the `fnd` command and includes templates, static files, models and `fnd.brain` in the wheel
 - [x] Lossless PNG video keyframes (no JPEG false positives) and tested local image model guidance
+- [x] Bounded evidence snapshots in audit bundles, with inline/local/S3/Postgres stores and redaction/retention
+- [x] Pre-registered v1.0 evaluation gate, protocol, freeze and run scripts (`docs/EVALUATION_GATE.md`, #130)
+- [x] Hardened extension: `activeTab`, optional per-host API permission, safe rendering, icons and checks (#131)
+- [x] Locked dependencies, coverage floor, Python 3.13/3.14 smoke, pip-audit, OpenSSF Scorecard, signed release artifacts and SBOM (#132)
+- [x] `POST /api/predict/batch` for 1–50 articles (#126) and FTS5 brain session search
+- [x] PyPI Trusted Publishing workflow so Releases publish through GitHub OIDC with no API token (#136)
+- [x] `v0.3.0` GitHub Release with signed sdist/wheel, Sigstore bundles, build attestation and CycloneDX SBOM
+- [x] docs/RELEASING.md and docs/DEPENDENCY_POLICY.md release and dependency gates
 
 ## Next: model quality and training (see `docs/MODELS.md`)
 
@@ -66,13 +74,13 @@ source projects, out-of-the-box steps and contributor growth plan, read
 - [ ] **Skills / verification playbooks.** Add `skills/*.md` loaded on demand, with a short index in the prompt, like Hermes Agent.
 - [ ] **MCP client.** Let users plug MCP evidence servers (Wikidata, archive, fact-check tools) without editing the loop.
 - [ ] **Per-claim subagent fan-out.** One isolated subagent per claim, each returning an evidence summary that the parent merges.
-- [ ] **Session full-text search.** Add FTS5 search over stored brain sessions.
+- [x] **Session full-text search.** FTS5 search over saved brain messages (`python -m fnd.brain sessions --search`).
 - [ ] **Trajectory export.** Export tool-call traces as ShareGPT-style JSONL for evaluation and fine-tuning.
 - [ ] **Prompt-surface snapshot test.** Save the rendered system prompt and tool schemas so accidental rubric changes fail CI.
-- [ ] **Batch API endpoint.** Accept a JSONL/CSV list of articles and return one audit bundle per row with backpressure.
+- [x] **Batch API endpoint.** `POST /api/predict/batch` accepts 1–50 article texts as JSON, JSONL or CSV (#126).
 - [ ] **Slack / Mattermost slash command.** Ship a small bot that calls `/api/predict` and posts the signed audit link.
 - [ ] **Chrome Web Store / Edge Add-ons listing.** Package and publish the extension, and add a Firefox build.
-- [ ] **Usage dashboard.** Per-key counters and export for a self-hosted deployment.
+- [ ] **Usage dashboard.** Per-key counters, quotas and an export endpoint for a self-hosted deployment (#144).
 
 ## Next: open research and contribution
 
@@ -86,24 +94,27 @@ source projects, out-of-the-box steps and contributor growth plan, read
 
 ## Good first issues (small, scoped, no GPU needed)
 
-Pick one and open an issue or a PR. These need no paid API and no model
-download; tests use fakes.
+Pick one and comment on the issue, or open a PR. These need no paid API and no
+model download; tests use fakes. Open tasks are labelled `good first issue` and
+`help wanted` on GitHub.
 
-| Idea | Where to start | Size |
+| Issue | Where to start | Size |
 | --- | --- | --- |
-| Add 10 new benchmark items with source URLs and expected labels | `benchmark/dataset.jsonl` | Small |
-| Add tests for `fnd/clickbait.py` edge cases (emoji, all caps, short text) | `tests/` | Small |
-| Add more fact-checker domains for India, Africa, Latin America | `fnd/config.py` | Small |
-| Add a `--format markdown` option to `benchmark/run_benchmark.py` | `benchmark/run_benchmark.py` | Small |
-| Add a model card template under `training/models/` | `training/`, `docs/MODELS.md` | Small |
-| Add a note about free API tiers and data privacy to `SUPPORT.md` | `SUPPORT.md` | Small |
-| Add simplified Chinese and Spanish README translation links | `README.md`, `docs/` | Medium |
-| Add a local `check_fn` availability example for the brain tools | `fnd/brain/tools.py`, `tests/test_brain.py` | Medium |
-| Add FTS5 session search | `fnd/brain/sessions.py` | Medium |
-| Add a `--jsonl` batch mode to the `fnd` CLI | `fnd/__main__.py`, `tests/test_cli.py` | Medium |
+| [#4](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/4) Add 10 benchmark items with source URLs and expected labels | `benchmark/dataset.jsonl` | Small |
+| [#139](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/139) Add Spanish, Hindi and Marathi quick-start guides | `docs/i18n/`, `README.md` | Small |
+| [#140](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/140) Raise coverage for `fnd/provenance.py` (currently 36%) | `tests/` | Medium |
+| [#141](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/141) Unit tests for `fnd/transformer.py` with an injected pipeline factory | `tests/` | Small |
+| [#142](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/142) Add Windows and macOS smoke jobs to CI | `.github/workflows/ci.yml` | Small |
+| [#40](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/40) Language detection and multilingual routing | `fnd/` | Large |
+| [#39](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/39) Confidence calibration (ECE/Brier) report | `benchmark/` | Medium |
+| [#37](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/37) Audio deepfake detector adapter | `fnd/media.py` | Medium |
+| [#41](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/41) Reverse-image lookup adapter (pHash/PDQ) | `fnd/media.py` | Medium |
+| [#31](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/31) Async webhook notifications with retries | `fnd/webhooks.py` | Medium |
+| [#144](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/144) Per-key usage counters, quotas and a usage endpoint | `fnd/security.py`, `fnd/app.py` | Medium |
+| [#143](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/143) Hosted full-pipeline demo | deployment | Large |
 
-Maintainers can open the first eight ideas as labelled GitHub issues with
-`bash scripts/create_good_first_issues.sh`.
+`bash scripts/create_good_first_issues.sh` remains for reference and creates
+the original batch of issues idempotently (it skips existing titles).
 
 ## Ownership map
 
