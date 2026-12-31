@@ -285,11 +285,11 @@ For a machine-learning score, choose one free option:
 
 ```bash
 pip install -r requirements-ml.txt          # includes Pillow
-export FND_MEDIA_IMAGE_MODEL=Organika/sdxl-detector   # CC BY-NC 3.0
-# or: export FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector  # CC BY 4.0
+export FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector  # CC BY 4.0, permissive
+# evaluation only: export FND_MEDIA_IMAGE_MODEL=Organika/sdxl-detector  # CC BY-NC 3.0, non-commercial
 ```
 
-Pick an open Hugging Face model that loads with the `transformers` **image-classification** pipeline and whose labels include AI/fake/synthetic and real/human classes. The app maps the labels to a 0..100 AI likelihood. It does not claim region-level localization unless the model returns it. Tested in December 2026: `Organika/sdxl-detector` (best scores, non-commercial licence) and `umm-maybe/AI-image-detector` (CC BY 4.0, more conservative). `OwensLab/commfor-model-384` is a custom PyTorch model, not a pipeline model; serve it (or `DefakerOne2`) behind the detector endpoint below.
+Pick an open Hugging Face model that loads with the `transformers` **image-classification** pipeline and whose labels include AI/fake/synthetic and real/human classes. The app maps the labels to a 0..100 AI likelihood. It does not claim region-level localization unless the model returns it. Tested in December 2026: `Organika/sdxl-detector` (best scores, non-commercial licence, evaluation only) and `umm-maybe/AI-image-detector` (CC BY 4.0, more conservative, permissive). `OwensLab/commfor-model-384` is a custom PyTorch model, not a pipeline model; serve it (or `DefakerOne2`) behind the detector endpoint below. License details are in [`MODEL_LICENSES.md`](../MODEL_LICENSES.md).
 
 For **video**, install FFmpeg (`apt install ffmpeg` or `brew install ffmpeg`) and set the same `FND_MEDIA_IMAGE_MODEL`. The app samples up to six lossless PNG keyframes with `ffmpeg` (downscaled only when wider than 1280 px, because JPEG recompression can push some classifiers to false AI scores), scores each frame, reports the peak 0..100 AI likelihood and adds `manipulation.timestamps` for frames at or above 0.7. Without FFmpeg the report says so and the deterministic checks still run. This is a screen for suspicious clips, not proof of manipulation.
 
@@ -314,7 +314,7 @@ export FND_MEDIA_DETECTOR_ENDPOINT=http://127.0.0.1:8020/detect
 
 This is the path for open-source video and audio deepfake models. It avoids making OpenCV, FFmpeg or large model downloads mandatory. A `FND_MEDIA_DETECTOR_API_KEY` is optional and only needed if your self-hosted or hosted detector asks for one.
 
-Where to find open models: benchmark lists such as `ant-research/Awesome-AIGC-Image-Video-Detection` (Community Forensics, AIGVDBench, GenVidBench, AGIDefect-4K, ActivityForensics). Check each model's license before use. Current free options checked December 2026: `Organika/sdxl-detector` (CC BY-NC 3.0) or `umm-maybe/AI-image-detector` (CC BY 4.0) for the local pipeline, `OwensLab/commfor-model-384` (MIT, needs its own loader), `Sadanie/pellav2-audio-deepfake-detector` (audio, MIT), `inclusionAI/DefakerOne2` (image and video, 2B) and `AASIST4` (audio). See [`MODELS.md`](MODELS.md) for the full table and training roadmap.
+Where to find open models: benchmark lists such as `ant-research/Awesome-AIGC-Image-Video-Detection` (Community Forensics, AIGVDBench, GenVidBench, AGIDefect-4K, ActivityForensics). Check each model's license before use. Current free options checked December 2026: `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only) or `umm-maybe/AI-image-detector` (CC BY 4.0, permissive) for the local pipeline, `OwensLab/commfor-model-384` (MIT, needs its own loader), `Sadanie/pellav2-audio-deepfake-detector` (audio, custom Pella Community License: free under $5M revenue, commercial license above), `inclusionAI/DefakerOne2` (image and video, 2B) and `AASIST4` (audio). See [`MODELS.md`](MODELS.md) for the full table and training roadmap and [`MODEL_LICENSES.md`](../MODEL_LICENSES.md) for verified terms.
 
 What is not built in:
 
@@ -503,10 +503,10 @@ This table lists the main open-source tools found in the current research. "Done
 | Claim extraction and search per claim | Done | `fnd/claims.py` + `ddgs` |
 | Debunk-aware stance with local model | Done (optional) | `cross-encoder/nli-deberta-v3-xsmall`; DeBERTa-v3 FEVER/NLI models (MIT) |
 | Keyless fact-check lookup | Done | `ddgs` search on fact-checker sites |
-| ClaimReview open feed | Done (offline index) | Data Commons feed built with `scripts/build_factcheck_db.py` (CC BY 4.0, no key) |
+| ClaimReview open feed | Done (offline index) | Data Commons feed built with `scripts/build_factcheck_db.py` (no key; feed declares no license, check publisher terms) |
 | Open OSINT APIs | Done | GDELT, Wayback/CDX, OpenAlex, Crossref, Wikidata, Wikipedia, RDAP |
 | Domain reputation list | Done (CRED-1) | CRED-1 compact list (`fnd/reputation.py`, CC BY 4.0); Iffy.news Index is a possible extra source |
-| Image AI detector | Done via generic model setting | `Organika/sdxl-detector` (CC BY-NC 3.0), `umm-maybe/AI-image-detector` (CC BY 4.0), `wiltodelta/ai-image-detector` (Apache-2.0); `OwensLab/commfor-model-384` (MIT) needs a custom loader |
+| Image AI detector | Done via generic model setting | `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only), `umm-maybe/AI-image-detector` (CC BY 4.0, permissive), `wiltodelta/ai-image-detector` (Apache-2.0); `OwensLab/commfor-model-384` (MIT) needs a custom loader |
 | Audio deepfake detector | Next | AASIST / AASIST-L (`clovaai/aasist`, MIT, very small) |
 | Video deepfake detector | Next | DeepfakeBench detectors (CC BY-NC 4.0, research only); AIGVDBench/GenVidBench are benchmarks |
 | Inpainting localisation | Next | FUSED (MIT) on GPU; IML-ViT (MIT) |

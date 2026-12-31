@@ -1,5 +1,6 @@
-include README.md LICENSE CHANGELOG.md CONTRIBUTING.md
+include README.md LICENSE CHANGELOG.md CONTRIBUTING.md MODEL_LICENSES.md
 include data/satire_train_extra.jsonl
+include models/manifest.json
 recursive-include scripts *.py *.sh
 recursive-include docs *.md *.yaml
 recursive-include training *.py *.md

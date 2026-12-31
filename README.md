@@ -205,8 +205,10 @@ For a local checkout, `pip install .` still installs the same `fnd` command.
   `FND_MEDIA_IMAGE_MODEL=Organika/sdxl-detector` (needs `requirements-ml.txt`;
   video also needs FFmpeg: `apt install ffmpeg` or `brew install ffmpeg`). The model
   must work as a Hugging Face `image-classification` pipeline with AI/human labels.
-  `Organika/sdxl-detector` is CC BY-NC 3.0; `umm-maybe/AI-image-detector` is CC BY 4.0.
+  `Organika/sdxl-detector` is CC BY-NC 3.0, **evaluation/non-commercial only**;
+  for commercial use set `FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector` (CC BY 4.0).
   Custom models such as `OwensLab/commfor-model-384` need `FND_MEDIA_DETECTOR_ENDPOINT`.
+  See the [model and dataset license inventory](MODEL_LICENSES.md).
 - No token or cloud account is needed for the full local default path.
 
 Useful checks:
@@ -530,8 +532,9 @@ python scripts/media_smoke.py  # or: make media-smoke
 
 It downloads a real photo and an AI-generated image, makes a short video from
 each with FFmpeg, and checks that `python -m fnd media` scores all four files
-with the local model (`Organika/sdxl-detector` by default; first run downloads
-about 330 MB).
+with the local model (`Organika/sdxl-detector` by default for evaluation only;
+it is CC BY-NC 3.0, so use `--model umm-maybe/AI-image-detector` for the CC BY 4.0
+option; first run downloads about 330 MB).
 
 The suite covers the URL guard, claim extraction, search scoring, satire gate and model
 fallback, stage order, production headers/probes, audit verification, media hashing and
@@ -549,7 +552,7 @@ CI runs on Python 3.10, 3.11 and 3.12.
 - [Model choices and training roadmap](docs/MODELS.md) · [Flagship review and growth plan](docs/FLAGSHIP.md)
   · [Launch and growth kit](docs/LAUNCH.md)
   · [Training recipes](training/README.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
-  · [Release process](docs/RELEASING.md)
+  · [Release process](docs/RELEASING.md) · [Model and dataset licenses](MODEL_LICENSES.md)
   · [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Support](SUPPORT.md)
 
 ## Limitations
@@ -647,13 +650,23 @@ receipt can open an issue to coordinate.
 
 MIT, see [LICENSE](LICENSE).
 
-Models and datasets have their own licenses:
+Models and datasets have their own licenses. The full inventory, commercial-use
+notes and safe permissive options are in
+[`MODEL_LICENSES.md`](MODEL_LICENSES.md) and the machine-readable
+[`models/manifest.json`](models/manifest.json):
 
-- `hamzab/roberta-fake-news-classification` and `Hello-SimpleAI/chatgpt-detector-roberta`
-  follow their Hugging Face model cards.
-- News Headlines Dataset for Sarcasm Detection (The Onion vs HuffPost) is CC BY 4.0.
-- CRED-1 and the open ClaimReview feed follow their respective open licenses.
-- The TF-IDF fallback uses `GonzaloA/fake_news` (`clmentbisaillon/fake-and-real-news-dataset`);
-  check its license before commercial use.
+- `hamzab/roberta-fake-news-classification` is MIT.
+- `Hello-SimpleAI/chatgpt-detector-roberta` (the default AI-text model) has **no
+  declared license** as of 2026-12-31; treat it as unverified for commercial use.
+  Set `FND_AI_MODEL=fakespot-ai/roberta-base-ai-text-detection-v1` (Apache-2.0)
+  for a verified permissive AI-text model.
+- The bundled satire classifier is MIT; its training data includes the CC BY 4.0
+  News Headlines Dataset for Sarcasm Detection (The Onion vs HuffPost). See its
+  [model card](training/models/satire-classifier.md).
+- `Organika/sdxl-detector` is CC BY-NC 3.0 (evaluation/non-commercial only);
+  `umm-maybe/AI-image-detector` is CC BY 4.0.
+- CRED-1 is CC BY 4.0. The Data Commons ClaimReview feed and the TF-IDF fallback
+  dataset (`clmentbisaillon/fake-and-real-news-dataset`) have unverified terms;
+  check them before commercial use.
 
 Check every model and dataset license before commercial use.

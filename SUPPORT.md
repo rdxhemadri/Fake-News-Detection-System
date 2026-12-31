@@ -4,6 +4,7 @@
 
 - **Try the demo:** <https://rdxhemadri.github.io/Fake-News-Detection-System/> runs the AI-text style check in your browser.
 - **Read the README:** setup, configuration, API and limitations are in [README.md](README.md).
+- **Model and dataset terms:** the license inventory, commercial-use notes and permissive defaults are in [MODEL_LICENSES.md](MODEL_LICENSES.md) and [`models/manifest.json`](models/manifest.json).
 - **Check the health endpoint:** open <http://127.0.0.1:5000/health> to see which engines are ready.
 - **Search existing issues:** <https://github.com/rdxhemadri/Fake-News-Detection-System/issues>.
 

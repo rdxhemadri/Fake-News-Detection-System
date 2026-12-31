@@ -66,7 +66,7 @@ include = ["fnd*"]
 "share/fnd/static/css" = ["static/css/*"]
 "share/fnd/static/js" = ["static/js/*"]
 "share/fnd/static/img" = ["static/img/*"]
-"share/fnd/models" = ["models/satire_model.json.gz", "models/satire_metrics.json"]
+"share/fnd/models" = ["models/satire_model.json.gz", "models/satire_metrics.json", "models/manifest.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

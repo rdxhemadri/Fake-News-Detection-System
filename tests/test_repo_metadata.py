@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
 from pathlib import Path
 
+from fnd.config import Settings
 from fnd.resources import resource_root
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -121,3 +123,123 @@ def test_dockerignore_excludes_local_secrets_and_big_data():
     assert ".env" in dockerignore
     assert ".venv" in dockerignore
     assert "data" in dockerignore
+
+
+def _model_manifest():
+    return json.loads((ROOT / "models" / "manifest.json").read_text(encoding="utf-8"))
+
+
+def test_model_manifest_covers_default_models_and_has_required_fields():
+    manifest = _model_manifest()
+    assert manifest["schema_version"] == 1
+    assert manifest["checked_at"]
+    components = manifest["components"]
+    by_id = {entry["id"]: entry for entry in components}
+    assert len(by_id) == len(components)
+
+    settings = Settings()
+    for default_id in (
+        settings.transformer_model,
+        settings.ai_model,
+        settings.nli_model,
+    ):
+        assert default_id in by_id, default_id
+
+    media_script = (ROOT / "scripts" / "media_smoke.py").read_text(encoding="utf-8")
+    match = re.search(r'^DEFAULT_MODEL = "([^"]+)"', media_script, re.MULTILINE)
+    assert match and match.group(1) in by_id
+
+    for entry in components:
+        for field in (
+            "id",
+            "name",
+            "kind",
+            "role",
+            "source_url",
+            "revision",
+            "license",
+            "license_verified",
+            "license_source",
+            "bundled",
+            "acquisition",
+            "default",
+            "used_by",
+            "commercial_use",
+            "attribution",
+            "notes",
+        ):
+            assert field in entry, (entry.get("id"), field)
+        assert entry["kind"] in {"model", "dataset"}
+        assert isinstance(entry["license_verified"], bool)
+        assert isinstance(entry["bundled"], bool)
+        assert isinstance(entry["used_by"], list) and entry["used_by"]
+        assert entry["source_url"].startswith("https://")
+        assert entry["commercial_use"] in {
+            "allowed",
+            "with_conditions",
+            "not_allowed",
+            "unverified",
+        }
+
+    # Default/bundled entries must be explicit about license status.
+    for default_id in (settings.transformer_model, settings.ai_model, settings.nli_model):
+        assert by_id[default_id]["license"]
+    assert by_id["Hello-SimpleAI/chatgpt-detector-roberta"]["license"] == "unverified"
+    assert by_id["Hello-SimpleAI/chatgpt-detector-roberta"]["license_verified"] is False
+    assert by_id["Organika/sdxl-detector"]["commercial_use"] == "not_allowed"
+    assert by_id["Organika/sdxl-detector"]["license"] == "CC-BY-NC-3.0"
+    assert by_id["satire-headlines-tfidf-lr-v1"]["bundled"] is True
+    assert by_id["satire-headlines-tfidf-lr-v1"]["artifact"] == "models/satire_model.json.gz"
+    assert by_id["fakespot-ai/roberta-base-ai-text-detection-v1"]["license"] == "Apache-2.0"
+    assert (resource_root() / "models" / "manifest.json").is_file()
+
+
+def test_satire_model_card_records_provenance_metrics_and_limitations():
+    card_path = ROOT / "training" / "models" / "satire-classifier.md"
+    assert card_path.is_file()
+    card = card_path.read_text(encoding="utf-8")
+    for expected in (
+        "sarcasm",
+        "CC BY 4.0",
+        "Misra",
+        "Prahal Arora",
+        "doi:10.1016/j.aiopen.2023.01.001",
+        "train_satire.py",
+        "42",
+        "0.51",
+        "0.8491",
+        "0.8405",
+        "benchmark/heldout.jsonl",
+        "Known failures and limitations",
+        "not a calibrated probability of truth",
+    ):
+        assert expected in card, expected
+
+
+def test_model_license_docs_are_linked_and_label_noncommercial_default():
+    licenses = (ROOT / "MODEL_LICENSES.md").read_text(encoding="utf-8")
+    for expected in (
+        "models/manifest.json",
+        "Hello-SimpleAI/chatgpt-detector-roberta",
+        "unverified",
+        "fakespot-ai/roberta-base-ai-text-detection-v1",
+        "Organika/sdxl-detector",
+        "evaluation",
+        "umm-maybe/AI-image-detector",
+        "Pella Community License",
+    ):
+        assert expected in licenses
+    for path in (
+        "README.md",
+        "SUPPORT.md",
+        "docs/DEPLOYMENT.md",
+        "docs/MODELS.md",
+        "docs/FREE_MODELS.md",
+        "docs/PLATFORM.md",
+        "training/README.md",
+    ):
+        assert "MODEL_LICENSES.md" in (ROOT / path).read_text(encoding="utf-8"), path
+    smoke = (ROOT / "scripts" / "media_smoke.py").read_text(encoding="utf-8")
+    assert "evaluation-only" in smoke.lower()
+    assert "CC BY-NC 3.0" in smoke
+    assert "umm-maybe/AI-image-detector" in smoke

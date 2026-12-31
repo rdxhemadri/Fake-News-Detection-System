@@ -6,10 +6,21 @@ This guide answers three questions for every layer of the detector:
 2. **What is the best free/open-weight model** for that layer when you have more RAM, a GPU or a contributor's help?
 3. **How do we train, fine-tune and pair models** to reach the best result without adding silent failure modes?
 
-Model names and licences change. The names below were checked on **2026-12-20**.
-Always read the model card and licence before you deploy or fine-tune a
-checkpoint. A model that was not evaluated on this repository's sets is marked
-as an **option to test**, not as a verified result.
+Model names and licences change. The names below were checked on **2026-12-20**;
+license metadata for defaults and documented options was re-checked on
+**2026-12-31** in [`MODEL_LICENSES.md`](../MODEL_LICENSES.md) and
+[`models/manifest.json`](../models/manifest.json). Always read the model card
+and licence before you deploy or fine-tune a checkpoint. A model that was not
+evaluated on this repository's sets is marked as an **option to test**, not as
+a verified result.
+
+**License watch-outs:** the default AI-text model
+`Hello-SimpleAI/chatgpt-detector-roberta` declares no license, so use
+`fakespot-ai/roberta-base-ai-text-detection-v1` (Apache-2.0) as the verified
+permissive option; `Organika/sdxl-detector` is CC BY-NC 3.0 (evaluation only,
+use `umm-maybe/AI-image-detector` CC BY 4.0 for production); and
+`Sadanie/pellav2-audio-deepfake-detector` is a custom Pella Community License
+(free only under $5M revenue, commercial license above), not MIT.
 
 > **Rules for every model choice**
 > - Local and open-weight models are the default. Hosted APIs are optional and BYOK.
@@ -30,14 +41,14 @@ as an **option to test**, not as a verified result.
 | Claim evidence retrieval | Keyless `ddgs` search + local ClaimReview index | Add local ClaimReview index | Add multilingual embeddings (`BAAI/bge-m3` or `ibm-granite/granite-embedding-278m-multilingual`) and a cross-encoder reranker (`BAAI/bge-reranker-v2-m3`) | retrieval modules (roadmap) |
 | Satire / parody gate | Trained TF-IDF logistic regression (`models/satire_model.json.gz`) + generic cues | Same model (pure Python, no ML runtime) | Fine-tune `microsoft/mdeberta-v3-base` or `FacebookAI/xlm-roberta-base` on multilingual satire; pair with CRED-1 satire domains | `FND_SATIRE_MODEL_PATH`, `FND_ENABLE_SATIRE_CLASSIFIER` |
 | Clickbait style signal | Offline heuristic | `ENTUM-AI/distilbert-clickbait-classifier` (Apache-2.0) | Fine-tune `distilbert-base-uncased` or `mDeBERTa-v3-base` on clickbait data | `FND_CLICKBAIT_MODEL` |
-| AI-text check | `Hello-SimpleAI/chatgpt-detector-roberta` + heuristic | Same model + span coverage | Ensemble `fakespot-ai/roberta-base-ai-text-detection-v1` (Apache-2.0), `yaful/MAGE`, and a local perplexity detector (Binoculars/GLTR on the System 2 model); evaluate on M4/RAID/EditLens | `FND_AI_MODEL` |
+| AI-text check | `Hello-SimpleAI/chatgpt-detector-roberta` (license unverified) + heuristic | `fakespot-ai/roberta-base-ai-text-detection-v1` (Apache-2.0) + span coverage | Ensemble `fakespot-ai` (Apache-2.0), `yaful/MAGE`, and a local perplexity detector (Binoculars/GLTR on the System 2 model); evaluate on M4/RAID/EditLens | `FND_AI_MODEL` |
 | System 1 typed decisions | Local heuristic + satire model | `cross-encoder/nli-deberta-v3-xsmall` zero-shot via `training/systemone_server.py` | `perplexity-ai/pplx-decider-v1.3` (27B, Apache-2.0), `baselabs/mammoth-1` (27B, MIT base), or `minimodels-ai/decision-hard-candy-gold` (31B Gemma 4, Apache-2.0, self-host) | `FND_DECISION_PROVIDER`, `FND_DECISION_ENDPOINT`, `FND_DECISION_MODEL` |
 | System 1 small GPU / edge | Heuristic | `perplexity-ai/pplx-decider-v1.3` Flash (4B, Apache-2.0), `baselabs/elephant-1` (9B), Laya (421M, Apache-2.0) | `mammoth-1` / `Decider v1.3` / `Decision Hard` if accuracy matters more than latency | same HTTP contract |
 | System 2 verifier LLM | Local Ollama `qwen3` (off by default) | `qwen3:8b` or a smaller local model when GPU/RAM is limited | `Qwen/Qwen3.8-27B` (Apache-2.0, 1 GPU), `openai/gpt-oss-120b` (Apache-2.0, 80 GB), or `deepseek-ai/DeepSeek-V4.1-Flash` (MIT) / `moonshotai/Kimi-K3.1-Pro` (own licence) | `FND_BRAIN_PROVIDER`, `FND_BRAIN_MODEL`, `FND_ENABLE_AGENT=true` |
 | Auxiliary / judge model | Reuses main target | Second small local model | A **different model family** from the main answerer (for example Qwen answers, DeepSeek or Gemma judges) | `FND_AUX_PROVIDER`, `FND_AUX_MODEL` |
-| Image AI detector | None (hashes, metadata, C2PA only) | `Organika/sdxl-detector` (CC BY-NC 3.0) or `umm-maybe/AI-image-detector` (CC BY 4.0), both HF image-classification pipelines | `OwensLab/commfor-model-384` (MIT, custom loader), `inclusionAI/DefakerOne2` (2B, image + video + tamper/localisation, self-hosted behind the media contract) | `FND_MEDIA_IMAGE_MODEL` or `FND_MEDIA_DETECTOR_ENDPOINT` |
+| Image AI detector | None (hashes, metadata, C2PA only) | `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only) or `umm-maybe/AI-image-detector` (CC BY 4.0, permissive), both HF image-classification pipelines | `OwensLab/commfor-model-384` (MIT, custom loader), `inclusionAI/DefakerOne2` (2B, image + video + tamper/localisation, self-hosted behind the media contract) | `FND_MEDIA_IMAGE_MODEL` or `FND_MEDIA_DETECTOR_ENDPOINT` |
 | Video deepfake | None | Keyframe sampler + image detector | `DefakerOne2` or an open keyframe model behind the detector contract | `FND_MEDIA_DETECTOR_ENDPOINT` |
-| Audio deepfake | None | `Sadanie/pellav2-audio-deepfake-detector` (MIT, strongest open-weights result in the Dec 2026 Podonos benchmark) | `AASIST4` (W2V-BERT 2.0 back-end, check licence) or `pellav2`, behind the detector contract | `FND_MEDIA_DETECTOR_ENDPOINT` |
+| Audio deepfake | None | `Sadanie/pellav2-audio-deepfake-detector` (custom Pella Community License: free under $5M revenue, otherwise commercial license; strongest open-weights result in the Dec 2026 Podonos benchmark) | `AASIST4` (W2V-BERT 2.0 back-end, check licence) or `pellav2`, behind the detector contract | `FND_MEDIA_DETECTOR_ENDPOINT` |
 
 Notes on the table:
 
@@ -96,7 +107,7 @@ model if you use side tasks.
 | System 2 | `Qwen/Qwen3.8-27B` in 4-bit (or `qwen3:8b` if 12 GB) |
 | Judge / auxiliary | A different family, for example `google/gemma-4-31b` 4-bit or `deepseek-ai/DeepSeek-V4.1-Flash` via BYOK |
 | AI-text | Keep `Hello-SimpleAI/chatgpt-detector-roberta`; add `fakespot-ai/roberta-base-ai-text-detection-v1` as a second vote |
-| Media | `Organika/sdxl-detector` for images and video keyframes (`umm-maybe/AI-image-detector` is CC BY 4.0), `Sadanie/pellav2-audio-deepfake-detector` for audio |
+| Media | `Organika/sdxl-detector` for evaluation images/video keyframes (non-commercial; `umm-maybe/AI-image-detector` is CC BY 4.0 for production), `Sadanie/pellav2-audio-deepfake-detector` (Pella Community License, check revenue terms) for audio |
 
 Pairing: System 1 returns typed choices with probabilities; System 2 receives
 those choices, the evidence and the claim list, and must return JSON with

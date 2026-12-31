@@ -5,23 +5,24 @@ models this project uses. Everything here is optional: the app works with
 pretrained Hugging Face models, a local Ollama model or the offline fallbacks.
 
 Read [`docs/FREE_MODELS.md`](../docs/FREE_MODELS.md) for the full list of free
-APIs, free GPU notebooks, datasets and licenses, and [`docs/MODELS.md`](../docs/MODELS.md)
-for the complete default/ideal model list, pairings and phased training plan.
-This page is the short path.
+APIs, free GPU notebooks, datasets and licenses, [`docs/MODELS.md`](../docs/MODELS.md)
+for the complete default/ideal model list, pairings and phased training plan,
+and [`MODEL_LICENSES.md`](../MODEL_LICENSES.md) for the verified inventory and
+permissive defaults. This page is the short path.
 
 ## What can be fine-tuned, and where it plugs in
 
 | Model role | Shipped default | Recommended base / best free option | Ideal when you have GPU / resources | Plug-in |
 | --- | --- | --- | --- | --- |
 | Real/Fake text classifier | `hamzab/roberta-fake-news-classification` | `answerdotai/ModernBERT-base`, `microsoft/deberta-v3-base`, `distilroberta-base` | ModernBERT/DeBERTa ensemble; test `Daxlia/Verite` or `roe-ai/difraud-deception-ensemble` | `FND_TRANSFORMER_MODEL=/path/to/saved-model` |
-| AI-text classifier | `Hello-SimpleAI/chatgpt-detector-roberta` | `fakespot-ai/roberta-base-ai-text-detection-v1`, `yaful/MAGE` | Apollo + MAGE + local perplexity detector; evaluate on M4/RAID/EditLens | `FND_AI_MODEL=/path/to/saved-model` |
+| AI-text classifier | `Hello-SimpleAI/chatgpt-detector-roberta` (license unverified) | `fakespot-ai/roberta-base-ai-text-detection-v1` (Apache-2.0), `yaful/MAGE` | Apollo + MAGE + local perplexity detector; evaluate on M4/RAID/EditLens | `FND_AI_MODEL=/path/to/saved-model` |
 | Clickbait / style classifier | Heuristic | `ENTUM-AI/distilbert-clickbait-classifier` | Fine-tuned `distilbert-base-uncased` or `mDeBERTa-v3-base` | `FND_CLICKBAIT_MODEL=/path/to/saved-model` |
 | Evidence stance (NLI) | Heuristic rules | `cross-encoder/nli-deberta-v3-xsmall` | `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (English), `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (multilingual); test `dleemiller/finecat-nli-ultra-l` or `Horizon-Labs/hallucination-guard-base` | `FND_NLI_MODEL=...` and `FND_ENABLE_NLI=true` |
 | Satire gate | Trained TF-IDF logistic regression + generic cues | Fine-tuned `mDeBERTa-v3-base` / `xlm-roberta-base` | Multilingual satire encoder + CRED-1 satire domains | `FND_SATIRE_MODEL_PATH` / `fnd/satire.py` |
 | System 1 decision server | Local heuristic | Zero-shot NLI via `training/systemone_server.py` | `pplx-decider-v1.3` Flash (4B), `elephant-1` (9B), `mammoth-1` / `Decision Hard` (27–31B) | `FND_DECISION_ENDPOINT=http://127.0.0.1:8010/v1/systemone` |
 | System 2 LLM | Off; local Ollama `qwen3` when on | `qwen3:8b` or small local model | `Qwen/Qwen3.8-27B` (1 GPU), `gpt-oss-120b` or `DeepSeek-V4.1-Flash` (multi-GPU); judge from a different family | `FND_BRAIN_PROVIDER=...` and `FND_BRAIN_MODEL=...` |
-| Image AI detector | None (hashes/metadata/C2PA) | `Organika/sdxl-detector`, `umm-maybe/AI-image-detector` (HF image-classification pipelines) | `DefakerOne2` behind the media detector contract; `OwensLab/commfor-model-384` with its own loader | `FND_MEDIA_IMAGE_MODEL=...` |
-| Audio deepfake detector | None | `Sadanie/pellav2-audio-deepfake-detector` (MIT) | `AASIST4` or `pellav2` behind the media detector contract | `FND_MEDIA_DETECTOR_ENDPOINT=...` |
+| Image AI detector | None (hashes/metadata/C2PA) | `umm-maybe/AI-image-detector` (CC BY 4.0, permissive), `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only) (HF image-classification pipelines) | `DefakerOne2` behind the media detector contract; `OwensLab/commfor-model-384` with its own loader | `FND_MEDIA_IMAGE_MODEL=...` |
+| Audio deepfake detector | None | `Sadanie/pellav2-audio-deepfake-detector` (custom Pella Community License: free under $5M revenue, commercial license above) | `AASIST4` or `pellav2` behind the media detector contract | `FND_MEDIA_DETECTOR_ENDPOINT=...` |
 | Video deepfake detector | None | Keyframe sampler + image detector | `DefakerOne2` or open keyframe model behind the media contract | `FND_MEDIA_DETECTOR_ENDPOINT=...` |
 
 ### Which to pair with which

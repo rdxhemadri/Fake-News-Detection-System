@@ -8,12 +8,18 @@ files with a local Hugging Face image-classification model.
 Usage::
 
     python scripts/media_smoke.py
+    python scripts/media_smoke.py --model umm-maybe/AI-image-detector
     python scripts/media_smoke.py --model Organika/sdxl-detector
     python scripts/media_smoke.py --ffmpeg /path/to/ffmpeg --keep /tmp/fnd-smoke
 
 Needs FFmpeg and FFprobe (the ``ffmpeg`` package includes both) and
 ``requirements-ml.txt`` in the active Python environment. The first run
 downloads the image model (about 330 MB for the default model).
+
+The default ``Organika/sdxl-detector`` is CC BY-NC 3.0: it is kept as the
+evaluation-only default so the published smoke numbers are reproducible. For
+commercial or permissive use pick ``umm-maybe/AI-image-detector`` (CC BY 4.0);
+see ``MODEL_LICENSES.md`` and ``models/manifest.json``.
 """
 
 from __future__ import annotations
@@ -154,9 +160,20 @@ def _analyze(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Download real and AI media, then check local image and video scoring."
+        description=(
+            "Download real and AI media, then check local image and video scoring. "
+            "The default model is Organika/sdxl-detector (CC BY-NC 3.0, evaluation only); "
+            "use --model umm-maybe/AI-image-detector for the CC BY 4.0 option."
+        )
     )
-    parser.add_argument("--model", default=os.environ.get("FND_MEDIA_IMAGE_MODEL", DEFAULT_MODEL))
+    parser.add_argument(
+        "--model",
+        default=os.environ.get("FND_MEDIA_IMAGE_MODEL", DEFAULT_MODEL),
+        help=(
+            "Hugging Face image-classification model (default: Organika/sdxl-detector, "
+            "CC BY-NC 3.0 evaluation only; use umm-maybe/AI-image-detector for CC BY 4.0)"
+        ),
+    )
     parser.add_argument("--ffmpeg", default="", help="Path to the ffmpeg binary")
     parser.add_argument("--timeout", type=int, default=600, help="Seconds per media check")
     parser.add_argument("--keep", default="", help="Folder to keep the test media in")
@@ -176,6 +193,15 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     print(f"Model:  {args.model}")
+    if args.model == DEFAULT_MODEL:
+        print(
+            "License: Organika/sdxl-detector is CC BY-NC 3.0 (non-commercial, "
+            "evaluation-only default)."
+        )
+        print(
+            "         For commercial use choose a permissive model, e.g. "
+            "umm-maybe/AI-image-detector (CC BY 4.0)."
+        )
     print(f"FFmpeg: {ffmpeg}")
     print("Preparing media ...")
 

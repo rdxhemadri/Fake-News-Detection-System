@@ -26,6 +26,11 @@ Free and local defaults stay the same in production; paid services are optional.
 - [ ] CPU and memory limits are set. One process keeps the models in memory;
       scale with replicas, not with many Gunicorn workers.
 - [ ] A smoke check after deploy runs `/livez`, `/readyz` and one `POST /api/predict`.
+- [ ] Model and dataset licenses are reviewed against [MODEL_LICENSES.md](../MODEL_LICENSES.md)
+      (and [`models/manifest.json`](../models/manifest.json)) for your
+      organization's use. Note that the default AI-text model has no declared
+      license, `Organika/sdxl-detector` is non-commercial, and the Data Commons
+      ClaimReview feed and TF-IDF fallback dataset have unverified terms.
 
 ## 2. Quick Docker Compose deployment
 
@@ -117,6 +122,15 @@ Copy `.env.example` and review at least these values:
 Secrets: mount environment variables from your secret manager. Do not bake keys
 into the image. The `X-API-Key` header is hashed before it is used as a rate
 limit identifier, but avoid logging headers or full URLs with tokens.
+
+Third-party model terms: the app downloads models on first use. The default
+Real/Fake model is MIT, but the default AI-text model has no declared license,
+and the media smoke-test default `Organika/sdxl-detector` is CC BY-NC 3.0
+(evaluation-only). For production, review
+[MODEL_LICENSES.md](../MODEL_LICENSES.md) and prefer verified permissive options
+such as `FND_AI_MODEL=fakespot-ai/roberta-base-ai-text-detection-v1` and
+`FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector`. License metadata can change;
+re-check upstream model cards before upgrades.
 
 ## 5. Storage, backups and retention
 
