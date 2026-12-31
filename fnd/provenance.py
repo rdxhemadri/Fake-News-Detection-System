@@ -203,8 +203,8 @@ def extract_metadata(
             close = getattr(image, "close", None)
             if callable(close):
                 close()
-    except ValueError as exc:
-        image_meta["error"] = str(exc)
+    except ValueError:
+        image_meta["error"] = "Image exceeds the pixel limit or dimension limit."
     except Exception:  # noqa: BLE001 - not an image or Pillow not installed
         pass
     if image_meta:
@@ -215,11 +215,11 @@ def extract_metadata(
     return metadata
 
 
-def _ffprobe_metadata(data: bytes, filename: str) -> dict:
-    suffix = Path(filename).suffix or ".bin"
+def _ffprobe_metadata(data: bytes, _filename: str = "") -> dict:
+    # A fixed suffix keeps user-supplied file names out of temp-file paths.
     temp_name = ""
     try:
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as handle:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".bin") as handle:
             handle.write(data)
             temp_name = handle.name
         completed = subprocess.run(
@@ -350,8 +350,8 @@ def inspect_c2pa(data: bytes | None = None, *, path: str | os.PathLike | None = 
     try:
         try:
             import c2pa  # noqa: PLC0415 - optional dependency
-        except Exception as exc:  # noqa: BLE001
-            result["reason"] = f"c2pa-python not installed: {exc}"
+        except Exception:  # noqa: BLE001
+            result["reason"] = "c2pa-python not installed"
             return result
 
         result["available"] = True
@@ -383,8 +383,9 @@ def inspect_c2pa(data: bytes | None = None, *, path: str | os.PathLike | None = 
                         store = helper(str(target))
                         break
             except Exception as inner:  # noqa: BLE001
+                logger.info("C2PA reader failed: %s", inner)
                 result["checked"] = True
-                result["reason"] = f"C2PA read failed: {inner}"
+                result["reason"] = "C2PA read failed"
                 return result
 
         result["checked"] = True
@@ -403,7 +404,7 @@ def inspect_c2pa(data: bytes | None = None, *, path: str | os.PathLike | None = 
         return result
     except Exception as exc:  # noqa: BLE001
         logger.warning("C2PA inspection failed: %s", exc)
-        result["reason"] = f"C2PA inspection failed: {exc}"
+        result["reason"] = "C2PA inspection failed"
         return result
     finally:
         if temp_name:
@@ -427,11 +428,13 @@ def domain_info(url: str, *, timeout: float = 5.0) -> dict:
                 addresses.append(address)
         info["addresses"] = addresses[:8]
     except Exception as exc:  # noqa: BLE001
-        info["dns_error"] = str(exc)
+        logger.info("DNS lookup failed for %s: %s", host, exc)
+        info["dns_error"] = "DNS lookup failed"
 
     if parsed.scheme == "https":
         try:
             context = ssl.create_default_context()
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
             with (
                 socket.create_connection((host, 443), timeout=timeout) as sock,
                 context.wrap_socket(sock, server_hostname=host) as tls,
@@ -463,7 +466,8 @@ def domain_info(url: str, *, timeout: float = 5.0) -> dict:
                 except Exception:  # noqa: BLE001
                     pass
         except Exception as exc:  # noqa: BLE001 - offline or TLS failure
-            info["tls_error"] = str(exc)
+            logger.info("TLS check failed for %s: %s", host, exc)
+            info["tls_error"] = "TLS connection failed"
 
     # RDAP is the free, keyless and current registration data source for gTLDs.
     try:
@@ -512,7 +516,8 @@ def domain_info(url: str, *, timeout: float = 5.0) -> dict:
         else:
             info["rdap"] = {"error": f"HTTP {response.status_code}"}
     except Exception as exc:  # noqa: BLE001 - optional and rate-limited
-        info["rdap"] = {"error": str(exc)}
+        logger.info("RDAP lookup failed for %s: %s", host, exc)
+        info["rdap"] = {"error": "RDAP lookup failed"}
 
     try:
         import whois  # noqa: PLC0415 - optional package
@@ -569,12 +574,12 @@ def _fact_check_osint(
     """
     try:
         from ddgs import DDGS  # noqa: PLC0415 - optional but in core requirements
-    except Exception as exc:  # noqa: BLE001
+    except Exception:  # noqa: BLE001
         return {
             "enabled": True,
             "source": "ddgs",
             "results": [],
-            "note": f"ddgs is not installed: {exc}",
+            "note": "ddgs is not installed",
         }
 
     allowed = tuple(domains) or DEFAULT_FACT_CHECKERS
@@ -582,7 +587,12 @@ def _fact_check_osint(
         raw = list(DDGS().text(f"{query[:160]} fact check", max_results=max(limit * 2, 8)) or [])
     except Exception as exc:  # noqa: BLE001 - network failures are expected offline
         logger.info("Keyless fact-check search failed: %s", exc)
-        return {"enabled": True, "source": "ddgs", "results": [], "error": str(exc)}
+        return {
+            "enabled": True,
+            "source": "ddgs",
+            "results": [],
+            "error": "Keyless fact-check search failed",
+        }
 
     results = []
     for item in raw:
@@ -659,7 +669,13 @@ def fact_check_lookup(
         response.raise_for_status()
         payload = response.json()
     except Exception as exc:  # noqa: BLE001
-        return {"enabled": True, "source": "google_fact_check_api", "results": [], "error": str(exc)}
+        logger.info("Google Fact Check API request failed: %s", exc)
+        return {
+            "enabled": True,
+            "source": "google_fact_check_api",
+            "results": [],
+            "error": "Fact Check Tools API request failed",
+        }
 
     results = []
     for claim in payload.get("claims", [])[:limit]:
@@ -698,7 +714,8 @@ def wayback_lookup(url: str, *, timeout: float = 5.0) -> dict:
         response.raise_for_status()
         snapshot = (response.json().get("archived_snapshots") or {}).get("closest") or {}
     except Exception as exc:  # noqa: BLE001 - offline or rate-limited
-        return {"available": False, "error": str(exc)}
+        logger.info("Wayback lookup failed: %s", exc)
+        return {"available": False, "error": "Wayback lookup failed"}
     return {
         "available": bool(snapshot.get("available")),
         "url": snapshot.get("url", ""),
@@ -854,7 +871,8 @@ def reference_lookup(query: str, *, timeout: float = 5.0) -> dict:
         try:
             result[name] = helper(cleaned, timeout=timeout)
         except Exception as exc:  # noqa: BLE001 - network failures are expected
-            result[name] = {"error": str(exc)}
+            logger.info("%s lookup failed: %s", name, exc)
+            result[name] = {"error": f"{name} lookup failed"}
     return result
 
 

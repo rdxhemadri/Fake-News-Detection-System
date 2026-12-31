@@ -133,7 +133,7 @@ def lookup(
             "known": False,
             "domain": host,
             "source": SOURCE,
-            "error": str(exc),
+            "error": "Domain reputation lookup failed",
         }
 
     found = _find_entry(dataset, host)

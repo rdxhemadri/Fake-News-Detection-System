@@ -36,8 +36,6 @@ HUMAN_THRESHOLD = 35.0
 MIN_HEURISTIC_CHARS = 100
 
 _WORD_RE = re.compile(r"[A-Za-z][A-Za-z'’-]*")
-_SENTENCE_SPLIT_RE = re.compile(r"[.!?]+(?:\s+|$)")
-_SENTENCE_SPAN_RE = re.compile(r"[^.!?]+(?:[.!?]+|$)")
 _CONTRACTION_RE = re.compile(
     r"\b\w+(?:'|’)t\b|\b(?:i'm|i've|i'll|i'd|you're|we're|they're|it's|that's|"
     r"there's|what's|let's|he's|she's)\b",
@@ -168,16 +166,66 @@ def _sentence_ai_probability(sentence: str) -> float:
     return round(min(97.0, max(3.0, _sigmoid(logit) * 100.0)), 1)
 
 
+def _iter_sentence_spans(text: str):
+    """Yield linear-time ``(start, end)`` spans that end at ``.!?`` runs.
+
+    Equivalent to ``[^.!?]+(?:[.!?]+|$)`` without the regex backtracking cost
+    on adversarial text.
+    """
+    length = len(text)
+    index = 0
+    while index < length:
+        while index < length and text[index] in ".!?":
+            index += 1
+        if index >= length:
+            return
+        start = index
+        while index < length and text[index] not in ".!?":
+            index += 1
+        while index < length and text[index] in ".!?":
+            index += 1
+        yield start, index
+
+
+def _split_sentences(text: str) -> list[str]:
+    """Split on ``.!?`` runs followed by whitespace or end, in linear time."""
+    sentences: list[str] = []
+    length = len(text)
+    start = 0
+    index = 0
+    while index < length:
+        if text[index] not in ".!?":
+            index += 1
+            continue
+        punctuation_end = index + 1
+        while punctuation_end < length and text[punctuation_end] in ".!?":
+            punctuation_end += 1
+        if punctuation_end == length or text[punctuation_end].isspace():
+            sentences.append(text[start:index])
+            if punctuation_end == length:
+                start = length
+                break
+            while punctuation_end < length and text[punctuation_end].isspace():
+                punctuation_end += 1
+            start = punctuation_end
+            index = punctuation_end
+        else:
+            index = punctuation_end
+    if start < length:
+        sentences.append(text[start:])
+    return sentences
+
+
 def _score_spans(text: str) -> tuple[float, tuple[dict, ...]]:
     """Score sliding two-sentence windows and report the flagged spans."""
     spans: list[tuple[int, int, str]] = []
-    for match in _SENTENCE_SPAN_RE.finditer(text):
-        raw = match.group()
+    for span_start, span_end in _iter_sentence_spans(text):
+        raw = text[span_start:span_end]
         stripped = raw.strip()
         if len(_WORD_RE.findall(stripped)) < 4 or len(stripped) < 20:
             continue
         leading = len(raw) - len(raw.lstrip())
-        start = match.start() + leading
+        start = span_start + leading
         spans.append((start, start + len(stripped), stripped))
     if not spans:
         return 0.0, ()
@@ -242,9 +290,7 @@ class HeuristicAIDetector:
 
         # 1. Sentence-length uniformity (low burstiness is common in AI text).
         sentences = [
-            part
-            for part in _SENTENCE_SPLIT_RE.split(cleaned)
-            if len(_WORD_RE.findall(part)) >= 3
+            part for part in _split_sentences(cleaned) if len(_WORD_RE.findall(part)) >= 3
         ]
         if len(sentences) >= 3:
             lengths = [len(_WORD_RE.findall(part)) for part in sentences]

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import logging
 import os
@@ -124,7 +123,7 @@ def create_app(
             identifier = request.remote_addr or "unknown"
             provided = security.extract_api_key(request.headers)
             if is_api and settings.api_auth_enabled and provided:
-                identifier = "key:" + hashlib.sha256(provided.encode("utf-8")).hexdigest()[:16]
+                identifier = security.api_key_bucket(provided, settings.api_keys) or identifier
             g.rate_limit_identifier = identifier
             result = rate_limiter.check(identifier)
             g.rate_limit_headers = result.headers()
@@ -511,7 +510,7 @@ def _analyse_article(
             )
         except Exception as exc:  # noqa: BLE001 - provenance must not stop a check
             logger.info("Provenance report failed: %s", exc)
-            record_provenance = {"error": str(exc)}
+            record_provenance = {"error": "Provenance report failed."}
 
     snapshots: list[dict] = []
     if settings.enable_evidence_snapshots:
@@ -671,10 +670,24 @@ def _handle_media(
                     filename, str(encoded), content_type=content_type, settings=settings
                 )
                 return _finish_media(result, settings, store, json_response=json_response)
-            except media.MediaTooLarge as exc:
-                return _media_error(str(exc), json_response=json_response, status=413)
-            except ValueError as exc:
-                return _media_error(str(exc), json_response=json_response, status=422)
+            except media.MediaTooLarge:
+                return _media_error(
+                    f"Media file is larger than the {settings.max_media_bytes} byte limit.",
+                    json_response=json_response,
+                    status=413,
+                )
+            except media.MediaFormatError:
+                return _media_error(
+                    "Invalid base64 media data.",
+                    json_response=json_response,
+                    status=422,
+                )
+            except ValueError:
+                return _media_error(
+                    "Media file is empty or not valid media data.",
+                    json_response=json_response,
+                    status=422,
+                )
 
     if not data:
         return _media_error(
@@ -692,10 +705,18 @@ def _handle_media(
         result = media.analyze_media(
             filename, data, content_type=content_type, settings=settings
         )
-    except media.MediaTooLarge as exc:
-        return _media_error(str(exc), json_response=json_response, status=413)
-    except ValueError as exc:
-        return _media_error(str(exc), json_response=json_response, status=422)
+    except media.MediaTooLarge:
+        return _media_error(
+            f"Media file is larger than the {settings.max_media_bytes} byte limit.",
+            json_response=json_response,
+            status=413,
+        )
+    except ValueError:
+        return _media_error(
+            "Media file is empty or not valid media data.",
+            json_response=json_response,
+            status=422,
+        )
     return _finish_media(result, settings, store, json_response=json_response)
 
 

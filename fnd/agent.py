@@ -23,6 +23,8 @@ from .brain.providers import get_provider
 from .brain.runtime import (
     ModelTarget,
     ResolvedRuntime,
+    is_anthropic_url,
+    is_local_url,
     probe_local_models,
     resolve_runtime,
 )
@@ -135,7 +137,7 @@ class System2Agent:
         if not self._endpoint:
             return None
         url = self._endpoint.rstrip("/")
-        api_mode = "anthropic_messages" if "api.anthropic.com" in url else "chat_completions"
+        api_mode = "anthropic_messages" if is_anthropic_url(url) else "chat_completions"
         if api_mode == "chat_completions":
             if url.endswith("/chat/completions"):
                 url = url.removesuffix("/chat/completions")
@@ -149,7 +151,7 @@ class System2Agent:
             base_url=url,
             api_key=key,
             key_pool=(key,) if key else (),
-            local=url.startswith("http://127.0.0.1") or url.startswith("http://localhost"),
+            local=is_local_url(url),
             source="legacy_agent_endpoint",
         )
         self._runtime = ResolvedRuntime(target=target)

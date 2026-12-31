@@ -188,8 +188,12 @@ def capture_snapshot(
             content_type = str(fetched.get("content_type") or "")
             final_url = str(fetched.get("final_url") or final_url)
             content_text = str(fetched.get("text") or "")
+        except TimeoutError as exc:  # noqa: BLE001 - network failures are snapshot data
+            logger.info("Evidence snapshot fetch timed out: %s", exc)
+            errors.append("fetch failed: timed out")
         except Exception as exc:  # noqa: BLE001 - network failures are snapshot data
-            errors.append(f"fetch failed: {exc}")
+            logger.info("Evidence snapshot fetch failed: %s", exc)
+            errors.append("fetch failed")
     if not content_text:
         content_text = "\n".join(part for part in (title_text, snippet_text) if part)
     if not content_text and not errors:
@@ -218,7 +222,8 @@ def capture_snapshot(
         try:
             archive_url = str(archive_fetcher(final_url) or "")
         except Exception as exc:  # noqa: BLE001
-            errors.append(f"archive lookup failed: {exc}")
+            logger.info("Evidence archive lookup failed: %s", exc)
+            errors.append("archive lookup failed")
 
     snapshot = {
         "id": "snap_" + uuid.uuid4().hex[:20],
@@ -527,7 +532,7 @@ def _save_to_store(store, snapshot: dict, content: str) -> dict:
         snapshot["storage"] = "inline"
         snapshot["storage_key"] = ""
         snapshot["error"] = (
-            f"{snapshot['error']}; store failed: {exc}" if snapshot.get("error") else f"store failed: {exc}"
+            f"{snapshot['error']}; store failed" if snapshot.get("error") else "store failed"
         )
     return snapshot
 

@@ -384,7 +384,7 @@ class Detector:
             result = self.ai_detector.analyze(text)
         except Exception as exc:  # noqa: BLE001 - an auxiliary stage must not break the run
             logger.warning("AI-text check failed: %s", exc)
-            trail.append(TrailStep("ai", "error", str(exc)))
+            trail.append(TrailStep("ai", "error", "AI-text check failed"))
             return None
 
         span_pct = round(getattr(result, "ai_span_ratio", 0.0) * 100.0)
@@ -406,7 +406,7 @@ class Detector:
             result = self.clickbait_detector.analyze(text)
         except Exception as exc:  # noqa: BLE001 - auxiliary stage must not break a run
             logger.warning("Clickbait check failed: %s", exc)
-            trail.append(TrailStep("clickbait", "error", str(exc)))
+            trail.append(TrailStep("clickbait", "error", "clickbait check failed"))
             return None
         trail.append(
             TrailStep(
@@ -426,7 +426,7 @@ class Detector:
             result = self.web_checker(text)
         except Exception as exc:  # noqa: BLE001 - a stage must never break the run
             logger.warning("Web check stage failed: %s", exc)
-            trail.append(TrailStep("web", "error", str(exc)))
+            trail.append(TrailStep("web", "error", "live web check failed"))
             return None
 
         if result is None:
@@ -462,7 +462,7 @@ class Detector:
                 label, confidence = backend.predict(text)
             except Exception as exc:  # noqa: BLE001 - try the next backend
                 logger.info("%s stage unavailable: %s", name, exc)
-                trail.append(TrailStep(name, "error", str(exc)))
+                trail.append(TrailStep(name, "error", f"{name} stage failed"))
                 continue
 
             trail.append(TrailStep(name, "hit", f"{label} at {confidence}%"))

@@ -429,4 +429,4 @@ def test_snapshot_store_failure_keeps_audit_inline():
         store=BrokenStore(),
     )
     assert snapshots[0]["storage"] == "inline"
-    assert "store failed: disk full" in snapshots[0]["error"]
+    assert snapshots[0]["error"] == "store failed"

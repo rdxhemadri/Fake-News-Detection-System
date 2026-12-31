@@ -81,7 +81,7 @@ def test_reputation_handles_errors_gracefully():
     result = reputation.lookup("example.com", loader=broken)
     assert result["checked"] is False
     assert result["known"] is False
-    assert "network down" in result["error"]
+    assert result["error"] == "Domain reputation lookup failed"
 
 
 def test_clickbait_heuristic_flags_clickbait_and_not_plain_news():

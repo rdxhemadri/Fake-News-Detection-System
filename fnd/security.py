@@ -56,6 +56,21 @@ def key_is_valid(provided: str, expected: tuple[str, ...]) -> bool:
     )
 
 
+def api_key_bucket(provided: str, expected: tuple[str, ...]) -> str:
+    """Return a stable, non-secret bucket name for a valid API key.
+
+    The bucket is the key's position in the configured list, so rate-limit and
+    usage counters never store or hash the secret itself.
+    """
+    if not provided or not expected:
+        return ""
+    candidate = provided.encode("utf-8")
+    for index, key in enumerate(expected):
+        if hmac.compare_digest(candidate, key.encode("utf-8")):
+            return f"key:{index}"
+    return ""
+
+
 _RATE_LIMIT_LUA = """
 local count = redis.call('INCRBY', KEYS[1], ARGV[2])
 local ttl = redis.call('TTL', KEYS[1])

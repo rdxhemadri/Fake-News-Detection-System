@@ -57,7 +57,7 @@ class SatireClassifier:
             else:
                 self.error = "model file has an unexpected format"
         except Exception as exc:  # noqa: BLE001 - optional model must not crash the app
-            self.error = str(exc)
+            self.error = "model file is missing or unreadable"
             logger.info("Satire classifier not available (%s): %s", self.path, exc)
         _CACHE[key] = model
         return model

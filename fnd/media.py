@@ -37,6 +37,10 @@ _IMAGE_MODELS: dict[str, object] = {}
 _IMAGE_LOCK = threading.Lock()
 
 
+class MediaFormatError(ValueError):
+    """Raised when a base64 media payload cannot be decoded."""
+
+
 class MediaTooLarge(ValueError):
     """Raised when an uploaded media file exceeds the configured limit."""
 
@@ -151,12 +155,19 @@ def _classify_image(data: bytes, model_name: str) -> dict:
     """Run a Hugging Face image classifier and return a 0..1 AI score."""
     try:
         import PIL.Image  # noqa: F401, PLC0415
-    except Exception as exc:  # noqa: BLE001
-        return {"error": f"Pillow is not installed: {exc}"}
+    except Exception:  # noqa: BLE001
+        return {"error": "Pillow is not installed."}
     import io  # noqa: PLC0415
 
     try:
         raw_image = provenance.open_bounded_image(io.BytesIO(data))
+    except ValueError as exc:  # noqa: BLE001 - pixel/dimension limits
+        logger.info("Image rejected by size limits: %s", exc)
+        return {"error": "Image exceeds the pixel limit or dimension limit."}
+    except Exception as exc:  # noqa: BLE001 - unreadable or unsupported image
+        logger.info("Image could not be opened: %s", exc)
+        return {"error": "Image could not be read."}
+    try:
         try:
             image = raw_image.convert("RGB")
         finally:
@@ -166,7 +177,8 @@ def _classify_image(data: bytes, model_name: str) -> dict:
         pipeline = _load_image_pipeline(model_name)
         output = pipeline(image, top_k=5)
     except Exception as exc:  # noqa: BLE001
-        return {"error": str(exc)}
+        logger.warning("Local image classifier failed: %s", exc)
+        return {"error": "Local image classifier failed."}
 
     if not isinstance(output, list):
         output = [output]
@@ -248,7 +260,8 @@ def _extract_video_frames(
     except (TypeError, ValueError):
         duration = None
     timestamps = _frame_timestamps(duration, max_frames)
-    suffix = Path(filename or "").suffix or ".mp4"
+    # A fixed suffix keeps user-supplied file names out of temp-file paths.
+    suffix = ".mp4"
     frames: list[tuple[float, bytes]] = []
     temp_name = ""
     try:
@@ -358,7 +371,8 @@ def _remote_detector(
         response.raise_for_status()
         payload = response.json()
     except Exception as exc:  # noqa: BLE001
-        return {"error": str(exc)}
+        logger.warning("Remote media detector request failed: %s", exc)
+        return {"error": "Remote media detector request failed."}
     if not isinstance(payload, dict):
         return {"error": "detector returned a non-object response"}
     return payload
@@ -516,5 +530,5 @@ def analyze_media_base64(
     try:
         data = base64.b64decode(encoded or "", validate=True)
     except Exception as exc:  # noqa: BLE001
-        raise ValueError(f"Invalid base64 data: {exc}") from exc
+        raise MediaFormatError("Invalid base64 media data.") from exc
     return analyze_media(filename, data, content_type=content_type, settings=settings)

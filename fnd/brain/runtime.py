@@ -24,6 +24,7 @@ import logging
 import os
 import re
 from dataclasses import dataclass
+from urllib.parse import urlparse
 
 from .client import ModelTarget
 from .providers import (
@@ -83,10 +84,47 @@ def normalize_base_url(url: str) -> str:
     return cleaned + "/v1"
 
 
+def _url_host(url: str) -> str:
+    """Return the lower-case host name of an http(s) URL, or an empty string."""
+    cleaned = (url or "").strip()
+    if not cleaned:
+        return ""
+    if "://" not in cleaned:
+        cleaned = "https://" + cleaned
+    try:
+        parsed = urlparse(cleaned)
+    except ValueError:
+        return ""
+    if parsed.scheme not in {"http", "https"}:
+        return ""
+    return (parsed.hostname or "").lower()
+
+
+def is_anthropic_url(url: str) -> bool:
+    """True only for the real Anthropic API host, never a look-alike URL."""
+    return _url_host(url) == "api.anthropic.com"
+
+
+def is_local_url(url: str) -> bool:
+    """True for loopback HTTP(S) endpoints using an exact loopback host."""
+    cleaned = (url or "").strip()
+    if "://" not in cleaned:
+        cleaned = "http://" + cleaned
+    try:
+        parsed = urlparse(cleaned)
+    except ValueError:
+        return False
+    return parsed.scheme in {"http", "https"} and (parsed.hostname or "").lower() in {
+        "127.0.0.1",
+        "localhost",
+        "::1",
+    }
+
+
 def _api_mode_for(profile: ProviderProfile, base_url: str) -> str:
     if profile.api_mode == API_ANTHROPIC:
         return API_ANTHROPIC
-    if "api.anthropic.com" in base_url:
+    if is_anthropic_url(base_url):
         return API_ANTHROPIC
     return API_CHAT
 
@@ -135,7 +173,7 @@ def _base_url_for(
         raw = profile.base_url
     if not raw:
         return ""
-    if profile.api_mode == API_ANTHROPIC and "api.anthropic.com" in raw:
+    if profile.api_mode == API_ANTHROPIC and is_anthropic_url(raw):
         return raw.rstrip("/")
     if profile.api_mode == API_ANTHROPIC and primary:
         return raw.rstrip("/")
@@ -287,11 +325,11 @@ def resolve_runtime(
         if legacy_endpoint:
             base_url = (
                 legacy_endpoint.rstrip("/")
-                if "api.anthropic.com" in legacy_endpoint
+                if is_anthropic_url(legacy_endpoint)
                 else normalize_base_url(legacy_endpoint)
             )
             api_mode = (
-                API_ANTHROPIC if "api.anthropic.com" in base_url else API_CHAT
+                API_ANTHROPIC if is_anthropic_url(base_url) else API_CHAT
             )
             key = (
                 (getattr(settings, "brain_api_key", "") or "")
@@ -305,7 +343,7 @@ def resolve_runtime(
                 base_url=base_url,
                 api_key=key,
                 key_pool=(key,) if key else (),
-                local=_is_local_url(base_url),
+                local=is_local_url(base_url),
                 source="legacy_agent_endpoint",
             )
 
@@ -314,13 +352,6 @@ def resolve_runtime(
 
     fallback = _fallback_targets(settings, target)
     return ResolvedRuntime(target=target, fallback=fallback)
-
-
-def _is_local_url(url: str) -> bool:
-    lowered = (url or "").lower()
-    return lowered.startswith("http://127.0.0.1") or lowered.startswith(
-        "http://localhost"
-    ) or lowered.startswith("http://[::1]")
 
 
 def _pick_local_model(profile: ProviderProfile, found: list[str]) -> str:
@@ -339,7 +370,7 @@ def _auto_resolve(settings, model: str, *, probe: bool, probe_fn) -> ModelTarget
     ).strip()
     if raw_base:
         api_mode = (
-            API_ANTHROPIC if "api.anthropic.com" in raw_base else API_CHAT
+            API_ANTHROPIC if is_anthropic_url(raw_base) else API_CHAT
         )
         base_url = (
             raw_base.rstrip("/")
@@ -358,7 +389,7 @@ def _auto_resolve(settings, model: str, *, probe: bool, probe_fn) -> ModelTarget
             base_url=base_url,
             api_key=keys[0] if keys else "",
             key_pool=keys,
-            local=_is_local_url(base_url),
+            local=is_local_url(base_url),
             source="auto-base-url",
         )
 

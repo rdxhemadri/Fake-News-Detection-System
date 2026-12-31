@@ -214,6 +214,7 @@ def _http_transport(ip, port, use_tls, host, path, headers, timeout):
 
     if use_tls:
         context = ssl.create_default_context()
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         raw = socket.create_connection((safe_ip, safe_port), timeout=timeout)
         sock = context.wrap_socket(raw, server_hostname=host)
         conn = http.client.HTTPSConnection(host, safe_port, timeout=timeout, context=context)
