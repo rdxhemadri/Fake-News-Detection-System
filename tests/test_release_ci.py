@@ -141,6 +141,9 @@ def test_release_workflow_builds_signs_attests_and_publishes_sbom():
         "ref: ${{ inputs.tag || github.ref }}",
         "persist-credentials: false",
         "Verify tag matches package version",
+        "actions: write",
+        "gh workflow run publish-pypi.yml",
+        "RELEASE_TAG: ${{ inputs.tag || github.ref_name }}",
     ):
         assert expected in release, expected
     assert "target_commitish: ${{ github.sha }}" not in release
@@ -151,12 +154,7 @@ def test_publish_pypi_workflow_uses_trusted_publishing_and_release_assets():
     publish = _read(".github/workflows/publish-pypi.yml")
     tools_lock = _read("requirements-tools.lock")
     for expected in (
-        "workflow_run:",
-        'workflows: ["Release"]',
-        "types: [completed]",
         "workflow_dispatch:",
-        "github.event.workflow_run.conclusion == 'success'",
-        "startsWith(github.event.workflow_run.head_branch, 'v')",
         "id-token: write",
         "attestations: write",
         "contents: read",
@@ -177,7 +175,9 @@ def test_publish_pypi_workflow_uses_trusted_publishing_and_release_assets():
         'uploaded.get(path.name)',
     ):
         assert expected in publish, expected
-    # Artifacts must come from the signed GitHub Release, never a second build.
+    # Keep the privileged publish workflow out of workflow_run (untrusted refs)
+    # and never rebuild artifacts; only trusted tags queue it.
+    assert "workflow_run" not in publish
     assert "python -m build" not in publish
     assert "build==" not in publish
     assert "build==1.6.1" in tools_lock
