@@ -51,6 +51,9 @@ SKIP_HOSTS = {
     "provider.example",
     "hooks.slack.com",
 }
+# Hosts that return 403/429 to datacenter IPs but work in a normal browser.
+# Their links are still checked for non-blocked error codes (404, 500, ...).
+BOT_BLOCKED_OK = {"datacommons.org"}
 PLACEHOLDER_RE = re.compile(r"(?:<[^>]*>|\{[^}]*\}|\.\.\.|your[-_]|YOUR_|change-me)")
 
 INLINE_LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'][^\"']*[\"'])?\s*\)")
@@ -181,11 +184,21 @@ def _status(url: str) -> int | None:
         session.close()
 
 
+def _acceptable(url: str, status: int | None) -> bool:
+    """Return True for success responses and documented bot-block responses."""
+    if status is None:
+        return False
+    if 200 <= status < 400:
+        return True
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return host in BOT_BLOCKED_OK and status in {403, 429}
+
+
 def check_url(url: str, *, attempts: int = 3, delay: float = 1.0) -> tuple[str, int | None]:
     status: int | None = None
     for attempt in range(attempts):
         status = _status(url)
-        if status is not None and 200 <= status < 400:
+        if _acceptable(url, status):
             return url, status
         if attempt < attempts - 1:
             time.sleep(delay * (attempt + 1))
@@ -198,7 +211,7 @@ def check_external(urls: list[str], *, workers: int = 8) -> list[tuple[str, int 
         futures = [pool.submit(check_url, url) for url in urls]
         for future in as_completed(futures):
             url, status = future.result()
-            if status is None or not 200 <= status < 400:
+            if not _acceptable(url, status):
                 failures.append((url, status))
     return sorted(failures)
 

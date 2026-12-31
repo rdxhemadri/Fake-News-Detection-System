@@ -289,6 +289,20 @@ def test_link_checker_local_links_pass_and_external_list_has_critical_urls():
         assert critical in urls
     assert "https://pypi.org/project/fake-news-detection-system/" in urls
     assert "https://rdxhemadri.github.io/Fake-News-Detection-System/" in urls
+    assert "https://datacommons.org/factcheck/download" in urls
+
+
+def test_link_checker_tolerates_documented_bot_blocks_only():
+    script = _load_link_checker()
+    assert script._acceptable("https://example.org/", 200)
+    assert script._acceptable("https://example.org/", 302)
+    assert not script._acceptable("https://example.org/", 403)
+    assert not script._acceptable("https://example.org/", None)
+    blocked = "https://datacommons.org/factcheck/download"
+    assert script._acceptable(blocked, 403)
+    assert script._acceptable(blocked, 429)
+    assert not script._acceptable(blocked, 404)
+    assert not script._acceptable(blocked, 500)
 
 
 def test_about_script_verifies_the_demo_url(monkeypatch):
