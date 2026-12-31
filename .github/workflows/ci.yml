@@ -23,10 +23,11 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
 
-      - name: Install dependencies
+      - name: Install locked dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pytest pytest-cov ruff "fakeredis[lua]>=2.23"
+          pip install --require-hashes -r requirements.lock
+          pip install pytest==9.2.0 pytest-cov==7.1.0 ruff==0.17.8 "fakeredis[lua]==2.42.1"
 
       - name: Lint
         run: ruff check .
@@ -37,7 +38,7 @@ jobs:
           python scripts/check_extension.py
           node --test extension/popup_helpers.test.js
 
-      - name: Test
+      - name: Test with coverage floor
         run: pytest --cov=fnd --cov-report=term-missing
 
       - name: Package install check
@@ -46,10 +47,135 @@ jobs:
           fnd version
           python -c "from fnd.resources import resource_root; assert (resource_root() / 'templates' / 'index.html').is_file(); import fnd.brain"
 
-  docker:
-    name: Build image
+  test-python-next:
+    name: Smoke on Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install locked runtime and test tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install --require-hashes -r requirements.lock
+          pip install pytest==9.2.0 ruff==0.17.8
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Smoke tests on new Python
+        run: |
+          python -m fnd version
+          pytest -q tests/test_text_utils.py tests/test_config.py tests/test_routes.py tests/test_audit_listing.py tests/test_batch.py tests/test_docker_stack.py
+
+  package-smoke:
+    name: Build wheel and clean-venv smoke
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Build
-        run: docker build -t fake-news-detector:ci .
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip
+          pip install build==1.6.1 twine==7.0.0
+          python -m build
+          twine check dist/*
+
+      - name: Install wheel with locked runtime dependencies in a clean venv
+        run: |
+          python -m venv /tmp/fnd-wheel-venv
+          /tmp/fnd-wheel-venv/bin/python -m pip install --upgrade pip
+          /tmp/fnd-wheel-venv/bin/pip install --require-hashes -r requirements.lock
+          /tmp/fnd-wheel-venv/bin/pip install --no-deps dist/*.whl
+          /tmp/fnd-wheel-venv/bin/fnd version
+
+      - name: Smoke CLI and Flask app from the installed wheel
+        env:
+          FND_OFFLINE: "false"
+          FND_ENABLE_WEB_CHECK: "true"
+          FND_ENABLE_TRANSFORMER: "false"
+          FND_ENABLE_LEGACY: "false"
+          FND_ENABLE_AI_CHECK: "false"
+          FND_ENABLE_MEDIA_CHECK: "false"
+          FND_ENABLE_PROVENANCE: "false"
+          FND_ENABLE_DECISION: "false"
+          FND_ENABLE_CLAIMS: "false"
+          FND_ENABLE_CLICKBAIT: "false"
+          FND_ENABLE_DOMAIN_REPUTATION: "false"
+          FND_AUDIT_DIR: /tmp/fnd-wheel-audit/exports
+          FND_AUDIT_SQLITE_PATH: /tmp/fnd-wheel-audit/audits.db
+        run: |
+          /tmp/fnd-wheel-venv/bin/python - <<'PY'
+          from fnd import __version__
+          from fnd.app import create_app
+          from fnd.config import Settings
+          from fnd.detector import Detector
+          from fnd.resources import resource_root
+          from fnd.web_check import Evidence, WebResult
+
+          assert (resource_root() / "templates" / "index.html").is_file()
+          settings = Settings.from_env()
+          review = WebResult(
+              label="Real",
+              confidence=80.0,
+              reason="Smoke fixture.",
+              evidence=[
+                  Evidence(
+                      "example.org",
+                      "https://example.org/a",
+                      "supports",
+                      "Title",
+                      "claim",
+                      "snippet",
+                      "fact_checker",
+                      "query",
+                  )
+              ],
+          )
+          app = create_app(settings, detector=Detector(settings, web_checker=lambda _text: review))
+          app.config.update(TESTING=True)
+          client = app.test_client()
+          assert client.get("/livez").status_code == 200
+          assert client.get("/").status_code == 200
+          response = client.post(
+              "/api/predict",
+              json={
+                  "text": "The ministry of health confirmed that the vaccination campaign "
+                  "will start in April and that two million doses have been ordered."
+              },
+          )
+          assert response.status_code == 200, response.get_data(as_text=True)
+          payload = response.get_json()
+          assert payload["label"] == "Real"
+          assert payload["audit"]["evidence_snapshots"]
+          print(__version__, payload["label"], payload["audit"]["id"])
+          PY
+
+  docker:
+    name: Build image and Compose smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start Compose stack
+        run: docker compose up -d --build --wait --wait-timeout 240
+      - name: Check health endpoints and services
+        run: |
+          curl -fsS http://127.0.0.1:5000/livez
+          curl -fsS http://127.0.0.1:5000/readyz
+          docker compose ps
+      - name: Stop Compose stack
+        if: always()
+        run: docker compose down -v

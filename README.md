@@ -572,6 +572,10 @@ CI runs on Python 3.10, 3.11 and 3.12.
   · [Release process](docs/RELEASING.md) · [Model and dataset licenses](MODEL_LICENSES.md)
   · [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Support](SUPPORT.md)
 
+## Dependency and supply-chain policy
+
+See [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) for the locked requirements, CI matrix, coverage floor, pip-audit, Scorecard, Dependabot review policy and signed release artifacts/SBOM.
+
 ## Limitations
 
 - **Domain, not truth.** RoBERTa was trained on one English dataset

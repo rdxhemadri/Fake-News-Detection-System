@@ -84,3 +84,8 @@ ignore = ["E501", "B008"]
 
 [tool.coverage.run]
 source = ["fnd"]
+
+[tool.coverage.report]
+# Current baseline is ~75% on the core test run. Raise this floor as tests are
+# added to security/decision/provenance modules; never lower it to merge.
+fail_under = 75

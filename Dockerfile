@@ -1,5 +1,5 @@
 # CPU image. Models are downloaded on first use and cached in the HF_HOME volume.
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -14,8 +14,12 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt requirements-ml.txt ./
-# redis is needed for the shared cache and rate limiter used by docker-compose.yml.
-RUN pip install --no-cache-dir -r requirements-ml.txt "redis>=5.0"
+COPY requirements.lock ./
+# Core dependencies are installed from the hash-pinned lock; ML extras and the
+# Redis client (needed by docker-compose.yml) follow. requirements-ml.txt still
+# includes requirements.txt for local installs; pip keeps the locked versions.
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
+    && pip install --no-cache-dir -r requirements-ml.txt "redis>=5.0"
 
 COPY . .
 

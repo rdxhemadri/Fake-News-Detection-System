@@ -1,6 +1,8 @@
 # Release checklist
 
-Releases align four published artifacts on one commit and one version:
+Dependency pinning, scanning, the coverage floor and release signing are defined
+in [`DEPENDENCY_POLICY.md`](DEPENDENCY_POLICY.md). Releases align four published
+artifacts on one commit and one version:
 
 - the Git tag and GitHub Release (`vX.Y.Z`),
 - the PyPI package `fake-news-detection-system`,
@@ -21,7 +23,7 @@ Releases align four published artifacts on one commit and one version:
 
    ```bash
    ruff check .
-   pytest
+   pytest --cov=fnd --cov-report=term-missing
    python -m build
    twine check dist/*
    ```
@@ -51,7 +53,7 @@ Releases align four published artifacts on one commit and one version:
    git push origin vX.Y.Z
    ```
 
-2. The **Release** workflow creates the GitHub Release for the tag. If it was run manually, use the same tag as the version commit.
+2. The **Release** workflow builds the sdist/wheel, generates a CycloneDX SBOM, attests build provenance, signs the artifacts with Sigstore keyless signing and creates the GitHub Release with the artifacts, `.sigstore.json` bundles and `sbom.cdx.json` attached. If it was run manually, use the same tag as the version commit.
 3. Publish the PyPI artifacts from the same commit: run the **Publish to PyPI** workflow (`publish-pypi.yml`) with the release tag after Trusted Publishing is configured, or upload locally with `twine` (see below). The workflow is manual so an unconfigured publisher cannot fail a tag push.
 4. Confirm the GHCR image tag `vX.Y.Z` and `latest` point at the same commit; the Docker publish workflow runs on tag pushes.
 5. Verify links:
