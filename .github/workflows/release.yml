@@ -23,12 +23,32 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
+
+      - name: Verify tag matches package version
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          python - <<'PYEOF'
+          import os
+          import pathlib
+          import sys
+          import tomllib
+
+          tag = os.environ["RELEASE_TAG"].strip()
+          version = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+          expected = f"v{version}"
+          if tag != expected:
+              sys.exit(f"Tag {tag!r} does not match pyproject version {version!r} (expected {expected!r})")
+          print(f"Releasing {version} from tag {tag}")
+          PYEOF
 
       - name: Build sdist and wheel
         run: |
@@ -61,7 +81,6 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
-          target_commitish: ${{ github.sha }}
           name: ${{ inputs.tag || github.ref_name }}
           generate_release_notes: true
           draft: false

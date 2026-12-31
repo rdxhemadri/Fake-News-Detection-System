@@ -99,8 +99,12 @@ def test_release_workflow_builds_signs_attests_and_publishes_sbom():
         "softprops/action-gh-release@v3",
         "files: |",
         "dist/*",
+        "ref: ${{ inputs.tag || github.ref }}",
+        "persist-credentials: false",
+        "Verify tag matches package version",
     ):
         assert expected in release, expected
+    assert "target_commitish: ${{ github.sha }}" not in release
 
 
 
