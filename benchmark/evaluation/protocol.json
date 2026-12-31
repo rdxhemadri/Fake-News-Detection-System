@@ -1,0 +1,126 @@
+{
+  "schema": "fnd.evaluation_protocol.v1",
+  "id": "fnd-v1.0-evaluation-gate",
+  "version": "1.0.0",
+  "status": "pre_registered_dataset_pending",
+  "registered_at": "2026-12-31",
+  "registered_by": "rdxhemadri",
+  "description": "Pre-registered protocol and release gate for the v1.0 held-out evaluation. Do not change thresholds, strata or metrics after inspecting results.",
+  "dataset": {
+    "schema": "fnd.evaluation_item.v1",
+    "min_items": 500,
+    "item_types": {
+      "real": 100,
+      "hoax": 100,
+      "satire": 100,
+      "satirical_looking_real": 100
+    },
+    "domains": {
+      "politics": 75,
+      "health": 75,
+      "science": 75,
+      "regional": 75
+    },
+    "min_domains": 4,
+    "required_languages": ["en"],
+    "min_languages": 2,
+    "indic_languages": ["as", "bn", "gu", "hi", "kn", "ml", "mr", "ne", "or", "pa", "si", "ta", "te", "ur"],
+    "min_indic_items": 100,
+    "min_claim_annotations": 100,
+    "min_annotator_agreement": 0.67,
+    "annotator_agreement_metric": "Krippendorff's alpha (ordinal) across at least two independent annotators, reported before adjudication",
+    "label_provenance_rule": "At least two independent annotators label every item without seeing model outputs; disagreements are adjudicated by a third reviewer and the adjudication reason is recorded. Model outputs, prompts, thresholds and retrieval results must not be used for labelling.",
+    "license_rule": "Every item records its source URL and license. Redistribution is allowed only when the license permits it; otherwise record the license and keep the item out of the repository, supplying it through an access-controlled evaluator bundle.",
+    "independence_rule": "No item text may overlap the tuning/benchmark sets listed in forbidden_overlap_sets. Do not tune prompts, thresholds, search queries, model versions or UI copy on this set."
+  },
+  "forbidden_overlap_sets": [
+    {
+      "name": "benchmark-50",
+      "path": "benchmark/dataset.jsonl",
+      "sha256": "ecff9032be3955a777eb7868e47b484ce131589d581947a799c72f4207987cbd",
+      "role": "failure-analysis benchmark; never tune or evaluate the v1.0 gate on it"
+    },
+    {
+      "name": "heldout-satire-24",
+      "path": "benchmark/heldout.jsonl",
+      "sha256": "61d6e867a6d4e980f1b03b945d6c4ffd9fed75d8c5f26400c962bec02be49908",
+      "role": "frozen satire held-out set; never tune or reuse as the v1.0 gate set"
+    },
+    {
+      "name": "satire-curated-train-extra",
+      "path": "data/satire_train_extra.jsonl",
+      "sha256": "0be77c5a3b17db022cb91765d57c5a838038468dad9c394c2881f3c1d7248231",
+      "role": "satire training/validation data; excluded from the v1.0 gate set"
+    }
+  ],
+  "metrics": {
+    "bootstrap_iterations": 1000,
+    "bootstrap_seed": 42,
+    "confidence_level": 0.95,
+    "calibration_bins": 10,
+    "subgroup_fields": ["category", "language", "domain"],
+    "article_metrics": [
+      "accuracy",
+      "answered_accuracy",
+      "coverage",
+      "abstention_rate",
+      "per_class.precision",
+      "per_class.recall",
+      "per_class.f1",
+      "macro_f1",
+      "weighted_f1",
+      "confusion_matrix",
+      "ece",
+      "brier",
+      "reliability_bins",
+      "confidence_intervals",
+      "subgroup_breakdowns",
+      "latency_ms",
+      "cost_usd"
+    ],
+    "claim_metrics": [
+      "accuracy",
+      "per_class.precision",
+      "per_class.recall",
+      "per_class.f1",
+      "abstention_rate",
+      "ece",
+      "brier",
+      "confidence_intervals"
+    ],
+    "abstention_rule": "Any label other than Real, Fake or Satire (including Unknown, Error, empty or missing) is an abstention and counts as a miss for accuracy. Abstention rate is always reported; no forced choice is made.",
+    "probability_caveat": "Model scores are uncalibrated and are not probabilities that a claim is true. ECE and Brier measure calibration on this frozen set only.",
+    "reproducibility_rule": "Record exact model and provider versions with dates. Every live-web verdict must include saved evidence snapshots (snapshot IDs and SHA-256 hashes) or repeated runs with identical saved snapshots.",
+    "raw_outputs_rule": "Publish raw per-item predictions, evidence snapshot hashes, latency and cost; never publish only an aggregate accuracy number."
+  },
+  "release_thresholds": {
+    "per_class.Fake.precision": {"min": 0.80},
+    "per_class.Real.precision": {"min": 0.80},
+    "per_class.Satire.recall": {"min": 0.60},
+    "abstention_rate": {"max": 0.25},
+    "ece": {"max": 0.10},
+    "brier": {"max": 0.25}
+  },
+  "ui_api_contract": {
+    "uncalibrated_score_disclaimer": "Model scores are uncalibrated and are not probabilities that the claim is true.",
+    "abstention_label": "Unknown / no clear verdict",
+    "show_abstention_prominently": true,
+    "show_no_clear_evidence_prominently": true
+  },
+  "v1_release_blocker": {
+    "issue": "https://github.com/rdxhemadri/Fake-News-Detection-System/issues/119",
+    "requires": [
+      "frozen 500+ item held-out dataset with manifest and licenses",
+      "external evaluator review (see issue #76)",
+      "all release_thresholds met with CIs published",
+      "raw outputs and reproducible runner published",
+      "UI/API uncalibrated-score and abstention copy shipped"
+    ],
+    "related_issues": [
+      "https://github.com/rdxhemadri/Fake-News-Detection-System/issues/39",
+      "https://github.com/rdxhemadri/Fake-News-Detection-System/issues/4",
+      "https://github.com/rdxhemadri/Fake-News-Detection-System/issues/76"
+    ],
+    "status": "blocked_pending_frozen_dataset_and_external_evaluation"
+  }
+}

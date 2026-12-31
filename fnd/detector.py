@@ -33,6 +33,10 @@ from .text_utils import normalize_whitespace
 from .transformer import TransformerClassifier
 from .web_check import WebChecker, WebResult
 
+SCORE_DISCLAIMER = (
+    "Model scores are uncalibrated and are not probabilities that the claim is true."
+)
+
 logger = logging.getLogger(__name__)
 
 WEB_REASON = "Live web verification"
@@ -82,6 +86,8 @@ class Verdict:
         return {
             "label": self.label,
             "confidence": self.confidence,
+            "confidence_note": SCORE_DISCLAIMER,
+            "abstained": self.is_error,
             "reason": self.reason,
             "method": self.method,
             "evidence": list(self.evidence),

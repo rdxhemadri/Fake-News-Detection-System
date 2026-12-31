@@ -361,6 +361,16 @@ an honest limitation, not a general accuracy claim. In the 50-item benchmark, th
 model flagged the real item R09 as satire; the current model no longer flags it (score
 0.33), and no real benchmark item is flagged as satire by the gate.
 
+The v1.0 release gate is defined in [`docs/EVALUATION_GATE.md`](docs/EVALUATION_GATE.md)
+and [`benchmark/evaluation/protocol.json`](benchmark/evaluation/protocol.json). It is
+**blocked** until a 500+ item independent held-out set is collected, licensed,
+labelled and frozen; the 50-item benchmark and the 24-item satire set are
+excluded by hash. The protocol fixes metrics (accuracy with abstentions as
+misses, per-class precision/recall/F1, ECE/Brier, bootstrap 95% CIs, subgroup
+breakdowns, latency/cost), release thresholds and the rule to publish raw
+per-item outputs with model/provider versions. Model scores remain
+**uncalibrated** and are not probabilities that a claim is true.
+
 Per-item held-out results and limits: [`benchmark/SATIRE.md`](benchmark/SATIRE.md). Raw
 metrics: [`models/satire_metrics.json`](models/satire_metrics.json). Reproduce:
 
@@ -511,7 +521,7 @@ fnd/
   webhooks.py           generic/Slack notifications
 models/                 satire model + metrics
 templates/ static/      clean no-CDN UI (base, macros, CSS, JS, SVG sprite)
-benchmark/              50-item dataset, runner, held-out satire set, REPORT.md, SATIRE.md
+benchmark/              50-item dataset, runner, held-out satire set, satirical eval gate, REPORT.md, SATIRE.md
 data/                   curated satire training examples (other data is gitignored)
 training/               satire and encoder training scripts, System 1 server, recipes
 scripts/                quickstart, good-first-issue creator, demo recorder, docs assets, GitHub About/topics
@@ -611,7 +621,7 @@ Priorities now:
 - [ ] Cross-encoder/NLI re-ranking of search evidence enabled by default
 - [ ] Audio/video deepfake wrappers and a self-hosted reverse-image hash index
 - [ ] Batch API, durable webhook retries and chat/slash-command integrations
-- [ ] Confidence calibration (reliability diagrams / ECE) on the benchmark
+- [ ] Confidence calibration (reliability diagrams / ECE) on a frozen held-out set (see [docs/EVALUATION_GATE.md](docs/EVALUATION_GATE.md))
 
 ## Contributing
 

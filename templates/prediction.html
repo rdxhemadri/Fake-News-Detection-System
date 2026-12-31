@@ -14,8 +14,8 @@
         <div class="verdict-block error">
             <span class="verdict-icon">{{ icon('alert-triangle', 'icon icon-lg') }}</span>
             <div>
-                <p class="verdict-kicker">No verdict</p>
-                <h1 class="verdict error">{{ 'No result' if result == 'Unknown' else 'Could not check' }}</h1>
+                <p class="verdict-kicker">{{ 'Abstained' if result == 'Unknown' else 'Error' }}</p>
+                <h1 class="verdict error">{{ 'No clear verdict' if result == 'Unknown' else 'Could not check' }}</h1>
             </div>
         </div>
         <div class="analysis-grid">
@@ -64,12 +64,13 @@
         <div class="meter-row">
             <div class="meter-block">
                 <div class="meter-head">
-                    <span class="panel-title">{{ icon('gauge', 'icon icon-sm') }} Model confidence</span>
+                    <span class="panel-title">{{ icon('gauge', 'icon icon-sm') }} Model score (uncalibrated)</span>
                     <span class="confidence-value">{{ confidence }}%</span>
                 </div>
-                <div class="confidence-bar" role="img" aria-label="Confidence {{ confidence }} percent">
+                <div class="confidence-bar" role="img" aria-label="Uncalibrated model score {{ confidence }} percent">
                     <div class="confidence-fill {{ tone }}" style="width: {{ confidence }}%;"></div>
                 </div>
+                <p class="hint">{{ confidence_note or 'Model scores are uncalibrated and are not probabilities that the claim is true.' }}</p>
             </div>
             <div class="chip-row">
                 {% if content_type is defined and content_type %}

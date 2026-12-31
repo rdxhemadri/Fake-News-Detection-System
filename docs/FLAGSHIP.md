@@ -187,7 +187,7 @@ Good places for experienced contributors:
 - [ ] Upload `docs/assets/social-preview.png`.
 - [ ] Tag and publish a fresh release with the GHCR image.
 - [ ] Hosted full-pipeline demo on free infrastructure.
-- [ ] Calibration on the benchmark; publish ECE/Brier.
+- [ ] Calibration on a frozen held-out set; publish ECE/Brier (gate and protocol in `docs/EVALUATION_GATE.md`; blocked pending dataset).
 - [x] Evidence snapshots (URL, time, SHA-256) in audit bundles.
 
 ### P1 — newsroom features

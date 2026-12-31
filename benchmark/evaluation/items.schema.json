@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rdxhemadri/Fake-News-Detection-System/benchmark/evaluation/items.schema.json",
+  "title": "FND v1.0 held-out evaluation item",
+  "type": "object",
+  "required": ["id", "title", "text", "category", "expected_label", "language", "domain", "source_url", "license", "label_provenance", "split"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "title": {"type": "string", "minLength": 1},
+    "text": {"type": "string", "minLength": 20},
+    "category": {"enum": ["real", "hoax", "satire", "satirical_looking_real"]},
+    "expected_label": {"enum": ["Real", "Fake", "Satire"]},
+    "language": {"type": "string", "description": "BCP-47/ISO 639 code such as en or hi"},
+    "domain": {"enum": ["politics", "health", "science", "regional"]},
+    "source_url": {"type": "string", "format": "uri"},
+    "license": {"type": "string", "description": "License of the source text or evaluator redistribution terms"},
+    "label_provenance": {"type": "string", "description": "Annotators, blinding, adjudication and date for this item"},
+    "split": {"const": "heldout"},
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "expected_label"],
+        "properties": {
+          "id": {"type": "string"},
+          "text": {"type": "string"},
+          "expected_label": {"enum": ["Real", "Fake", "Satire"]}
+        }
+      }
+    }
+  }
+}

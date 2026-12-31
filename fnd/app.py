@@ -17,7 +17,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from . import __version__, audit, batch, evidence, media, provenance, security, webhooks
 from .config import Settings
-from .detector import Detector, Verdict
+from .detector import SCORE_DISCLAIMER, Detector, Verdict
 from .resources import resource_root
 from .scraper import scrape_url
 from .text_utils import normalize_whitespace
@@ -455,12 +455,22 @@ def _json_object_body() -> dict | None:
 
 def _error_response(message: str, *, json_response: bool, status: int = 422, method: str = "Input check"):
     if json_response:
-        return jsonify({"error": message}), status
+        return (
+            jsonify(
+                {
+                    "error": message,
+                    "abstained": True,
+                    "confidence_note": SCORE_DISCLAIMER,
+                }
+            ),
+            status,
+        )
     return (
         render_template(
             "prediction.html",
             result="Error",
             confidence=0,
+            confidence_note=SCORE_DISCLAIMER,
             reason=message,
             method=method,
             evidence=[],
@@ -606,6 +616,7 @@ def _handle(
         "prediction.html",
         result=verdict.label,
         confidence=verdict.confidence,
+        confidence_note=SCORE_DISCLAIMER,
         reason=verdict.reason,
         method=verdict.method,
         evidence=payload.get("evidence", list(verdict.evidence)),
