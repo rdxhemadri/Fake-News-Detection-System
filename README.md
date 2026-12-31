@@ -117,16 +117,19 @@ verdict, then check a satire sample and see the System 1 satire gate.*
 
 More ways to try it:
 
-- **Browser demo (no backend):** <https://rdxhemadri.github.io/Fake-News-Detection-System/>
-  runs the offline AI-text heuristic in your browser. Text stays in the browser.
+- **Browser demo (offline AI-text heuristic only):** <https://rdxhemadri.github.io/Fake-News-Detection-System/>
+  runs only the stylometric AI-text check in your browser. It does not check claims, search
+  evidence, scrape URLs or produce a Real/Fake verdict; use Colab or the local quick start for
+  the full pipeline. Text stays in the browser.
 - **Colab (full local pipeline, free CPU):** [docs/demo.ipynb](docs/demo.ipynb).
 - **Docker image:** `docker run --rm -p 5000:5000 ghcr.io/rdxhemadri/fake-news-detection-system:latest`
   (or use Compose below for production settings).
 
-The GitHub Pages demo is served from [`docs/index.html`](docs/index.html) and
-[`docs/demo.js`](docs/demo.js). On a fork, enable **Settings → Pages → Deploy from a branch →
-`main` / `/docs`**. `python scripts/set_github_about.py` sets the About homepage and tries
-to enable Pages.
+The static demo is served from [`docs/index.html`](docs/index.html) and [`docs/demo.js`](docs/demo.js)
+by the **Deploy GitHub Pages** workflow (`.github/workflows/pages.yml`) on pushes that change
+`docs/`. On a fork, enable **Settings → Pages → GitHub Actions**. `python scripts/set_github_about.py`
+sets the About metadata, enables Pages and verifies that the demo URL returns HTTP 200. A [link
+checker](scripts/check_links.py) runs on docs changes and weekly to catch broken README/docs links.
 
 ## Feature overview
 

@@ -1,4 +1,4 @@
-.PHONY: help install install-ml install-platform run dev test lint format check hooks train media-smoke factcheck-index docker clean
+.PHONY: help install install-ml install-platform run dev test lint link-check format check hooks train media-smoke factcheck-index docker clean
 
 DB ?= data/factcheck.db
 
@@ -10,6 +10,7 @@ help:
 	@echo "dev         Run the app with reload on 127.0.0.1:5000"
 	@echo "test        Run the test suite"
 	@echo "lint        Check style with ruff"
+	@echo "link-check  Check README and docs links (local; use scripts/check_links.py --external for public URLs)"
 	@echo "format      Format the code with ruff"
 	@echo "check       Run lint and tests"
 	@echo "hooks       Install the optional git pre-commit hook"
@@ -39,6 +40,9 @@ test:
 
 lint:
 	ruff check .
+
+link-check:
+	python scripts/check_links.py
 
 format:
 	ruff check --fix .
