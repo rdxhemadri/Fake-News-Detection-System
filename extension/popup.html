@@ -15,9 +15,12 @@
   <input id="api-key" type="password" placeholder="X-API-Key" autocomplete="off">
 
   <button id="check" type="button">Check this page</button>
+  <button id="clear-key" type="button" class="secondary">Clear saved API key</button>
   <div id="status" class="status">Ready.</div>
   <div id="result"></div>
+  <p id="privacy-note" class="privacy">Visible page text is sent only to the API URL above. The API key is stored in plaintext in this browser's extension storage and can be cleared below.</p>
 
+  <script src="popup_helpers.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

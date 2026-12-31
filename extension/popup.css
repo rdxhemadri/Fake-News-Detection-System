@@ -36,4 +36,17 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .real { color: #067647; }
 .satire { color: #b54708; }
 .meta { color: #46535e; font-size: 12px; margin-top: 4px; }
+button.secondary {
+  margin-top: 8px;
+  background: #fff;
+  color: #182026;
+  border: 1px solid #c7d1da;
+}
+.unknown { color: #46535e; }
+.privacy {
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #6b7785;
+}
 a { color: #1f6feb; }

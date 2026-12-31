@@ -151,7 +151,7 @@ checker](scripts/check_links.py) runs on docs changes and weekly to catch broken
 | API protection (`fnd/security.py`) | API keys and fixed-window rate limits in memory or Redis | Open by default |
 | System 2 escalation (`fnd/agent.py`) | Second opinion only when confidence is uncertain or sources conflict | Off |
 | Model brain (`fnd/brain/`) | Local-first provider runtime (Ollama, vLLM, llama.cpp, LM Studio) and BYOK hosted providers, tools, retries, key pools, fallback chain, sessions, CLI | Local Ollama when agent is on |
-| Browser extension (`extension/`) | Manifest V3 popup that sends the current page text to `/api/predict` | Load unpacked |
+| Browser extension (`extension/`) | Manifest V3 popup that sends the current page text to `/api/predict`; activeTab only, optional per-host API permission, safe http/https evidence links, clearable API key | Load unpacked (Chrome/Edge) |
 
 ## Quick start
 

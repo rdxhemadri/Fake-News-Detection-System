@@ -1,0 +1,18 @@
+{
+  "name": "Fake News Detection System",
+  "short_description": "Send the visible text of the current tab to your own Fake News Detection System API.",
+  "detailed_description": "Check claims and article text with your own self-hosted Fake News Detection System server. The popup reads the visible text of the active tab only when you click Check this page, sends it to the API URL you approve, and shows the verdict, uncalibrated model score, reasons, evidence links and audit ID. It never contacts third-party servers and has no analytics or telemetry. Evidence links are restricted to http/https and rendered as safe DOM nodes. Your API URL and optional key stay in local extension storage and can be cleared from the popup.",
+  "category": "Productivity",
+  "language": "en",
+  "screenshots": ["screenshot-1.png"],
+  "privacy_policy": "../PRIVACY.md",
+  "support_url": "https://github.com/rdxhemadri/Fake-News-Detection-System/issues",
+  "homepage_url": "https://github.com/rdxhemadri/Fake-News-Detection-System",
+  "permissions_rationale": {
+    "activeTab": "Read the visible text of the active tab after the user clicks the extension button.",
+    "scripting": "Run a one-line document.body.innerText read on the active tab after that click.",
+    "storage": "Remember the user's API URL and optional API key locally; the key can be cleared in the popup.",
+    "host_permissions": "Allow the default local API hosts (127.0.0.1 and localhost).",
+    "optional_host_permissions": "Request only the user-selected remote API host when the user runs a check."
+  }
+}

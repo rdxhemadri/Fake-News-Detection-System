@@ -31,6 +31,12 @@ jobs:
       - name: Lint
         run: ruff check .
 
+      - name: Extension smoke checks
+        if: matrix.python-version == '3.12'
+        run: |
+          python scripts/check_extension.py
+          node --test extension/popup_helpers.test.js
+
       - name: Test
         run: pytest --cov=fnd --cov-report=term-missing
 
