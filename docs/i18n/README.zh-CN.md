@@ -6,7 +6,7 @@
 
 ## 安装与启动
 
-需要 Python 3.10 或更高版本。安装 PyTorch 时优先考虑 Python 3.10–3.12。
+需要 Python 3.11 或更高版本。安装 PyTorch 时优先考虑 Python 3.11–3.12。
 
 ```bash
 git clone https://github.com/rdxhemadri/Fake-News-Detection-System.git

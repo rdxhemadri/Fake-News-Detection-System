@@ -14,6 +14,14 @@ pip install pip-tools
 pip-compile --generate-hashes --strip-extras --output-file=requirements.lock requirements.txt
 ```
 
+Python 3.10 is no longer supported: it reached end of life in October 2026 and
+current releases of core transitive dependencies (Pillow 13, soupsieve 4,
+filelock 4.2+, cssselect 1.6) require Python 3.11+. The project minimum is now
+Python 3.11 (the lock's soupsieve requires 3.11.5+, and CI uses the latest 3.11
+patch release). Old locked versions for 3.10 carried multiple unpatched Pillow
+and soupsieve CVEs, so keeping 3.10 would have meant shipping known-vulnerable
+pins.
+
 CI installs core runtime dependencies with
 `pip install --require-hashes -r requirements.lock`. The Docker image uses the
 same command, then installs `requirements-ml.txt` (Torch, Transformers,
@@ -31,8 +39,8 @@ digest deliberately when Dependabot or a maintainer opens a base-image update.
 
 ## CI matrix and coverage floor
 
-- **Full tests:** Python 3.10, 3.11, 3.12 on the locked core requirements.
-- **Smoke tests:** Python 3.13 and 3.14 (CLI + core route/security tests).
+- **Full tests:** Python 3.11 and 3.12 on the locked core requirements.
+- **Smoke tests:** Python 3.13 and 3.14 (CLI + core route/config/batch/security tests).
 - **Coverage floor:** `[tool.coverage.report] fail_under = 75` in
   `pyproject.toml`. The current baseline is about 76%. Raise the floor as tests
   are added to the weak spots (`provenance.py`, `transformer.py`,

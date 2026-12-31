@@ -37,6 +37,10 @@ def test_ci_tests_python_313_314_and_coverage_floor():
     assert '"3.13"' in ci and '"3.14"' in ci
     assert "smoke" in ci.lower()
     pyproject = _read("pyproject.toml")
+    assert 'requires-python = ">=3.11"' in pyproject
+    assert 'requires-python = ">=3.10"' not in pyproject
+    assert 'python-version: ["3.11", "3.12"]' in ci
+    assert '"3.10"' not in ci
     assert "[tool.coverage.report]" in pyproject
     match = re.search(r"fail_under = (\d+)", pyproject)
     assert match and int(match.group(1)) >= 70

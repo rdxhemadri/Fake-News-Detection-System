@@ -60,7 +60,7 @@ You do not need PyTorch to work on the web layer, the pipeline or the tests: the
 
 ## Code rules
 
-- Python 3.10 or newer. Add type hints on public functions.
+- Python 3.11 or newer. Add type hints on public functions.
 - No heavy import at module level. `torch`, `transformers`, `nltk`, `ddgs` and `newspaper` load inside the function that uses them, so the app starts without them.
 - A pipeline stage must never raise. Log it, record it in the trail, and let the next stage run.
 - Do not invent a confidence number. Report the number the model gives you.

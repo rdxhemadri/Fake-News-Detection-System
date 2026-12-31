@@ -38,7 +38,7 @@ source projects, out-of-the-box readiness, GitHub topics and contributor growth.
   sessions, auxiliary model routing and three-tier prompts. It follows the same
   design ideas as Hermes Agent without copying its code.
 - **Test suite stays free.** 140+ tests run with injected fakes, no key, no
-  model download, no network. CI runs on Python 3.10, 3.11 and 3.12.
+  model download, no network. CI runs on Python 3.11 and 3.12, with smoke tests on 3.13 and 3.14.
 
 ## 2. Gaps that still limit accuracy and newsroom trust
 

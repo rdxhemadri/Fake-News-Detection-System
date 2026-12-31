@@ -14,7 +14,7 @@
 [![Docker image](https://img.shields.io/badge/ghcr.io-fake--news--detection--system-2496ED?logo=docker&logoColor=white)](https://github.com/rdxhemadri/Fake-News-Detection-System/pkgs/container/fake-news-detection-system)
 [![CI](https://github.com/rdxhemadri/Fake-News-Detection-System/actions/workflows/ci.yml/badge.svg)](https://github.com/rdxhemadri/Fake-News-Detection-System/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 
 ![Fake News Detection System — local-first verification pipeline](docs/assets/hero.jpg)
 
@@ -155,7 +155,7 @@ checker](scripts/check_links.py) runs on docs changes and weekly to catch broken
 
 ## Quick start
 
-You need Python 3.10 or newer. Python 3.10–3.12 is the smoothest range for PyTorch wheels.
+You need Python 3.11 or newer. Python 3.11–3.12 is the smoothest range for PyTorch wheels.
 
 ```bash
 git clone https://github.com/rdxhemadri/Fake-News-Detection-System.git
@@ -556,7 +556,7 @@ option; first run downloads about 330 MB).
 The suite covers the URL guard, claim extraction, search scoring, satire gate and model
 fallback, stage order, production headers/probes, audit verification, media hashing and
 detector scoring, the terminal CLI, `.env` loading, the brain tool loop and every route.
-CI runs on Python 3.10, 3.11 and 3.12.
+CI runs full tests on Python 3.11 and 3.12, with smoke tests on Python 3.13 and 3.14.
 
 ## Documentation
 

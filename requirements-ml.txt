@@ -1,5 +1,5 @@
 # Language model and fallback trainer.
-# Python 3.10 - 3.12 is recommended: PyTorch wheels for 3.13+ arrive later.
+# Python 3.11+ is required; Python 3.11 - 3.12 is the smoothest range for PyTorch wheels.
 -r requirements.txt
 torch>=2.2
 transformers>=4.40,<6

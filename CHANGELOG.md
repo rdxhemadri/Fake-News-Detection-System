@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- Minimum Python is now 3.11 (Python 3.10 reached end of life and current secure Pillow, soupsieve, filelock and cssselect releases require 3.11+). CI runs full tests on 3.11 and 3.12 and smoke tests on 3.13 and 3.14. Runtime dependencies are hash-locked in `requirements.lock`, Docker/Redis images are digest-pinned, and `pip-audit`, OpenSSF Scorecard, coverage floor, clean-wheel and Docker Compose smoke checks run in CI.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added
