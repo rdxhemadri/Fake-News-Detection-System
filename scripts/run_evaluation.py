@@ -25,7 +25,7 @@ import json
 import platform
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,7 +50,7 @@ def run_detector(items: list[dict], settings: Settings) -> tuple[list[dict], dic
         "web_check": settings.web_enabled,
         "offline": settings.offline,
         "evidence_snapshot_fetch": settings.evidence_snapshot_fetch,
-        "run_started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "run_started_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     raw: list[dict] = []
     for item in items:
@@ -184,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
     manifest = None
     if args.manifest:
         manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
-    run_name = args.name or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_name = args.name or datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     raw_meta = None
     if args.predictions:
         predictions = evaluation.load_jsonl(args.predictions)

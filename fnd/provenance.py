@@ -20,7 +20,7 @@ import socket
 import ssl
 import subprocess
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -80,7 +80,7 @@ def open_bounded_image(
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -503,9 +503,9 @@ def domain_info(url: str, *, timeout: float = 5.0) -> dict:
                 try:
                     parsed = datetime.fromisoformat(str(created).replace("Z", "+00:00"))
                     if parsed.tzinfo is None:
-                        parsed = parsed.replace(tzinfo=timezone.utc)
+                        parsed = parsed.replace(tzinfo=UTC)
                     info["rdap"]["age_days"] = (
-                        datetime.now(timezone.utc) - parsed
+                        datetime.now(UTC) - parsed
                     ).days
                 except Exception:  # noqa: BLE001 - unusual date format
                     pass
@@ -528,7 +528,7 @@ def domain_info(url: str, *, timeout: float = 5.0) -> dict:
         }
         if created:
             try:
-                age_days = (datetime.now(timezone.utc) - created.replace(tzinfo=timezone.utc)).days
+                age_days = (datetime.now(UTC) - created.replace(tzinfo=UTC)).days
                 info["whois"]["age_days"] = age_days
             except Exception:  # noqa: BLE001
                 pass

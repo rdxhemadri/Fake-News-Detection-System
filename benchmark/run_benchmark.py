@@ -18,7 +18,7 @@ import json
 import platform
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html import escape
 from pathlib import Path
 
@@ -424,7 +424,7 @@ def main(argv=None) -> int:
     ]
 
     payload = {
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC"),
         "environment": f"Python {platform.python_version()}, {platform.system()} {platform.machine()}",
         "dataset": str(args.dataset.relative_to(ROOT))
         if args.dataset.is_relative_to(ROOT)

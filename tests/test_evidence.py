@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from helpers import FakeModel
@@ -164,7 +164,7 @@ def test_local_snapshot_store_round_trip_verification_and_retention(tmp_path: Pa
     # Restore and check retention removes only the old snapshot.
     store.save(old, old_content)
     removed = store.purge_expired(
-        30, now=datetime(2026, 12, 31, tzinfo=timezone.utc)
+        30, now=datetime(2026, 12, 31, tzinfo=UTC)
     )
     assert removed == 1
     assert not (tmp_path / f"{old['id']}.json").exists()

@@ -20,7 +20,7 @@ import logging
 import re
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -40,7 +40,7 @@ _KEYLIKE_RE = re.compile(r"\b(?:sk|pk|ghp|xox[baprs])[-_][A-Za-z0-9_-]{16,}\b")
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _parse_time(value: str) -> datetime | None:
@@ -54,8 +54,8 @@ def _parse_time(value: str) -> datetime | None:
     except ValueError:
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 @dataclass(frozen=True)
@@ -312,7 +312,7 @@ class LocalSnapshotStore:
     def purge_expired(self, retention_days: int = 0, *, now: datetime | None = None) -> int:
         if retention_days <= 0:
             return 0
-        cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=retention_days)
+        cutoff = (now or datetime.now(UTC)) - timedelta(days=retention_days)
         removed = 0
         for path in self.directory.glob("*.json"):
             try:
@@ -413,7 +413,7 @@ class PostgresSnapshotStore:
             return 0
         import psycopg  # noqa: PLC0415
 
-        cutoff = ((now or datetime.now(timezone.utc)) - timedelta(days=retention_days)).strftime(
+        cutoff = ((now or datetime.now(UTC)) - timedelta(days=retention_days)).strftime(
             "%Y-%m-%dT%H:%M:%SZ"
         )
         try:
@@ -473,7 +473,7 @@ class S3SnapshotStore:
     def purge_expired(self, retention_days: int = 0, *, now: datetime | None = None) -> int:
         if retention_days <= 0:
             return 0
-        cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=retention_days)
+        cutoff = (now or datetime.now(UTC)) - timedelta(days=retention_days)
         removed = 0
         try:
             paginator = self.client.get_paginator("list_objects_v2")
