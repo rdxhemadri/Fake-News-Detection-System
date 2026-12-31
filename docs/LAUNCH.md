@@ -9,7 +9,12 @@ and a developer who likes it should know how to help.
 
 - Repository About text, homepage (GitHub Pages demo) and 20 topics. Updated
   with `python scripts/set_github_about.py`. The script uses the dedicated
-  topics endpoint because a plain repository PATCH did not save topics.
+  topics endpoint because a plain repository PATCH did not save topics, and it
+  verifies that the demo URL returns HTTP 200 after enabling Pages.
+- Static browser demo published by `.github/workflows/pages.yml` and clearly
+  labelled as the offline AI-text heuristic only, not the full claim/evidence
+  pipeline. `scripts/check_links.py` runs in `.github/workflows/link-check.yml`
+  on docs changes and weekly to catch broken README/docs links.
 - Discussions enabled. Issue forms, pull request template, area labels and a
   welcome message for first-time contributors.
 - Good-first and help-wanted issues (start with #4, #6, #8, #9, #11 and the new
@@ -27,8 +32,10 @@ and a developer who likes it should know how to help.
 
 ## What still needs the maintainer
 
-1. Upload [`docs/assets/social-preview.png`](assets/social-preview.png) in
-   **Settings → General → Social preview** (1280 × 640).
+1. ~~Upload [`docs/assets/social-preview.png`](assets/social-preview.png) in
+   **Settings → General → Social preview** (1280 × 640).~~ Verified 2026-12-31:
+   the repository reports a custom Open Graph image is configured. Re-upload if
+   the brand asset changes.
 2. ~~Publish the package to PyPI.~~ **Done 2026-12-21:** `fake-news-detection-system`
    0.2.0 is live at <https://pypi.org/project/fake-news-detection-system/>
    (wheel + sdist). Next release: bump to 0.2.1 so the `[project.urls]` links

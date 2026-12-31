@@ -21,6 +21,7 @@ import getpass
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -119,7 +120,38 @@ def _set_topics(repo: str, token: str) -> list[str]:
     return list(data.get("names", TOPICS))
 
 
-def _enable_pages(repo: str, token: str) -> None:
+def _url_status(url: str, timeout: float = 15.0) -> int | None:
+    """Return the HTTP status for ``url``, or ``None`` if it is unreachable."""
+    request = urllib.request.Request(
+        url,
+        method="GET",
+        headers={"User-Agent": "fnd-metadata-script/1.0"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            return int(response.status)
+    except urllib.error.HTTPError as exc:
+        return int(exc.code)
+    except Exception:  # noqa: BLE001 - network errors are reported as unreachable
+        return None
+
+
+def _verify_demo_url(
+    url: str, *, attempts: int = 6, delay: float = 5.0
+) -> tuple[bool, int | None]:
+    """Poll ``url`` until it returns 200 or attempts are exhausted."""
+    attempts = max(1, attempts)
+    status: int | None = None
+    for attempt in range(attempts):
+        status = _url_status(url)
+        if status == 200:
+            return True, status
+        if attempt < attempts - 1:
+            time.sleep(delay)
+    return False, status
+
+
+def _enable_pages(repo: str, token: str) -> bool:
     """Enable GitHub Pages from the ``docs/`` folder on ``main``."""
     url = f"https://api.github.com/repos/{repo}/pages"
     payload = {"source": {"branch": "main", "path": "/docs"}}
@@ -127,23 +159,24 @@ def _enable_pages(repo: str, token: str) -> None:
         data = _api_request(url, token, method="POST", payload=payload)
     except urllib.error.HTTPError as exc:
         if exc.code == 409:
-            print("  pages:       already enabled (or checked)")
-            return
+            print("  pages:       already enabled (checking URL)")
+            return True
         body = exc.read().decode("utf-8", errors="replace")
         print(
             f"  pages:       could not enable automatically ({exc.code}: {body})",
             file=sys.stderr,
         )
         print(
-            "               In GitHub: Settings -> Pages -> Deploy from a branch "
-            "-> main / docs",
+            "               In GitHub: Settings -> Pages -> GitHub Actions "
+            "(or Deploy from a branch -> main / docs)",
             file=sys.stderr,
         )
-        return
+        return False
     except Exception as exc:  # noqa: BLE001 - keep the metadata update useful
         print(f"  pages:       could not enable automatically ({exc})", file=sys.stderr)
-        return
+        return False
     print(f"  pages:       enabled at {data.get('html_url', PAGES_URL)}")
+    return True
 
 
 def main() -> int:
@@ -196,7 +229,17 @@ def main() -> int:
 
     enable_pages = os.environ.get("ENABLE_PAGES", "true").strip().lower()
     if enable_pages not in {"0", "false", "no", "off"}:
-        _enable_pages(repo, token)
+        if not _enable_pages(repo, token):
+            return 1
+        ok, status = _verify_demo_url(demo_url)
+        if not ok:
+            detail = status if status is not None else "unreachable"
+            print(
+                f"  demo URL:    {demo_url} did not return 200 (got {detail})",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"  demo URL:    {demo_url} returned 200")
 
     return 0
 

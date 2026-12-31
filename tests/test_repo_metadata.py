@@ -27,6 +27,14 @@ def _load_issue_script():
     return module
 
 
+def _load_link_checker():
+    path = ROOT / "scripts" / "check_links.py"
+    spec = importlib.util.spec_from_file_location("check_links", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def test_github_topics_follow_github_rules():
     script = _load_about_script()
     topics = script.TOPICS
@@ -243,3 +251,57 @@ def test_model_license_docs_are_linked_and_label_noncommercial_default():
     assert "evaluation-only" in smoke.lower()
     assert "CC BY-NC 3.0" in smoke
     assert "umm-maybe/AI-image-detector" in smoke
+
+
+def test_pages_workflow_and_link_check_workflow_are_configured():
+    pages = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    for expected in (
+        "actions/configure-pages@",
+        "actions/upload-pages-artifact@",
+        "actions/deploy-pages@",
+        "path: docs",
+        "pages: write",
+        "id-token: write",
+    ):
+        assert expected in pages
+    link_check = (ROOT / ".github" / "workflows" / "link-check.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "scripts/check_links.py --external" in link_check
+    assert "schedule:" in link_check and "cron:" in link_check
+    assert (ROOT / ".github" / "workflows" / "pages.yml").is_file()
+
+
+def test_demo_copy_is_labelled_as_ai_text_heuristic_only():
+    index = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "Not the full claim/evidence pipeline" in index
+    assert "does not check claims" in index
+    assert "offline ai-text heuristic only" in readme.lower()
+    assert "does not check claims" in readme
+
+
+def test_link_checker_local_links_pass_and_external_list_has_critical_urls():
+    script = _load_link_checker()
+    assert script.main([]) == 0
+    urls = set(script.external_urls(script._doc_files()))
+    for critical in script.CRITICAL_URLS:
+        assert critical in urls
+    assert "https://pypi.org/project/fake-news-detection-system/" in urls
+    assert "https://rdxhemadri.github.io/Fake-News-Detection-System/" in urls
+
+
+def test_about_script_verifies_the_demo_url(monkeypatch):
+    script = _load_about_script()
+    statuses = iter([404, 200])
+    monkeypatch.setattr(script, "_url_status", lambda url: next(statuses))
+    monkeypatch.setattr(script.time, "sleep", lambda _seconds: None)
+    assert script._verify_demo_url("https://example.test/", attempts=2, delay=0) == (
+        True,
+        200,
+    )
+    monkeypatch.setattr(script, "_url_status", lambda url: 404)
+    assert script._verify_demo_url("https://example.test/", attempts=2, delay=0) == (
+        False,
+        404,
+    )

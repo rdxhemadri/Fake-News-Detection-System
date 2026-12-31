@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fake News Detection System | Browser AI-text check</title>
-    <meta name="description" content="Try the offline AI-text style check from Fake News Detection System in your browser. No install and no server.">
+    <title>Fake News Detection System | Offline AI-text heuristic demo</title>
+    <meta name="description" content="Offline AI-text style check from Fake News Detection System. This browser demo is only the stylometric AI-text heuristic, not the full claim/evidence pipeline.">
     <style>
         :root {
             --purple: #1d4ed8;
@@ -270,11 +270,12 @@
 
     <main>
         <section class="hero">
-            <span class="pill">No install · No server · Text stays in your browser</span>
+            <span class="pill">Offline AI-text heuristic only · Not the full claim/evidence pipeline</span>
             <h1>Try the <span>AI-text style check</span></h1>
             <p>
-                Paste a paragraph below to see the offline stylometric heuristic run in JavaScript.
-                The full project also checks Real/Fake, scrapes public URLs and uses RoBERTa.
+                Paste a paragraph below to run the stylometric AI-text heuristic in JavaScript.
+                This page does not check claims, search evidence, scrape URLs or produce a Real/Fake
+                verdict. For the full evidence-first pipeline, use Colab or the local/Docker app below.
             </p>
         </section>
 
@@ -306,10 +307,11 @@
         </section>
 
         <section class="full-demo">
-            <h2>Need the full 3-stage pipeline?</h2>
+            <h2>Need the full claim/evidence pipeline?</h2>
             <p>
-                The browser page cannot scrape URLs, search trusted outlets or run RoBERTa.
-                Use the Colab notebook or the published Docker image for that.
+                The browser page only runs the AI-text heuristic. It cannot extract or verify claims,
+                search trusted outlets, scrape URLs or run the verdict models. Use the Colab notebook
+                or the published Docker image for the full pipeline.
             </p>
             <p>
                 <a href="https://colab.research.google.com/github/rdxhemadri/Fake-News-Detection-System/blob/main/docs/demo.ipynb">Open the full demo in Google Colab</a>
