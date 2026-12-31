@@ -188,7 +188,7 @@ Good places for experienced contributors:
 - [ ] Tag and publish a fresh release with the GHCR image.
 - [ ] Hosted full-pipeline demo on free infrastructure.
 - [ ] Calibration on the benchmark; publish ECE/Brier.
-- [ ] Evidence snapshots (URL, time, SHA-256) in audit bundles.
+- [x] Evidence snapshots (URL, time, SHA-256) in audit bundles.
 
 ### P1 — newsroom features
 

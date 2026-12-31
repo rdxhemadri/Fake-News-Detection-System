@@ -15,7 +15,7 @@ from pathlib import Path
 from flask import Flask, Response, g, jsonify, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import __version__, audit, batch, media, provenance, security, webhooks
+from . import __version__, audit, batch, evidence, media, provenance, security, webhooks
 from .config import Settings
 from .detector import Detector, Verdict
 from .resources import resource_root
@@ -66,12 +66,18 @@ def create_app(
 
     engine = detector or Detector.from_settings(settings, base_dir=root)
     audit_store = audit.build_audit_store(settings)
+    snapshot_store = evidence.build_snapshot_store(settings)
+    if settings.evidence_snapshot_retention_days > 0:
+        evidence.purge_expired_snapshots(
+            snapshot_store, settings.evidence_snapshot_retention_days
+        )
     rate_limiter = security.RateLimiter(
         settings.rate_limit_per_minute, redis_url=settings.redis_url
     )
     app.extensions["detector"] = engine
     app.extensions["settings"] = settings
     app.extensions["audit_store"] = audit_store
+    app.extensions["evidence_store"] = snapshot_store
     app.extensions["rate_limiter"] = rate_limiter
 
     @app.before_request
@@ -240,6 +246,8 @@ def create_app(
                         "audit_store": audit_store.persistent,
                         "media_check": settings.enable_media_check,
                         "provenance": settings.enable_provenance,
+                        "evidence_snapshots": settings.enable_evidence_snapshots,
+                        "evidence_store": snapshot_store.name,
                         "agent": bool(engine.agent),
                     },
                 }
@@ -249,11 +257,23 @@ def create_app(
 
     @app.post("/predict")
     def predict():
-        return _handle(engine, settings, audit_store, json_response=False)
+        return _handle(
+            engine,
+            settings,
+            audit_store,
+            snapshot_store=snapshot_store,
+            json_response=False,
+        )
 
     @app.post("/api/predict")
     def api_predict():
-        return _handle(engine, settings, audit_store, json_response=True)
+        return _handle(
+            engine,
+            settings,
+            audit_store,
+            snapshot_store=snapshot_store,
+            json_response=True,
+        )
 
     @app.post("/api/predict/batch")
     def api_predict_batch():
@@ -297,7 +317,9 @@ def create_app(
                 row["error"] = error
                 continue
             try:
-                verdict, payload = _analyse_article(engine, settings, audit_store, content)
+                verdict, payload = _analyse_article(
+                    engine, settings, audit_store, content, snapshot_store=snapshot_store
+                )
                 row.update(payload)
                 if verdict.is_error:
                     row["error"] = verdict.reason
@@ -390,6 +412,7 @@ def _save_audit(
     media_report: dict | None = None,
     decision: dict | None = None,
     claims: list | None = None,
+    evidence_snapshots: list | None = None,
 ) -> dict:
     record = audit.build_audit_record(
         verdict=verdict,
@@ -398,6 +421,7 @@ def _save_audit(
         media=media_report,
         decision=decision,
         claims=claims,
+        evidence_snapshots=evidence_snapshots,
         settings=settings,
     )
     try:
@@ -462,6 +486,8 @@ def _analyse_article(
     store: audit.AuditStore,
     content: str,
     url_input: str = "",
+    *,
+    snapshot_store=None,
 ) -> tuple[Verdict, dict]:
     verdict = detector.analyze(content)
     verdict_dict = verdict.to_dict()
@@ -477,6 +503,26 @@ def _analyse_article(
             logger.info("Provenance report failed: %s", exc)
             record_provenance = {"error": str(exc)}
 
+    snapshots: list[dict] = []
+    if settings.enable_evidence_snapshots:
+        try:
+            snapshots = evidence.snapshot_evidence(
+                verdict=verdict_dict,
+                provenance=record_provenance,
+                input_url=url_input,
+                input_text=content,
+                settings=settings,
+                store=snapshot_store,
+            )
+            evidence.attach_snapshot_refs(
+                verdict=verdict_dict,
+                provenance=record_provenance,
+                snapshots=snapshots,
+            )
+        except Exception as exc:  # noqa: BLE001 - snapshots must not fail a check
+            logger.warning("Evidence snapshot failed: %s", exc)
+            snapshots = []
+
     record = _save_audit(
         store,
         settings,
@@ -485,6 +531,7 @@ def _analyse_article(
         record_provenance=record_provenance,
         decision=verdict.decision,
         claims=list(verdict.claims),
+        evidence_snapshots=snapshots,
     )
     webhooks.notify_verdict(settings, verdict_dict)
     return verdict, {**verdict_dict, "provenance": record_provenance, "audit": record}
@@ -495,6 +542,7 @@ def _handle(
     settings: Settings,
     store: audit.AuditStore,
     *,
+    snapshot_store=None,
     json_response: bool,
 ):
     """Shared logic for the HTML form and the JSON API."""
@@ -543,7 +591,14 @@ def _handle(
             json_response=json_response,
         )
 
-    verdict, payload = _analyse_article(detector, settings, store, content, url_input)
+    verdict, payload = _analyse_article(
+        detector,
+        settings,
+        store,
+        content,
+        url_input,
+        snapshot_store=snapshot_store,
+    )
     if json_response:
         return jsonify(payload), 200 if not verdict.is_error else 422
 
@@ -553,7 +608,8 @@ def _handle(
         confidence=verdict.confidence,
         reason=verdict.reason,
         method=verdict.method,
-        evidence=list(verdict.evidence),
+        evidence=payload.get("evidence", list(verdict.evidence)),
+        snapshots=payload.get("audit", {}).get("evidence_snapshots", []),
         trail=list(verdict.trail),
         truncated=verdict.truncated,
         ai=verdict.ai_generated,

@@ -365,6 +365,50 @@ Verify an exported file yourself:
 python -c "import json; from fnd.audit import verify_audit; r=json.load(open('data/audit-exports/<id>.json')); print(verify_audit(r, 'your-secret'))"
 ```
 
+## Evidence snapshots in audit bundles
+
+Every web-evidence item and fact-check match used in a verdict gets a bounded
+snapshot descriptor in the audit bundle's additive `evidence_snapshots` field
+(schema `fnd.audit.v2`; older v1 bundles still verify). Each snapshot records
+the original query/claim, final URL, whether it came from search, a fact-checker,
+the local ClaimReview index or the submitted URL, retrieval time, HTTP status and
+content type when a page was fetched, the SHA-256 of the bounded content, a short
+redacted excerpt, an optional archive URL, the retrieval method and any error.
+
+Snapshots are optional and safe for offline/no-storage deployments:
+
+```bash
+export FND_ENABLE_EVIDENCE_SNAPSHOTS=true   # default
+export FND_EVIDENCE_SNAPSHOT_FETCH=false    # only snapshot search snippets by default
+export FND_EVIDENCE_SNAPSHOT_MAX_BYTES=256000
+export FND_EVIDENCE_SNAPSHOT_EXCERPT_CHARS=2000
+export FND_EVIDENCE_SNAPSHOT_REDACT=true    # emails, bearer tokens, key-like strings, secret query params
+export FND_EVIDENCE_SNAPSHOT_RETENTION_DAYS=365
+
+# Optional external payload store (payload JSON is kept out of the audit row):
+export FND_EVIDENCE_SNAPSHOT_STORE=local
+export FND_EVIDENCE_SNAPSHOT_DIR=./data/evidence-snapshots
+# FND_EVIDENCE_SNAPSHOT_STORE=postgres  (uses FND_DATABASE_URL and psycopg)
+# FND_EVIDENCE_SNAPSHOT_STORE=s3      (uses FND_EVIDENCE_SNAPSHOT_S3_BUCKET/PREFIX/ENDPOINT, boto3)
+```
+
+The default `inline` store embeds only the descriptor and bounded excerpt, so no
+extra directory or database is required. If an external store is unavailable or a
+write fails, the check still completes and the audit keeps the inline descriptor.
+Retention prunes payloads older than `FND_EVIDENCE_SNAPSHOT_RETENTION_DAYS` when
+the store is opened; audit DB/exports still need their own retention policy.
+
+UI, Markdown and JSON exports put the snapshot ID and content SHA-256 next to
+each evidence link. Verify a record's hash and its stored snapshot payloads with:
+
+```bash
+python -c "import json; from fnd.audit import verify_audit; from fnd.evidence import verify_audit_snapshots; r=json.load(open('data/audit-exports/<id>.json')); print(verify_audit(r, 'your-secret'), verify_audit_snapshots(r))"
+```
+
+A snapshot proves what was retrieved at that time, not that the claim is true.
+Search snippets are what the system saw; a changed or deleted page does not make
+the original verdict correct.
+
 ## Batch article checks
 
 `POST /api/predict/batch` accepts 1 to 50 articles in one UTF-8 request. Send article text directly.

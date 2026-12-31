@@ -162,7 +162,8 @@
                     {% if provenance.fact_checks and provenance.fact_checks.results %}
                         <ul class="signal-list">
                             {% for item in provenance.fact_checks.results %}
-                                <li><strong>{{ item.rating }}</strong> — {{ item.publisher }}{% if item.review_url %} <a href="{{ item.review_url }}" rel="noopener noreferrer nofollow" target="_blank">review</a>{% endif %}</li>
+                                <li><strong>{{ item.rating }}</strong> — {{ item.publisher }}{% if item.review_url %} <a href="{{ item.review_url }}" rel="noopener noreferrer nofollow" target="_blank">review</a>{% endif %}
+                                {% if item.snapshot_id %}<br><span class="muted">snapshot <code>{{ item.snapshot_id }}</code> · sha256 <code class="hash">{{ item.snapshot_sha256[:16] }}...</code></span>{% endif %}</li>
                             {% endfor %}
                         </ul>
                     {% endif %}
@@ -186,7 +187,28 @@
                                 <div class="evidence-body">
                                     <a href="{{ item.url }}" rel="noopener noreferrer nofollow" target="_blank">{{ item.source }} {{ icon('external', 'icon icon-xs') }}</a>
                                     {% if item.title %}<span class="evidence-title">{{ item.title }}</span>{% endif %}
+                                    {% if item.snapshot_id %}<br><span class="muted">snapshot <code>{{ item.snapshot_id }}</code> · sha256 <code class="hash">{{ item.snapshot_sha256[:16] }}...</code></span>{% endif %}
                                 </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+
+            {% if snapshots is defined and snapshots %}
+                <div class="info-panel full">
+                    <div class="panel-title">{{ icon('file-text', 'icon icon-sm') }} Evidence snapshots</div>
+                    <p class="panel-desc">A snapshot records what was retrieved at the time of this check. It proves what the system saw, not that the claim is true.</p>
+                    <ul class="signal-list">
+                        {% for snap in snapshots %}
+                            <li>
+                                <code>{{ snap.id }}</code> · {{ snap.source_kind|replace('_', ' ') }} · retrieved {{ snap.retrieved_at }}
+                                {% if snap.http_status %} · HTTP {{ snap.http_status }}{% endif %}
+                                {% if snap.error %} · <strong>error:</strong> {{ snap.error }}{% endif %}
+                                {% if snap.truncated %} · truncated{% endif %}
+                                {% if snap.redacted %} · redacted{% endif %}
+                                <br><span class="muted">{{ snap.retrieval_method }} · sha256 <code class="hash">{{ snap.content_sha256[:16] }}...</code>{% if snap.archive_url %} · <a href="{{ snap.archive_url }}" rel="noopener noreferrer nofollow" target="_blank">archive copy</a>{% endif %}</span>
                             </li>
                         {% endfor %}
                     </ul>

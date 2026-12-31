@@ -147,6 +147,7 @@ checker](scripts/check_links.py) runs on docs changes and weekly to catch broken
 | Local ClaimReview index (`fnd/factcheck_index.py`) | Offline SQLite FTS5 search over the open ClaimReview feed | Optional path |
 | Media analysis (`fnd/media.py`) | Hashes, metadata, C2PA, local image model and video keyframe scoring, or remote detector regions/timestamps for image, video and audio | On; ML detector optional |
 | Audit bundles (`fnd/audit.py`) | Hash + optional HMAC signature, SQLite or PostgreSQL storage, JSON/Markdown export | On |
+| Evidence snapshots (`fnd/evidence.py`) | Bounded, redacted snapshots of retrieved evidence (URL, source, time, HTTP metadata, SHA-256, excerpt, optional archive link), inline or local/S3/Postgres storage with retention | On; page fetching off by default |
 | API protection (`fnd/security.py`) | API keys and fixed-window rate limits in memory or Redis | Open by default |
 | System 2 escalation (`fnd/agent.py`) | Second opinion only when confidence is uncertain or sources conflict | Off |
 | Model brain (`fnd/brain/`) | Local-first provider runtime (Ollama, vLLM, llama.cpp, LM Studio) and BYOK hosted providers, tools, retries, key pools, fallback chain, sessions, CLI | Local Ollama when agent is on |
@@ -394,6 +395,9 @@ ignore the file. Common settings:
 | `FND_API_KEYS` | empty (open API) | Comma-separated API keys for `/api/*` |
 | `FND_RATE_LIMIT_PER_MINUTE` / `FND_REDIS_URL` | `60` / empty | Shared rate limiting |
 | `FND_AUDIT_SECRET` / `FND_AUDIT_SQLITE_PATH` | empty | Signed audit bundles and persistent store |
+| `FND_ENABLE_EVIDENCE_SNAPSHOTS` / `FND_EVIDENCE_SNAPSHOT_FETCH` | `true` / `false` | Bounded snapshots in audits; optional page fetch |
+| `FND_EVIDENCE_SNAPSHOT_STORE` / `FND_EVIDENCE_SNAPSHOT_DIR` | `inline` / empty | `inline`, `local`, `postgres` or `s3` snapshot storage |
+| `FND_EVIDENCE_SNAPSHOT_REDACT` / `FND_EVIDENCE_SNAPSHOT_RETENTION_DAYS` | `true` / `365` | Redact emails/secrets in snapshots and prune old stored payloads |
 | `FND_SECURITY_HEADERS` / `FND_REQUEST_LOGGING` | `true` / `true` | Production HTTP hardening |
 | `FND_TRUST_PROXY` | `false` | Trust one reverse-proxy hop |
 | `FND_DECISION_PROVIDER` / `FND_DECISION_ENDPOINT` | `heuristic` / empty | System 1 heuristic, local open-source server or BYOK HTTP |
@@ -585,6 +589,11 @@ CI runs on Python 3.10, 3.11 and 3.12.
   changes the Real/Fake verdict and is not proof of cheating or fraud.
 - **Audit bundles are tamper-evident only with a secret.** Without `FND_AUDIT_SECRET`,
   anyone can recompute the hash. Keep the secret on the server.
+- **Snapshots show what was retrieved, not whether it is true.** They preserve the
+  query/claim, final URL, source, retrieval time, HTTP metadata if fetched, SHA-256 and
+  a bounded excerpt (redacted by default) so a reviewer can inspect what the system saw.
+  Search snippets can change or disappear; full page fetching is off by default and
+  stored payloads need their own retention/backup plan.
 - **Single process by default.** The result cache and rate limiter live in memory unless
   `FND_REDIS_URL` is set. Audit bundles live in memory, newest 1,000 only, unless
   `FND_AUDIT_SQLITE_PATH` or `FND_DATABASE_URL` is set.

@@ -142,7 +142,16 @@ def _resolve_validated(host, port, *, allow_private, resolver):
     return addresses[0]
 
 
-def fetch_url_pinned(url, *, timeout=15, allow_private=False, resolver=None, transport=None, max_redirects=5):
+def fetch_url_pinned(
+    url,
+    *,
+    timeout=15,
+    allow_private=False,
+    resolver=None,
+    transport=None,
+    max_redirects=5,
+    include_meta=False,
+):
     """Fetch *url* connecting only to an IP validated in the same step.
 
     Every redirect hop is re-validated and re-pinned, closing the
@@ -184,6 +193,8 @@ def fetch_url_pinned(url, *, timeout=15, allow_private=False, resolver=None, tra
             text = body.decode(charset, errors="replace")
         except LookupError:
             text = body.decode("utf-8", errors="replace")
+        if include_meta:
+            return current, text, status, ctype
         return current, text
     raise UnsafeURLError("too many redirects")
 

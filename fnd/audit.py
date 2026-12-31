@@ -22,7 +22,8 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-SCHEMA = "fnd.audit.v1"
+# v2 adds the additive "evidence_snapshots" field; v1 bundles still verify.
+SCHEMA = "fnd.audit.v2"
 MAX_MEMORY_RECORDS = 1000
 
 
@@ -81,6 +82,7 @@ def build_audit_record(
     media: dict | None = None,
     decision: dict | None = None,
     claims: list | None = None,
+    evidence_snapshots: list | None = None,
     settings=None,
     created_at: str | None = None,
 ) -> dict:
@@ -114,6 +116,7 @@ def build_audit_record(
         "media": media,
         "decision": decision or {},
         "claims": claims or [],
+        "evidence_snapshots": evidence_snapshots or [],
     }
     record["record_hash"] = record_hash(record)
     secret = getattr(settings, "audit_secret", "") if settings else ""
@@ -271,18 +274,65 @@ def render_markdown(record: dict, *, valid: bool | None = None) -> str:
     if evidence:
         lines.extend(["", "## Evidence", ""])
         for item in evidence:
+            snapshot_ref = ""
+            if item.get("snapshot_id"):
+                snapshot_ref = (
+                    f" [snapshot `{item.get('snapshot_id')}`, "
+                    f"sha256 `{item.get('snapshot_sha256', '')}`]"
+                )
             lines.append(
                 f"- [{item.get('stance', '')}] {item.get('source', '')}: "
-                f"{item.get('title', '')} {item.get('url', '')}"
+                f"{item.get('title', '')} {item.get('url', '')}{snapshot_ref}"
             )
     facts = (provenance.get("fact_checks") or {}).get("results") or []
     if facts:
         lines.extend(["", "## Fact-check matches", ""])
         for item in facts:
+            snapshot_ref = ""
+            if item.get("snapshot_id"):
+                snapshot_ref = (
+                    f" [snapshot `{item.get('snapshot_id')}`, "
+                    f"sha256 `{item.get('snapshot_sha256', '')}`]"
+                )
             lines.append(
                 f"- {item.get('rating', '') or 'no rating'} | "
-                f"{item.get('publisher', '')} | {item.get('review_url', '')}"
+                f"{item.get('publisher', '')} | {item.get('review_url', '')}{snapshot_ref}"
             )
+    snapshots = record.get("evidence_snapshots") or []
+    if snapshots:
+        lines.extend(["", "## Evidence snapshots", ""])
+        for item in snapshots:
+            source_kind = item.get("source_kind", "")
+            archive = item.get("archive_url", "")
+            line = (
+                f"- `{item.get('id', '')}` | {source_kind} | "
+                f"{item.get('url', '')} | retrieved {item.get('retrieved_at', '')} | "
+                f"sha256 `{item.get('content_sha256', '')}` | "
+                f"method {item.get('retrieval_method', '')}"
+            )
+            if item.get("http_status") is not None:
+                line += (
+                    f" | HTTP {item.get('http_status')} "
+                    f"{item.get('content_type', '')}".rstrip()
+                )
+            if item.get("truncated"):
+                line += " | truncated"
+            if item.get("redacted"):
+                line += " | redacted"
+            if item.get("error"):
+                line += f" | error: {item.get('error')}"
+            if archive:
+                line += f" | archive {archive}"
+            lines.append(line)
+            if item.get("excerpt"):
+                excerpt = " ".join(str(item.get("excerpt")).split())[:240]
+                lines.append(f"  - excerpt: {excerpt}")
+        lines.extend(
+            [
+                "",
+                "A snapshot proves what was retrieved at that time, not that the claim is true.",
+            ]
+        )
     domain = provenance.get("domain") or {}
     if domain.get("host"):
         reputation = domain.get("reputation") or {}

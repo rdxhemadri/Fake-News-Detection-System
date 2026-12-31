@@ -48,6 +48,8 @@ class Evidence:
     title: str = ""
     claim: str = ""
     snippet: str = ""
+    source_kind: str = "search"
+    query: str = ""
 
     def to_dict(self) -> dict[str, str]:
         return {
@@ -57,6 +59,8 @@ class Evidence:
             "title": self.title,
             "claim": self.claim,
             "snippet": self.snippet,
+            "source_kind": self.source_kind,
+            "query": self.query,
         }
 
 
@@ -218,25 +222,44 @@ class WebChecker:
                 continue
 
             if _matches(domain, self.settings.fact_checkers):
-                source_kind = "fact_checker"
+                stance_kind = "fact_checker"
             elif _matches(domain, self.settings.trusted_sources):
-                source_kind = "trusted"
+                stance_kind = "trusted"
             else:
                 continue
 
             blob = f"{title} {snippet}".strip()
-            claim_text, overlap = self._best_claim(targets, blob)
+            claim_text, claim_query, overlap = self._best_claim(targets, blob)
             if not claim_text or overlap < self.settings.web_min_similarity:
                 continue
 
-            decision = self._stance(claim_text, blob, source_kind)
+            decision = self._stance(claim_text, blob, stance_kind)
+            source_kind = "fact_checker" if stance_kind == "fact_checker" else "search"
             if decision.stance == "refutes_debunks":
                 contradicting.append(
-                    Evidence(domain, url, "contradicts", title, claim_text, snippet[:500])
+                    Evidence(
+                        domain,
+                        url,
+                        "contradicts",
+                        title,
+                        claim_text,
+                        snippet[:500],
+                        source_kind,
+                        claim_query,
+                    )
                 )
             elif decision.stance == "supports":
                 supporting.append(
-                    Evidence(domain, url, "supports", title, claim_text, snippet[:500])
+                    Evidence(
+                        domain,
+                        url,
+                        "supports",
+                        title,
+                        claim_text,
+                        snippet[:500],
+                        source_kind,
+                        claim_query,
+                    )
                 )
 
         return self._decide(supporting, contradicting, len(targets))
@@ -245,14 +268,15 @@ class WebChecker:
     def _best_claim(
         targets: Sequence[tuple[str, str]],
         passage: str,
-    ) -> tuple[str, float]:
+    ) -> tuple[str, str, float]:
         best_text = ""
+        best_query = ""
         best_overlap = 0.0
-        for claim_text, _query in targets:
+        for claim_text, query in targets:
             overlap = claim_overlap(claim_text, passage)
             if overlap > best_overlap:
-                best_text, best_overlap = claim_text, overlap
-        return best_text, best_overlap
+                best_text, best_query, best_overlap = claim_text, query, overlap
+        return best_text, best_query, best_overlap
 
     def _decide(
         self,

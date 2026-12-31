@@ -109,6 +109,9 @@ Copy `.env.example` and review at least these values:
 | `FND_AUDIT_SQLITE_PATH` | `/app/audit/audits.db` on a persistent volume |
 | `FND_AUDIT_DIR` | `/app/audit/exports` for JSON bundles |
 | `FND_DATABASE_URL` | Optional PostgreSQL URL instead of SQLite for audits |
+| `FND_EVIDENCE_SNAPSHOT_STORE` / `FND_EVIDENCE_SNAPSHOT_DIR` | `inline` (default) or `local`/`postgres`/`s3`; set a persistent path/bucket for external payloads |
+| `FND_EVIDENCE_SNAPSHOT_REDACT` | Keep `true`; removes emails, bearer tokens and secret query params before storage |
+| `FND_EVIDENCE_SNAPSHOT_RETENTION_DAYS` | Default `365`; external snapshot payloads older than this are pruned when the store opens |
 | `FND_TRUST_PROXY` | `true` only behind one trusted reverse proxy |
 | `FND_MAX_UPLOAD_BYTES` | Keep at or below the proxy body limit (default 2 MB) |
 | `FND_MAX_MEDIA_BYTES` | Default 50 MB; check proxy and disk limits |
@@ -138,8 +141,12 @@ re-check upstream model cards before upgrades.
   written to SQLite (`FND_AUDIT_SQLITE_PATH`) or PostgreSQL (`FND_DATABASE_URL`).
 - Back up the audit DB and `/app/audit/exports` on a schedule. Test restore by
   fetching one `/api/audit/<id>` and checking `valid: true`.
-- Decide how long to keep audit records and uploaded media reports. The app
-  does not delete records automatically; use a database retention job if needed.
+- Evidence snapshots live in each audit record (`evidence_snapshots`) or, with
+  `local`/`postgres`/`s3`, as separate payloads referenced by `storage_key`.
+  External snapshot payloads are pruned on startup using
+  `FND_EVIDENCE_SNAPSHOT_RETENTION_DAYS`; audit records themselves are not
+  deleted automatically, so back up and apply a retention job to both stores.
+  A snapshot proves what was retrieved at that time, not that the claim is true.
 - Media files are analysed in memory and are not stored by the app. Large video
   files use more RAM; keep `FND_MAX_MEDIA_BYTES` within the container memory limit.
 

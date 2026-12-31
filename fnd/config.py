@@ -242,6 +242,21 @@ class Settings:
     webhook_url: str = ""
     slack_webhook_url: str = ""
 
+    # Bounded evidence snapshots attached to audit bundles (optional).
+    enable_evidence_snapshots: bool = True
+    evidence_snapshot_fetch: bool = False
+    evidence_snapshot_max_bytes: int = 256_000
+    evidence_snapshot_excerpt_chars: int = 2_000
+    evidence_snapshot_timeout: float = 5.0
+    evidence_snapshot_wayback: bool = False
+    evidence_snapshot_redact: bool = True
+    evidence_snapshot_retention_days: int = 365
+    evidence_snapshot_store: str = "inline"
+    evidence_snapshot_dir: str = ""
+    evidence_snapshot_s3_bucket: str = ""
+    evidence_snapshot_s3_prefix: str = "fnd-evidence/"
+    evidence_snapshot_s3_endpoint: str = ""
+
     @classmethod
     def from_env(cls) -> Settings:
         """Build settings from ``FND_*`` environment variables and ``.env``."""
@@ -332,6 +347,27 @@ class Settings:
             database_url=_env_str("FND_DATABASE_URL", ""),
             webhook_url=_env_str("FND_WEBHOOK_URL", ""),
             slack_webhook_url=_env_str("FND_SLACK_WEBHOOK_URL", ""),
+            enable_evidence_snapshots=_env_bool("FND_ENABLE_EVIDENCE_SNAPSHOTS", True),
+            evidence_snapshot_fetch=_env_bool("FND_EVIDENCE_SNAPSHOT_FETCH", False),
+            evidence_snapshot_max_bytes=_env_int(
+                "FND_EVIDENCE_SNAPSHOT_MAX_BYTES", 256_000, minimum=1_000
+            ),
+            evidence_snapshot_excerpt_chars=_env_int(
+                "FND_EVIDENCE_SNAPSHOT_EXCERPT_CHARS", 2_000, minimum=100
+            ),
+            evidence_snapshot_timeout=_env_float("FND_EVIDENCE_SNAPSHOT_TIMEOUT", 5.0, minimum=0.5),
+            evidence_snapshot_wayback=_env_bool("FND_EVIDENCE_SNAPSHOT_WAYBACK", False),
+            evidence_snapshot_redact=_env_bool("FND_EVIDENCE_SNAPSHOT_REDACT", True),
+            evidence_snapshot_retention_days=_env_int(
+                "FND_EVIDENCE_SNAPSHOT_RETENTION_DAYS", 365, minimum=0
+            ),
+            evidence_snapshot_store=_env_str("FND_EVIDENCE_SNAPSHOT_STORE", "inline").lower(),
+            evidence_snapshot_dir=_env_str("FND_EVIDENCE_SNAPSHOT_DIR", ""),
+            evidence_snapshot_s3_bucket=_env_str("FND_EVIDENCE_SNAPSHOT_S3_BUCKET", ""),
+            evidence_snapshot_s3_prefix=_env_str(
+                "FND_EVIDENCE_SNAPSHOT_S3_PREFIX", "fnd-evidence/"
+            ),
+            evidence_snapshot_s3_endpoint=_env_str("FND_EVIDENCE_SNAPSHOT_S3_ENDPOINT", ""),
         )
 
     @property

@@ -907,6 +907,8 @@ def provenance_report(
                 timeout=settings.osint_timeout,
                 index_path=getattr(settings, "factcheck_index_path", ""),
             )
+            if isinstance(report["fact_checks"], dict):
+                report["fact_checks"]["query"] = query
         if settings.enable_external_osint:
             report["references"] = reference_lookup(query, timeout=settings.osint_timeout)
             if url:
