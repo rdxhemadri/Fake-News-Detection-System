@@ -253,6 +253,10 @@ class Settings:
     database_url: str = ""
     webhook_url: str = ""
     slack_webhook_url: str = ""
+    webhook_timeout: float = 4.0
+    webhook_max_attempts: int = 3
+    webhook_retry_backoff: float = 0.5
+    webhook_queue_size: int = 100
 
     # Bounded evidence snapshots attached to audit bundles (optional).
     enable_evidence_snapshots: bool = True
@@ -361,6 +365,12 @@ class Settings:
             database_url=_env_str("FND_DATABASE_URL", ""),
             webhook_url=_env_str("FND_WEBHOOK_URL", ""),
             slack_webhook_url=_env_str("FND_SLACK_WEBHOOK_URL", ""),
+            webhook_timeout=_env_float("FND_WEBHOOK_TIMEOUT", 4.0),
+            webhook_max_attempts=_env_int("FND_WEBHOOK_MAX_ATTEMPTS", 3, minimum=1),
+            webhook_retry_backoff=_env_float(
+                "FND_WEBHOOK_RETRY_BACKOFF", 0.5, minimum=0.0
+            ),
+            webhook_queue_size=_env_int("FND_WEBHOOK_QUEUE_SIZE", 100, minimum=1),
             enable_evidence_snapshots=_env_bool("FND_ENABLE_EVIDENCE_SNAPSHOTS", True),
             evidence_snapshot_fetch=_env_bool("FND_EVIDENCE_SNAPSHOT_FETCH", False),
             evidence_snapshot_max_bytes=_env_int(

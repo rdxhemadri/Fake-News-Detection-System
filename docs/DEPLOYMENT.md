@@ -122,11 +122,14 @@ Copy `.env.example` and review at least these values:
 | `FND_OFFLINE` | `true` to block all outbound calls; see warm-up notes |
 | `FND_ENABLE_WEB_CHECK` | `false` to disable live search |
 | `FND_ENABLE_NLI` | Optional local NLI model; more RAM and first-use download |
-| `FND_WEBHOOK_URL` / `FND_SLACK_WEBHOOK_URL` | Optional alerts; keep timeout at proxy level |
+| `FND_WEBHOOK_URL` / `FND_SLACK_WEBHOOK_URL` | Optional alerts sent asynchronously by a bounded worker |
+| `FND_WEBHOOK_TIMEOUT` / `FND_WEBHOOK_MAX_ATTEMPTS` / `FND_WEBHOOK_RETRY_BACKOFF` | Per-attempt timeout, total attempts and exponential backoff for transient webhook failures |
+| `FND_WEBHOOK_QUEUE_SIZE` | Bounded in-memory queue; overflow drops notifications with a warning |
 
 Secrets: mount environment variables from your secret manager. Do not bake keys
-into the image. The `X-API-Key` header is hashed before it is used as a rate
-limit identifier, but avoid logging headers or full URLs with tokens.
+into the image. The `X-API-Key` header is mapped to a non-secret key label
+(`key:<index>`) for rate limits and usage counters, but avoid logging headers or
+full URLs with tokens.
 
 Third-party model terms: the app downloads models on first use. The default
 Real/Fake model is MIT, but the default AI-text model has no declared license,

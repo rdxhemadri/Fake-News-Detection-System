@@ -533,7 +533,26 @@ export FND_WEBHOOK_URL="https://hooks.slack.com/services/..."
 export FND_SLACK_WEBHOOK_URL="https://hooks.slack.com/services/..."
 ```
 
-Failures are logged and never change the response.
+Notifications are queued and sent by a small bounded background worker, so a
+slow or unreachable webhook never delays the check response. Transient failures
+(network errors, timeouts, `5xx`, `408` and `429`) are retried with exponential
+backoff; other `4xx` responses are treated as permanent and not retried. The
+queue holds 100 notifications by default; if an endpoint stays down long enough
+to fill it, new notifications are dropped with a warning. Failures are logged
+and never change the verdict or HTTP status.
+
+Tune the worker with environment variables:
+
+```bash
+export FND_WEBHOOK_TIMEOUT=4          # seconds per attempt
+export FND_WEBHOOK_MAX_ATTEMPTS=3     # including the first attempt
+export FND_WEBHOOK_RETRY_BACKOFF=0.5  # seconds before the second attempt, doubled after
+export FND_WEBHOOK_QUEUE_SIZE=100     # bounded in-memory queue
+```
+
+The queue is in memory, not durable storage: notifications still pending when
+the process exits are lost. Payloads keep the same `text`, `content` and
+`title` keys.
 
 ## Browser extension
 
