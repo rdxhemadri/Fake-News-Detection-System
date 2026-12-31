@@ -53,7 +53,14 @@ SKIP_HOSTS = {
 }
 # Hosts that return 403/429 to datacenter IPs but work in a normal browser.
 # Their links are still checked for non-blocked error codes (404, 500, ...).
-BOT_BLOCKED_OK = {"datacommons.org"}
+BOT_BLOCKED_OK = {
+    "datacommons.org",
+    "liberapay.com",
+    "www.buymeacoffee.com",
+    "buymeacoffee.com",
+    "www.patreon.com",
+    "patreon.com",
+}
 PLACEHOLDER_RE = re.compile(r"(?:<[^>]*>|\{[^}]*\}|\.\.\.|your[-_]|YOUR_|change-me)")
 
 INLINE_LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'][^\"']*[\"'])?\s*\)")

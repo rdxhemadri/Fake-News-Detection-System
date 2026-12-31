@@ -292,6 +292,19 @@ def test_link_checker_local_links_pass_and_external_list_has_critical_urls():
     assert "https://datacommons.org/factcheck/download" in urls
 
 
+def test_link_checker_accepts_documented_bot_blocked_hosts():
+    script = _load_link_checker()
+    # 403/429 from these donation hosts is bot protection, not a broken link.
+    assert script._acceptable("https://liberapay.com", 403)
+    assert script._acceptable("https://www.buymeacoffee.com", 403)
+    assert script._acceptable("https://www.patreon.com", 429)
+    assert script._acceptable("https://datacommons.org", 403)
+    # Real errors and unknown hosts still fail.
+    assert not script._acceptable("https://liberapay.com", 404)
+    assert not script._acceptable("https://example.org", 403)
+    assert not script._acceptable("https://example.org", None)
+
+
 def test_link_checker_tolerates_documented_bot_blocks_only():
     script = _load_link_checker()
     assert script._acceptable("https://example.org/", 200)
