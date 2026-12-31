@@ -11,25 +11,27 @@ on:
 
 permissions:
   contents: read
-  id-token: write
-  attestations: write
 
 jobs:
   publish:
     name: Build and publish to PyPI
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     environment:
       name: pypi
       url: https://pypi.org/project/fake-news-detection-system/
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
@@ -53,12 +55,11 @@ jobs:
 
       - name: Build distributions
         run: |
-          python -m pip install --upgrade pip
-          pip install build==1.6.1 twine==7.0.0
+          pip install --require-hashes -r requirements-tools.lock
           python -m build
           twine check dist/*
 
       - name: Publish to PyPI with Trusted Publishing (OIDC)
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           packages-dir: dist/

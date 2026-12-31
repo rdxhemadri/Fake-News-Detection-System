@@ -1,0 +1,11 @@
+# Build, test and audit tools pinned for CI. Compile with:
+#   pip-compile --generate-hashes --strip-extras --constraint <runtime lock pins> \
+#     --output-file=requirements-tools.lock requirements-tools.txt
+build==1.6.1
+twine==7.0.0
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.17.8
+fakeredis[lua]==2.42.1
+pip-audit==2.10.1
+requests==2.34.2

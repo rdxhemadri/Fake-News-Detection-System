@@ -44,8 +44,8 @@ def test_dockerfile_runs_as_non_root_with_healthcheck():
     dockerfile = _read("Dockerfile")
     assert "FROM python:3.12-slim" in dockerfile
     assert "apt-get install" in dockerfile and "curl" in dockerfile
-    assert "COPY requirements.txt requirements-ml.txt" in dockerfile
-    assert "pip install --no-cache-dir -r requirements-ml.txt" in dockerfile
+    assert "COPY requirements-container.lock ./" in dockerfile
+    assert "pip install --no-cache-dir --require-hashes -r requirements-container.lock" in dockerfile
     assert "useradd" in dockerfile and "USER app" in dockerfile
     assert "EXPOSE 5000" in dockerfile
     assert "HEALTHCHECK" in dockerfile and "/livez" in dockerfile
@@ -64,7 +64,9 @@ def test_dockerfile_installs_redis_client_for_compose():
     install_lines = "\n".join(
         line for line in dockerfile.splitlines() if "pip install" in line
     )
-    assert "redis" in install_lines
+    assert "requirements-container.lock" in install_lines
+    assert "redis==" in _read("requirements-container.txt")
+    assert "redis==" in _read("requirements-container.lock")
 
 
 def test_compose_services_ports_volumes_and_healthchecks():

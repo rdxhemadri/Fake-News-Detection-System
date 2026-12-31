@@ -13,13 +13,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential curl ffmpeg libxml2-dev libxslt1-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt requirements-ml.txt ./
-COPY requirements.lock ./
-# Core dependencies are installed from the hash-pinned lock; ML extras and the
-# Redis client (needed by docker-compose.yml) follow. requirements-ml.txt still
-# includes requirements.txt for local installs; pip keeps the locked versions.
-RUN pip install --no-cache-dir --require-hashes -r requirements.lock \
-    && pip install --no-cache-dir -r requirements-ml.txt "redis>=5.0"
+COPY requirements-container.lock ./
+# Runtime, ML extras (Torch, Transformers, scikit-learn, pandas, numpy,
+# Pillow) and the Redis client are installed from one hash-pinned lock.
+RUN pip install --no-cache-dir --require-hashes -r requirements-container.lock
 
 COPY . .
 

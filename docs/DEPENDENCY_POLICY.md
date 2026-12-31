@@ -23,15 +23,21 @@ and soupsieve CVEs, so keeping 3.10 would have meant shipping known-vulnerable
 pins.
 
 CI installs core runtime dependencies with
-`pip install --require-hashes -r requirements.lock`. The Docker image uses the
-same command, then installs `requirements-ml.txt` (Torch, Transformers,
-scikit-learn, pandas, numpy, Pillow) and the Redis client. CI pins test tools
-to exact versions (`pytest`, `pytest-cov`, `ruff`, `fakeredis`); the Python 3.13
-and 3.14 smoke jobs pin `pytest` and `ruff`.
+`pip install --require-hashes -r requirements.lock`, then installs every build,
+test and audit tool from the hash-pinned `requirements-tools.lock` (compiled
+from `requirements-tools.txt` with `pip-compile --generate-hashes --strip-extras`
+and constrained to the runtime lock versions). Workflows never run an
+unhashed `pip install` and never upgrade pip in place.
 
-For ML extras, `requirements-ml.txt` is still a range file because Torch wheels
-vary by platform and accelerator. Regenerate `requirements.lock` after changing
-`requirements.txt`, and review the diff like code. Do not hand-edit the lock.
+The Docker image installs one hash-pinned lock,
+`requirements-container.lock`, compiled from `requirements-container.txt`
+(`requirements-ml.txt` plus `redis==8.2.1`) with `--allow-unsafe` so the
+setuptools dependency of Torch is pinned too. `requirements-ml.txt` stays a
+range file for local installs because Torch wheels vary by platform and
+accelerator; the container lock is the reproducible build path.
+
+Regenerate the relevant lock after changing its input and review the diff like
+code. Do not hand-edit a lock.
 
 The Docker base image and the Compose Redis image are pinned by tag **and**
 digest (`python:3.12-slim@sha256:...`, `redis:7-alpine@sha256:...`). Update the
@@ -67,7 +73,12 @@ Workflows:
   `requirements.lock` on pushes, PRs and weekly.
 - **OpenSSF Scorecard** (`.github/workflows/scorecard.yml`): weekly/push/branch
   protection analysis, published to code scanning. Keep CodeQL default setup
-  enabled as well.
+  enabled as well: it analyzes Python, JavaScript/TypeScript and Actions on
+  pushes and pull requests.
+- **Action pinning:** every `uses:` entry in `.github/workflows/*.yml` is pinned
+  to a full commit SHA with a version comment (enforced by
+  `tests/test_release_ci.py`). Dependabot groups GitHub Actions updates so the
+  pins stay current.
 - **Dependabot** (`.github/dependabot.yml`): grouped weekly Python and GitHub
   Actions updates, monthly Docker updates. Dependency PRs need green CI and a
   review of the changelog/security notes; security updates are prioritized and
@@ -90,8 +101,13 @@ CycloneDX SBOM (`sbom.cdx.json`) with Syft/anchore-sbom-action, attests build
 provenance for `dist/*`, signs the sdist and wheel with Sigstore keyless
 signing (`.sigstore.json` bundles), and attaches the dist files, signature
 bundles and SBOM to the GitHub Release. Release notes are generated from the
-tag. This staging runs for tags after v0.3.0; the PyPI publish workflow remains
-manual because Trusted Publishing must be configured in PyPI first.
+tag. The PyPI publish workflow builds from the same tag through Trusted
+Publishing; it is still started manually so an unconfigured publisher cannot
+fail a tag push. The GHCR publish workflow attaches BuildKit SBOM and
+max-mode provenance attestations to the image.
+
+All workflows declare read-only permissions at the top level and grant write
+scopes per job only where required.
 
 ## Review checklist for dependency PRs
 
