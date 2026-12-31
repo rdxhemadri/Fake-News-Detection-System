@@ -188,7 +188,75 @@ def test_extract_video_frames_uses_lossless_png(monkeypatch):
     assert frames == [(1.0, b"png-frame")]
     assert commands and commands[0][-1].endswith(".png")
     assert "-q:v" not in commands[0]
+    assert "-nostdin" in commands[0]
     assert "scale='min(1280,iw)':-2" in commands[0]
+
+
+def test_extract_video_frames_total_budget_stops_sampling(monkeypatch):
+    import types
+    from pathlib import Path
+
+    monkeypatch.setattr(media.shutil, "which", lambda _name: "/usr/bin/ffmpeg")
+    # First call sets the deadline, second is frame 0's check, then the budget is gone.
+    clock = iter([0.0, 0.0, 6.0])
+    monkeypatch.setattr(media.time, "monotonic", lambda: next(clock, 6.0))
+    commands = []
+    timeouts = []
+
+    def fake_run(command, **kwargs):
+        commands.append(command)
+        timeouts.append(kwargs["timeout"])
+        Path(command[-1]).write_bytes(b"png")
+        return types.SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    frames = media._extract_video_frames(
+        b"video-bytes",
+        "clip.mp4",
+        {"av": {"duration": "12"}},
+        max_frames=3,
+        timeout=10.0,
+        total_timeout=5.0,
+    )
+    assert frames == [(2.0, b"png")]
+    assert len(commands) == 1
+    assert timeouts == [5.0]
+    assert "-nostdin" in commands[0]
+
+
+def test_extract_video_frames_handles_timeout_and_partial_failure(monkeypatch, caplog):
+    import subprocess
+    import types
+    from pathlib import Path
+
+    caplog.set_level("INFO")
+    monkeypatch.setattr(media.shutil, "which", lambda _name: "/usr/bin/ffmpeg")
+    commands = []
+
+    def fake_run(command, **kwargs):
+        commands.append(command)
+        if len(commands) == 1:
+            raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+        if len(commands) == 3:
+            return types.SimpleNamespace(returncode=1)
+        Path(command[-1]).write_bytes(b"ok-frame")
+        return types.SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(media.subprocess, "run", fake_run)
+    frames = media._extract_video_frames(
+        b"video-bytes",
+        "clip.mp4",
+        {"av": {"duration": "9"}},
+        max_frames=3,
+        timeout=10.0,
+        total_timeout=20.0,
+    )
+    assert frames == [(4.5, b"ok-frame")]
+    assert len(commands) == 3
+    assert all("-nostdin" in command for command in commands)
+    temp_path = Path(commands[0][commands[0].index("-i") + 1])
+    assert not temp_path.exists()
+    assert "timed out at 1.50s" in caplog.text
 
 
 def test_local_video_detector_handles_missing_ffmpeg(monkeypatch):

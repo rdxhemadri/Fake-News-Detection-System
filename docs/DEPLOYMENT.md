@@ -147,7 +147,9 @@ re-check upstream model cards before upgrades.
   `FND_EVIDENCE_SNAPSHOT_RETENTION_DAYS`; audit records themselves are not
   deleted automatically, so back up and apply a retention job to both stores.
   A snapshot proves what was retrieved at that time, not that the claim is true.
-- Media files are analysed in memory and are not stored by the app. Large video
+- Media files are analysed in memory and are not stored by the app. Local video
+  keyframe sampling shares a 20-second total FFmpeg budget (10 seconds per
+  frame) per request. Large video
   files use more RAM; keep `FND_MAX_MEDIA_BYTES` within the container memory limit.
 
 ## 6. Sizing and scaling

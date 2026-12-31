@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from pathlib import Path
 
 from . import provenance
@@ -125,6 +126,8 @@ _AI_LABEL_TOKENS = {
 }
 _REAL_LABEL_TOKENS = {"authentic", "human", "natural", "photo", "real"}
 _LOCAL_VIDEO_FRAMES = 6
+_LOCAL_VIDEO_FRAME_TIMEOUT = 10.0
+_LOCAL_VIDEO_TOTAL_TIMEOUT = 20.0
 
 
 def _label_tokens(label: str) -> set[str]:
@@ -244,12 +247,15 @@ def _extract_video_frames(
     metadata: dict | None = None,
     *,
     max_frames: int = _LOCAL_VIDEO_FRAMES,
-    timeout: float = 10.0,
+    timeout: float = _LOCAL_VIDEO_FRAME_TIMEOUT,
+    total_timeout: float | None = _LOCAL_VIDEO_TOTAL_TIMEOUT,
 ) -> list[tuple[float, bytes]]:
     """Sample lossless PNG keyframes from a video with FFmpeg. Returns ``[]`` on failure.
 
     JPEG recompression can push some image classifiers to high false AI scores,
     so frames stay lossless and are only downscaled when wider than 1280 px.
+    The whole sampling loop shares a total time budget (20 seconds by default),
+    so a slow or malformed video cannot hold the request for timeout * max_frames.
     """
     if not shutil.which("ffmpeg"):
         return []
@@ -264,33 +270,56 @@ def _extract_video_frames(
     suffix = ".mp4"
     frames: list[tuple[float, bytes]] = []
     temp_name = ""
+    deadline = (
+        None
+        if total_timeout is None
+        else time.monotonic() + max(0.0, float(total_timeout))
+    )
     try:
         with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as handle:
             handle.write(data)
             temp_name = handle.name
         with tempfile.TemporaryDirectory() as temp_dir:
             for index, timestamp in enumerate(timestamps):
+                frame_timeout = max(0.0, float(timeout))
+                if deadline is not None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        logger.info(
+                            "Video frame sampling budget exhausted after %d/%d frames",
+                            index,
+                            len(timestamps),
+                        )
+                        break
+                    frame_timeout = min(frame_timeout, remaining)
                 frame_path = Path(temp_dir) / f"frame-{index}.png"
-                completed = subprocess.run(
-                    [
-                        "ffmpeg",
-                        "-v",
-                        "error",
-                        "-ss",
-                        f"{timestamp:.2f}",
-                        "-i",
-                        temp_name,
-                        "-frames:v",
-                        "1",
-                        "-vf",
-                        "scale='min(1280,iw)':-2",
-                        "-y",
-                        str(frame_path),
-                    ],
-                    capture_output=True,
-                    timeout=timeout,
-                    check=False,
-                )
+                try:
+                    completed = subprocess.run(
+                        [
+                            "ffmpeg",
+                            "-nostdin",
+                            "-v",
+                            "error",
+                            "-ss",
+                            f"{timestamp:.2f}",
+                            "-i",
+                            temp_name,
+                            "-frames:v",
+                            "1",
+                            "-vf",
+                            "scale='min(1280,iw)':-2",
+                            "-y",
+                            str(frame_path),
+                        ],
+                        capture_output=True,
+                        timeout=max(0.1, frame_timeout),
+                        check=False,
+                    )
+                except subprocess.TimeoutExpired:
+                    logger.info(
+                        "Video frame extraction timed out at %.2fs", timestamp
+                    )
+                    continue
                 if completed.returncode != 0 or not frame_path.is_file():
                     continue
                 frame = frame_path.read_bytes()
