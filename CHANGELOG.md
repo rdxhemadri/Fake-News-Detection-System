@@ -40,6 +40,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `scripts/media_smoke.py` (and `make media-smoke`): reproducible real-file smoke test. It downloads a real photo and an AI image, builds a 6-second video from each with FFmpeg, and checks that `python -m fnd media` scores all four files with a local model.
 - CLI additions from the community batch: `python -m fnd.brain sessions --search PHRASE` searches saved brain messages with SQLite FTS5 (the index backfills existing messages); `python benchmark/run_benchmark.py --format markdown` prints a paste-ready per-item table (progress goes to stderr).
 - Simplified Chinese quick-start guide `docs/i18n/README.zh-CN.md` (linked from the README header) and a model card template at `training/models/TEMPLATE.md`.
+- `POST /api/predict/batch` accepts 1–50 article texts as JSON, JSONL or CSV, returns per-row verdicts or errors in input order, and reserves one rate-limit unit per row. The CLI and batch endpoint share the row parser (`fnd/batch.py`), documented in `docs/PLATFORM.md` and `docs/openapi.yaml` (#126).
 - `SUPPORT.md` documents free-tier limits, paid provider costs and the data sent by each check; `docs/BRAIN.md` documents tool-availability checks and schema pruning.
 
 ### Changed
@@ -86,7 +87,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - **Evidence and decisions:** the ClaimReview index streams feed rows into SQLite in one transaction, keeps the previous index if the feed fails, and flattens list-shaped `ijson` items (#99). Satire cue regexes are anchored to explicit labels and disclaimers so debunks and fiction are not labeled satire (#94). `/readyz` checks that search works before reporting the web engine ready (#95). Malformed URLs are handled before the reputation dataset loads (#114).
 - **Rate limits and reporting:** the Redis limiter is atomic via Lua (#55) and repairs missing key expiry without extending an active window (#103). The benchmark report uses actual totals, explains unanswered-stage scoring, escapes cells in Markdown tables and can print a Markdown table (#58, #80, #56). Clickbait scoring handles single-line articles, and audit listing order matches across storage backends (#78, #79). Third-party search loggers are silenced (#82).
 
-Thanks to everyone who contributed code, docs, tests and reviews to this release: @AbuSufian777, @AndresBarriosProgramacion26, @Ash1-gif, @AshishBytes, @CraftCamp1, @dantebo3010, @feige7007, @ganesk1298, @kadnaoui, @pranaykhodade1922-dot, @Rainyyyyyyy111, @Siddardha-CH, @Song-d-s and @sws168.
+Thanks to everyone who contributed code, docs, tests and reviews to this release: @AbuSufian777, @AndresBarriosProgramacion26, @Ash1-gif, @AshishBytes, @ccsdsg2001, @CraftCamp1, @dantebo3010, @feige7007, @ganesk1298, @kadnaoui, @pranaykhodade1922-dot, @Rainyyyyyyy111, @Siddardha-CH, @Song-d-s and @sws168.
 
 ## [0.2.0] - 2026-12-19
 

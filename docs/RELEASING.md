@@ -52,7 +52,7 @@ Releases align four published artifacts on one commit and one version:
    ```
 
 2. The **Release** workflow creates the GitHub Release for the tag. If it was run manually, use the same tag as the version commit.
-3. Publish the PyPI artifacts from the same commit (see below).
+3. Publish the PyPI artifacts from the same commit: run the **Publish to PyPI** workflow (`publish-pypi.yml`) with the release tag after Trusted Publishing is configured, or upload locally with `twine` (see below). The workflow is manual so an unconfigured publisher cannot fail a tag push.
 4. Confirm the GHCR image tag `vX.Y.Z` and `latest` point at the same commit; the Docker publish workflow runs on tag pushes.
 5. Verify links:
    - <https://rdxhemadri.github.io/Fake-News-Detection-System/> returns 200;
@@ -67,10 +67,10 @@ In the PyPI project settings, add a GitHub Trusted Publisher:
 
 - Owner: `rdxhemadri`
 - Repository: `Fake-News-Detection-System`
-- Workflow: `publish-pypi.yml` (or the workflow you add for publishing)
-- Environment: `pypi` if the workflow uses that environment
+- Workflow: `publish-pypi.yml`
+- Environment: `pypi`
 
-Then a release workflow can build the sdist and wheel with `python -m build` and publish with `pypa/gh-action-pypi-publish` using OIDC (`id-token: write`). No long-lived PyPI token is needed.
+Then run **Actions → Publish to PyPI → Run workflow** with the release tag. The workflow checks out that tag, builds the sdist and wheel with `python -m build`, checks them with `twine check`, and publishes with `pypa/gh-action-pypi-publish` using OIDC (`id-token: write`). No long-lived PyPI token is needed.
 
 ### Manual upload fallback
 
