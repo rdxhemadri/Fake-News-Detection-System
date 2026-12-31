@@ -8,6 +8,7 @@ import logging
 import os
 import time
 import uuid
+from datetime import UTC, datetime
 from itertools import islice
 from pathlib import Path
 
@@ -22,6 +23,10 @@ from .scraper import scrape_url
 from .text_utils import normalize_whitespace
 
 logger = logging.getLogger(__name__)
+
+_SINGLE_CHECK_PATHS = frozenset(
+    {"/predict", "/api/predict", "/analyze-media", "/api/analyze-media"}
+)
 
 
 def _configure_logging(debug: bool) -> None:
@@ -73,11 +78,17 @@ def create_app(
     rate_limiter = security.RateLimiter(
         settings.rate_limit_per_minute, redis_url=settings.redis_url
     )
+    key_quotas = security.parse_key_quotas(settings.api_key_quotas, settings.api_keys)
+    usage_tracker = security.UsageTracker(
+        redis_url=settings.redis_url, sqlite_path=settings.usage_sqlite_path
+    )
     app.extensions["detector"] = engine
     app.extensions["settings"] = settings
     app.extensions["audit_store"] = audit_store
     app.extensions["evidence_store"] = snapshot_store
     app.extensions["rate_limiter"] = rate_limiter
+    app.extensions["usage_tracker"] = usage_tracker
+    app.extensions["api_key_quotas"] = key_quotas
 
     @app.before_request
     def start_request():
@@ -101,8 +112,8 @@ def create_app(
             return None
         if request.method == "OPTIONS":
             return None
+        provided = security.extract_api_key(request.headers)
         if is_api and settings.api_auth_enabled:
-            provided = security.extract_api_key(request.headers)
             if not security.key_is_valid(provided, settings.api_keys):
                 if rate_limiter.enabled:
                     result = rate_limiter.check("auth:" + (request.remote_addr or "unknown"))
@@ -118,12 +129,13 @@ def create_app(
                     401,
                     {"WWW-Authenticate": "Bearer"},
                 )
+        key_bucket = security.api_key_bucket(provided, settings.api_keys)
+        g.api_key_bucket = key_bucket
         if rate_limiter.enabled:
             # ProxyFix resolves remote_addr from the trusted hop; never trust the spoofable leftmost X-Forwarded-For entry.
             identifier = request.remote_addr or "unknown"
-            provided = security.extract_api_key(request.headers)
-            if is_api and settings.api_auth_enabled and provided:
-                identifier = security.api_key_bucket(provided, settings.api_keys) or identifier
+            if is_api and settings.api_auth_enabled and key_bucket:
+                identifier = key_bucket
             g.rate_limit_identifier = identifier
             result = rate_limiter.check(identifier)
             g.rate_limit_headers = result.headers()
@@ -145,14 +157,47 @@ def create_app(
                 response.headers.update(result.headers())
                 response.headers["Retry-After"] = str(result.reset_seconds)
                 return response
+        if key_bucket and request.path in _SINGLE_CHECK_PATHS:
+            # Batch checks count all submitted rows in one call in the batch route.
+            try:
+                usage_result = usage_tracker.consume(
+                    key_bucket, quota=key_quotas.get(key_bucket)
+                )
+            except Exception as exc:  # noqa: BLE001 - counters are best-effort
+                logger.warning("Usage counter failed: %s", exc)
+                usage_result = None
+            if usage_result is not None:
+                g.quota_headers = usage_result.headers()
+                if not usage_result.allowed:
+                    message = (
+                        f"API key {usage_result.period} quota exceeded; try again later"
+                    )
+                    if is_api:
+                        response = jsonify({"error": message})
+                    else:
+                        response = app.make_response(
+                            (
+                                render_template(
+                                    "error.html",
+                                    code=429,
+                                    message="API key quota exceeded. Please try again later.",
+                                ),
+                                429,
+                            )
+                        )
+                    response.status_code = 429
+                    response.headers.update(usage_result.headers())
+                    response.headers["Retry-After"] = str(usage_result.reset_seconds)
+                    return response
         return None
 
     @app.after_request
     def add_rate_headers(response):
-        headers = getattr(g, "rate_limit_headers", None)
-        if headers:
-            for key, value in headers.items():
-                response.headers.setdefault(key, value)
+        for attribute in ("rate_limit_headers", "quota_headers"):
+            headers = getattr(g, attribute, None)
+            if headers:
+                for key, value in headers.items():
+                    response.headers.setdefault(key, value)
         return response
 
     @app.after_request
@@ -242,6 +287,8 @@ def create_app(
                         "api_keys": settings.api_auth_enabled,
                         "rate_limit_per_minute": settings.rate_limit_per_minute,
                         "redis_cache": bool(settings.redis_url),
+                        "usage_store": usage_tracker.backend,
+                        "api_key_quotas": bool(key_quotas),
                         "audit_store": audit_store.persistent,
                         "media_check": settings.enable_media_check,
                         "provenance": settings.enable_provenance,
@@ -306,6 +353,30 @@ def create_app(
                     {"Retry-After": str(limit.reset_seconds)},
                 )
 
+        key_bucket = getattr(g, "api_key_bucket", "")
+        if key_bucket:
+            try:
+                usage_result = usage_tracker.consume(
+                    key_bucket, cost=len(rows), quota=key_quotas.get(key_bucket)
+                )
+            except Exception as exc:  # noqa: BLE001 - counters are best-effort
+                logger.warning("Usage counter failed: %s", exc)
+                usage_result = None
+            if usage_result is not None:
+                g.quota_headers = usage_result.headers()
+                if not usage_result.allowed:
+                    message = (
+                        f"API key {usage_result.period} quota exceeded; try again later"
+                    )
+                    return (
+                        jsonify({"error": message}),
+                        429,
+                        {
+                            "Retry-After": str(usage_result.reset_seconds),
+                            **usage_result.headers(),
+                        },
+                    )
+
         for row, text, error in rows:
             content = normalize_whitespace(text)
             if not error and len(content) < batch.MIN_ARTICLE_CHARS:
@@ -340,6 +411,22 @@ def create_app(
         from .brain.cli import brain_status  # noqa: PLC0415 - light import
 
         return jsonify(brain_status(settings)), 200
+
+    @app.get("/api/usage")
+    def api_usage():
+        buckets = [f"key:{index}" for index in range(len(settings.api_keys))]
+        entries = usage_tracker.snapshot(buckets, key_quotas)
+        return (
+            jsonify(
+                {
+                    "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "backend": usage_tracker.backend,
+                    "quotas_enabled": bool(key_quotas),
+                    "keys": entries,
+                }
+            ),
+            200,
+        )
 
     @app.get("/api/audit/<record_id>")
     def api_audit(record_id: str):

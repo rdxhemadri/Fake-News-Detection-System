@@ -103,6 +103,8 @@ Copy `.env.example` and review at least these values:
 | --- | --- |
 | `FND_HOST`, `FND_PORT` | `0.0.0.0:5000` inside the container; publish only to `127.0.0.1` |
 | `FND_API_KEYS` | Comma-separated strong keys for `/api/*` |
+| `FND_API_KEY_QUOTAS` | Optional per-key limits, e.g. `key-one=500/day,key:1=2000/month`; unlimited by default |
+| `FND_USAGE_SQLITE_PATH` | Optional SQLite file for per-key usage counters when Redis is not used |
 | `FND_RATE_LIMIT_PER_MINUTE` | 30–120 per key/IP; shared with Redis |
 | `FND_REDIS_URL` | `redis://redis:6379/0` with Compose, or your managed Redis |
 | `FND_AUDIT_SECRET` | 32+ random bytes; changing it breaks old signatures |

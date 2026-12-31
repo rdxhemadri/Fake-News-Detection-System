@@ -8,6 +8,9 @@ info:
     models, separate AI-text/clickbait signals and a verifiable audit record.
     Set FND_API_KEYS to require the X-API-Key header. Rate limits return
     X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset and Retry-After.
+    Optional FND_API_KEY_QUOTAS sets per-key day/month limits; quota responses
+    add X-Quota-Limit, X-Quota-Remaining and X-Quota-Reset. GET /api/usage
+    reports per-key labels and counters without exposing raw keys.
 servers:
   - url: http://127.0.0.1:5000
     description: Local development server
@@ -125,7 +128,8 @@ paths:
       description: >-
         Send UTF-8 text. FND_MAX_UPLOAD_BYTES limits the request and
         FND_MAX_CONTENT_CHARS limits each article. Each row costs one rate
-        limit unit. Results include the input line and optional id.
+        limit unit and one per-key quota unit. Results include the input line
+        and optional id.
       requestBody:
         required: true
         content:
@@ -268,6 +272,26 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Error" }
+  /api/usage:
+    get:
+      tags: [System]
+      summary: Per-key usage counters and quota status
+      description: >-
+        Returns UTC day and month counters for each configured key label
+        (key:0, key:1, ... in FND_API_KEYS order). Raw keys are never returned.
+        When FND_API_KEYS is set, any valid API key can read this endpoint.
+        rejected counts checks denied by that period's quota.
+      responses:
+        "200":
+          description: Usage report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageReport"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /api/audit/{record_id}:
     get:
       tags: [Audit]
@@ -344,7 +368,7 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
     RateLimited:
-      description: Rate limit exceeded
+      description: Rate limit or API key quota exceeded
       headers:
         Retry-After:
           schema: { type: integer }
@@ -354,10 +378,46 @@ components:
           schema: { type: integer }
         X-RateLimit-Reset:
           schema: { type: integer }
+        X-Quota-Limit:
+          description: Present when the key has a quota for the active period
+          schema: { type: integer }
+        X-Quota-Remaining:
+          description: Present when the key has a quota for the active period
+          schema: { type: integer }
+        X-Quota-Reset:
+          description: Seconds until the quota period resets
+          schema: { type: integer }
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
   schemas:
+    UsagePeriod:
+      type: object
+      required: [period, used, rejected, resets_in_seconds]
+      properties:
+        period: { type: string }
+        used: { type: integer, minimum: 0 }
+        limit: { type: [integer, "null"], minimum: 0 }
+        remaining: { type: [integer, "null"], minimum: 0 }
+        rejected: { type: integer, minimum: 0 }
+        resets_in_seconds: { type: integer, minimum: 0 }
+    UsageKey:
+      type: object
+      required: [label, day, month]
+      properties:
+        label: { type: string, pattern: "^key:[0-9]+$" }
+        day: { $ref: "#/components/schemas/UsagePeriod" }
+        month: { $ref: "#/components/schemas/UsagePeriod" }
+    UsageReport:
+      type: object
+      required: [generated_at, backend, quotas_enabled, keys]
+      properties:
+        generated_at: { type: string, format: date-time }
+        backend: { type: string, enum: [memory, redis, sqlite] }
+        quotas_enabled: { type: boolean }
+        keys:
+          type: array
+          items: { $ref: "#/components/schemas/UsageKey" }
     BatchLines:
       type: string
       description: One text article or JSON object with text and optional id per nonblank line

@@ -240,9 +240,11 @@ class Settings:
 
     # API protection and shared state.
     api_keys: tuple[str, ...] = ()
+    api_key_quotas: str = ""
     rate_limit_per_minute: int = 60
     trust_proxy: bool = False
     redis_url: str = ""
+    usage_sqlite_path: str = ""
 
     # Audit bundles and notifications.
     audit_sqlite_path: str = ""
@@ -348,9 +350,11 @@ class Settings:
             aux_provider=_env_str("FND_AUX_PROVIDER", ""),
             aux_model=_env_str("FND_AUX_MODEL", ""),
             api_keys=_env_secret_list("FND_API_KEYS"),
+            api_key_quotas=_env_str("FND_API_KEY_QUOTAS", ""),
             rate_limit_per_minute=_env_int("FND_RATE_LIMIT_PER_MINUTE", 60, minimum=0),
             trust_proxy=_env_bool("FND_TRUST_PROXY", False),
             redis_url=_env_str("FND_REDIS_URL", ""),
+            usage_sqlite_path=_env_str("FND_USAGE_SQLITE_PATH", ""),
             audit_sqlite_path=_env_str("FND_AUDIT_SQLITE_PATH", ""),
             audit_dir=_env_str("FND_AUDIT_DIR", ""),
             audit_secret=_env_str("FND_AUDIT_SECRET", ""),

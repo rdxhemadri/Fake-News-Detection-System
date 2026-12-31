@@ -451,9 +451,73 @@ export FND_RATE_LIMIT_PER_MINUTE=60
 export FND_TRUST_PROXY=false
 ```
 
-Clients send `X-API-Key: key-one` or `Authorization: Bearer key-one`. Requests to `/api/*` get `401` for a bad key and `429` when over the limit. HTML form routes are not rate-limited by this middleware.
+Clients send `X-API-Key: key-one` or `Authorization: Bearer key-one`. Requests to `/api/*` get `401` for a bad key and `429` when over the limit. Check routes (the HTML `POST /predict` and `POST /analyze-media` forms and `/api/*` endpoints) are rate-limited; plain HTML `GET` pages are not.
 
 Set `FND_TRUST_PROXY=true` only behind a trusted reverse proxy that sets `X-Forwarded-For`.
+
+### Per-key usage counters and quotas
+
+When `FND_API_KEYS` is set, the app tracks accepted checks per key label
+(`key:0`, `key:1`, ... in `FND_API_KEYS` order) for the current UTC day and
+month, plus checks rejected by a quota. Raw keys are never stored, logged or
+returned. Counters work with no extra dependency in memory; when
+`FND_REDIS_URL` is reachable they are shared through Redis, and
+`FND_USAGE_SQLITE_PATH` keeps them in a local SQLite file when Redis is not
+used. A counter backend error is logged and falls back to memory; it never
+blocks a verdict.
+
+```bash
+export FND_API_KEYS="key-one,key-two"
+export FND_API_KEY_QUOTAS="key-one=500/day,key:1=2000/month"
+export FND_USAGE_SQLITE_PATH=./data/usage.db
+```
+
+Quotas are unlimited by default. Each entry is `<api-key>=<limit>/<day|month>`.
+You can use a safe label such as `key:1` instead of repeating the raw key. A
+quota applies to the UTC day or month: an accepted check increments both day
+and month counters; a check over the quota returns `429` with `Retry-After`
+and `X-Quota-Limit`, `X-Quota-Remaining` and `X-Quota-Reset` headers, and
+increments the period's `rejected` count. Batch checks count every submitted
+row toward the quota before any row is analysed.
+
+Inspect the counters with an API key (any valid configured key when auth is on):
+
+```bash
+curl -H "X-API-Key: key-one" http://127.0.0.1:5000/api/usage
+```
+
+The response contains `generated_at`, `backend` (`memory`, `redis` or
+`sqlite`), `quotas_enabled`, and one entry per key label with `day` and
+`month` objects: `period`, `used`, `limit` (or `null`), `remaining` (or
+`null`), `rejected` and `resets_in_seconds`.
+
+```json
+{
+  "backend": "memory",
+  "quotas_enabled": true,
+  "keys": [
+    {
+      "label": "key:0",
+      "day": {
+        "period": "2026-12-31",
+        "used": 12,
+        "limit": 500,
+        "remaining": 488,
+        "rejected": 0,
+        "resets_in_seconds": 36000
+      },
+      "month": {
+        "period": "2026-12",
+        "used": 12,
+        "limit": null,
+        "remaining": null,
+        "rejected": 0,
+        "resets_in_seconds": 900000
+      }
+    }
+  ]
+}
+```
 
 ## Webhook notifications (generic and self-hostable)
 
