@@ -481,6 +481,11 @@ def _calibration(rows: list[dict], bins: int = 10) -> dict:
     }
 
 
+def calibration_metrics(rows: list[dict], bins: int = 10) -> dict:
+    """Public calibration summary for rows with ``answered``, ``confidence`` and ``correct``."""
+    return _calibration(rows, bins=bins)
+
+
 def _bootstrap_ci(
     rows: list[dict],
     metric_fn,

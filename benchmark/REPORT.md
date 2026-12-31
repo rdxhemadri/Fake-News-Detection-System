@@ -1,5 +1,9 @@
 # Benchmark report: 50 items through the detector pipeline
 
+Calibration metrics (ECE, Brier, reliability bins) for this saved run are in
+[`CALIBRATION.md`](CALIBRATION.md); they are diagnostic only and not the v1.0
+held-out gate.
+
 Run date: 2026-12-20 16:59 UTC  
 Machine: Python 3.14.4, Linux x86_64  
 Dataset: `benchmark/dataset.jsonl` (20 real, 20 hoaxes, 10 satire)  

@@ -12,6 +12,9 @@ satire gate, claim-level checks, RoBERTa, TF-IDF fallback and live web search.
   dynamic counts.
 - `REPORT.md`: the latest result table, including the places where RoBERTa was
   100% confident and wrong. Live web results depend on the day of the run.
+- `calibrate.py` / `CALIBRATION.md`: ECE, Brier score and reliability bins for
+  the saved run (a diagnostic on this small set, not the v1.0 held-out gate).
+  Recompute with `python benchmark/calibrate.py --output benchmark/CALIBRATION.md`.
 - `heldout.jsonl`: 24 fresh items (12 satire, 6 news-style, 6 hoax-style) used
   only to evaluate the satire classifier. They are never used in training.
 - `eval_satire.py`: writes `SATIRE.md`, comparing generic cues only, the

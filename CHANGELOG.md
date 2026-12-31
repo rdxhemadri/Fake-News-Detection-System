@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Calibration diagnostic for the saved 50-item benchmark run: `benchmark/calibrate.py` computes top-label ECE, Brier score and reliability bins per stage and category, and `benchmark/CALIBRATION.md` publishes the numbers with explicit small-sample and non-held-out caveats (#39).
 - Offline unit tests for `fnd/transformer.py` covering label mapping, rounding, pipeline reuse, truncation and failure modes (contributed by @0xDemigod in #149).
 
 ### Changed

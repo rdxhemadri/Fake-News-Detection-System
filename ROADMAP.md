@@ -47,6 +47,7 @@ source projects, out-of-the-box steps and contributor growth plan, read
 - [x] CI supply-chain hardening: SHA-pinned actions, hash-locked tool/container installs, read-only default tokens, GHCR SBOM and provenance attestations (#148)
 - [x] Resolved open CodeQL alerts with host-spoof, ReDoS, TLS, temp-path and error-disclosure fixes (#150)
 - [x] docs/RELEASING.md and docs/DEPENDENCY_POLICY.md release and dependency gates
+- [x] Calibration diagnostic (ECE, Brier, reliability bins) on the saved 50-item benchmark run, explicitly marked as not the v1.0 held-out gate (#39)
 
 ## Next: model quality and training (see `docs/MODELS.md`)
 
