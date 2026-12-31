@@ -54,7 +54,7 @@ artifacts on one commit and one version:
    ```
 
 2. The **Release** workflow builds the sdist/wheel, generates a CycloneDX SBOM, attests build provenance, signs the artifacts with Sigstore keyless signing and creates the GitHub Release with the artifacts, `.sigstore.json` bundles and `sbom.cdx.json` attached. If it was run manually, use the same tag as the version commit.
-3. Publish the PyPI artifacts from the same commit: run the **Publish to PyPI** workflow (`publish-pypi.yml`) with the release tag after Trusted Publishing is configured, or upload locally with `twine` (see below). The workflow is manual so an unconfigured publisher cannot fail a tag push.
+3. Publish the PyPI artifacts from the same commit: run the **Publish to PyPI** workflow (`publish-pypi.yml`) with the release tag. Trusted Publishing is configured, so no secret is needed; use the local `twine` fallback only if the workflow is unavailable (see below). The workflow is manual so an unconfigured publisher cannot fail a tag push.
 4. Confirm the GHCR image tag `vX.Y.Z` and `latest` point at the same commit; the Docker publish workflow runs on tag pushes.
 5. Verify links:
    - <https://rdxhemadri.github.io/Fake-News-Detection-System/> returns 200;
@@ -63,7 +63,9 @@ artifacts on one commit and one version:
 
 ## PyPI publishing
 
-### Configured once: Trusted Publishing (recommended)
+### Configured: Trusted Publishing (recommended)
+
+The publisher was configured on PyPI and used to publish `0.3.0` on 2026-12-31.
 
 The GitHub side is already prepared:
 
@@ -75,28 +77,26 @@ The GitHub side is already prepared:
   `pypa/gh-action-pypi-publish@release/v1` using OIDC. No PyPI token or
   repository secret is used.
 
-Complete the PyPI side once:
+The PyPI side has this publisher (`rdxhemadri` / `Fake-News-Detection-System` /
+workflow `publish-pypi.yml` / environment `pypi`). For each future release,
+trigger **Actions → Publish to PyPI → Run workflow** with the new `vX.Y.Z` tag.
+The job must be started from the workflow's default branch; it checks out the
+requested tag itself and rejects a tag that does not match `pyproject.toml`.
+
+If the publisher ever needs to be recreated, only the owner of the PyPI project
+can change it on <https://pypi.org/manage/project/fake-news-detection-system/settings/publishing/>
+(it cannot be configured from GitHub or through an API token in this repository):
 
 1. Sign in to <https://pypi.org/manage/account/> and make sure 2FA is enabled.
-2. Open the project: <https://pypi.org/manage/project/fake-news-detection-system/settings/publishing/>
-   (or **Your projects → fake-news-detection-system → Settings → Publishing**).
-3. Under **Add a new publisher**, choose **GitHub** and enter exactly:
-   - **Owner:** `rdxhemadri`
-   - **Repository name:** `Fake-News-Detection-System`
-   - **Workflow name:** `publish-pypi.yml`
-   - **Environment name:** `pypi`
-4. Save, then trigger **Actions → Publish to PyPI → Run workflow** with tag
-   `v0.3.0` (or a future `vX.Y.Z` tag). The job must be started from the
-   workflow's default branch; it checks out the requested tag itself.
-
-Only the owner of the PyPI project can add the publisher; it cannot be configured
-from GitHub or through an API token in this repository. Once the publisher is
-saved, no GitHub settings or secrets need to be changed. The workflow rejects a
-tag that does not match the version in `pyproject.toml`.
+2. Open the project's **Settings → Publishing** page.
+3. Under **Add a new publisher**, choose **GitHub** and enter owner
+   `rdxhemadri`, repository `Fake-News-Detection-System`, workflow
+   `publish-pypi.yml` and environment `pypi`.
+4. Save. No GitHub settings or secrets need to change.
 
 ### Manual upload fallback
 
-If Trusted Publishing is not configured yet, publish from a clean checkout of the tag:
+Use this only if Trusted Publishing is unavailable. Publish from a clean checkout of the tag:
 
 ```bash
 git clean -fdx

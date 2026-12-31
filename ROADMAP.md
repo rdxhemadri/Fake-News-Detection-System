@@ -42,7 +42,10 @@ source projects, out-of-the-box steps and contributor growth plan, read
 - [x] Locked dependencies, coverage floor, Python 3.13/3.14 smoke, pip-audit, OpenSSF Scorecard, signed release artifacts and SBOM (#132)
 - [x] `POST /api/predict/batch` for 1–50 articles (#126) and FTS5 brain session search
 - [x] PyPI Trusted Publishing workflow so Releases publish through GitHub OIDC with no API token (#136)
+- [x] PyPI `0.3.0` published through Trusted Publishing on 2026-12-31 with Homepage, Repository, Issues and Changelog links in the metadata (#116)
 - [x] `v0.3.0` GitHub Release with signed sdist/wheel, Sigstore bundles, build attestation and CycloneDX SBOM
+- [x] CI supply-chain hardening: SHA-pinned actions, hash-locked tool/container installs, read-only default tokens, GHCR SBOM and provenance attestations (#148)
+- [x] Resolved open CodeQL alerts with host-spoof, ReDoS, TLS, temp-path and error-disclosure fixes (#150)
 - [x] docs/RELEASING.md and docs/DEPENDENCY_POLICY.md release and dependency gates
 
 ## Next: model quality and training (see `docs/MODELS.md`)
@@ -103,8 +106,11 @@ model download; tests use fakes. Open tasks are labelled `good first issue` and
 | [#4](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/4) Add 10 benchmark items with source URLs and expected labels | `benchmark/dataset.jsonl` | Small |
 | [#139](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/139) Add Spanish, Hindi and Marathi quick-start guides | `docs/i18n/`, `README.md` | Small |
 | [#140](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/140) Raise coverage for `fnd/provenance.py` (currently 36%) | `tests/` | Medium |
-| [#141](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/141) Unit tests for `fnd/transformer.py` with an injected pipeline factory | `tests/` | Small |
 | [#142](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/142) Add Windows and macOS smoke jobs to CI | `.github/workflows/ci.yml` | Small |
+| [#151](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/151) Add offline tests for `fnd/scraper.py` URL safety and charset handling | `tests/` | Medium |
+| [#152](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/152) Raise coverage for `fnd/decision.py` routing and evidence branches | `tests/` | Medium |
+| [#153](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/153) Add offline tests for `fnd/media.py` detection and error paths | `tests/` | Medium |
+| [#154](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/154) Add a model card for the local image and video keyframe detector | `training/models/`, `MODEL_LICENSES.md` | Small |
 | [#40](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/40) Language detection and multilingual routing | `fnd/` | Large |
 | [#39](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/39) Confidence calibration (ECE/Brier) report | `benchmark/` | Medium |
 | [#37](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/37) Audio deepfake detector adapter | `fnd/media.py` | Medium |
@@ -113,8 +119,9 @@ model download; tests use fakes. Open tasks are labelled `good first issue` and
 | [#144](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/144) Per-key usage counters, quotas and a usage endpoint | `fnd/security.py`, `fnd/app.py` | Medium |
 | [#143](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/143) Hosted full-pipeline demo | deployment | Large |
 
-`bash scripts/create_good_first_issues.sh` remains for reference and creates
-the original batch of issues idempotently (it skips existing titles).
+`#141` (offline tests for `fnd/transformer.py`) was completed by a community
+pull request (#149). `bash scripts/create_good_first_issues.sh` creates the
+starter queue idempotently (it skips titles that already exist).
 
 ## Ownership map
 

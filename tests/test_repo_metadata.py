@@ -73,9 +73,17 @@ def test_topics_use_the_dedicated_endpoint(monkeypatch):
 def test_good_first_issue_script_is_idempotent_and_complete():
     script = _load_issue_script()
     titles = [title for title, _body in script.ISSUES]
-    assert len(titles) == 8
-    assert len(set(titles)) == 8
+    assert len(titles) >= 12
+    assert len(set(titles)) == len(titles)
     assert all(body.strip() for _title, body in script.ISSUES)
+    for expected in (
+        "Add 10 new benchmark items with source URLs and expected labels",
+        "[tests] Add offline tests for fnd/scraper.py URL safety and charset handling",
+        "[tests] Raise coverage for fnd/decision.py routing and evidence branches",
+        "[tests] Add offline tests for fnd/media.py media detection and error paths",
+        "[docs] Add a model card for the local image and video keyframe detector",
+    ):
+        assert expected in titles, expected
     wrapper = (ROOT / "scripts" / "create_good_first_issues.sh").read_text(encoding="utf-8")
     assert "create_good_first_issues.py" in wrapper
     assert "GITHUB_TOKEN" in (ROOT / "scripts" / "create_good_first_issues.py").read_text(
@@ -88,7 +96,7 @@ def test_good_first_issue_dry_run_needs_no_token(monkeypatch, capsys):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     assert script.main(["--dry-run"]) == 0
     output = capsys.readouterr().out
-    assert output.count("Would create:") == 8
+    assert output.count("Would create:") == len(script.ISSUES)
 
 
 def test_media_smoke_script_is_reproducible():

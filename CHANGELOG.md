@@ -4,9 +4,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Offline unit tests for `fnd/transformer.py` covering label mapping, rounding, pipeline reuse, truncation and failure modes (contributed by @0xDemigod in #149).
+
 ### Changed
 
 - Minimum Python is now 3.11 (Python 3.10 reached end of life and current secure Pillow, soupsieve, filelock and cssselect releases require 3.11+). CI runs full tests on 3.11 and 3.12 and smoke tests on 3.13 and 3.14. Runtime dependencies are hash-locked in `requirements.lock`, Docker/Redis images are digest-pinned, and `pip-audit`, OpenSSF Scorecard, coverage floor, clean-wheel and Docker Compose smoke checks run in CI.
+- All GitHub Actions are pinned to full commit SHAs, top-level workflow tokens are read-only with per-job write scopes, and CI, release and Docker installs use hash-locked requirement files (`requirements.lock`, `requirements-tools.lock`, `requirements-container.lock`). GHCR images publish an SBOM and build provenance; CodeQL runs through the repository default setup (#148).
+- PyPI Trusted Publishing is configured and version `0.3.0` was published on 2026-12-31 through `publish-pypi.yml`; the live PyPI metadata includes Homepage, Repository, Issues and Changelog links (#116).
+- `ROADMAP.md`, `docs/FLAGSHIP.md`, `docs/LAUNCH.md`, `docs/RELEASING.md` and `README.md` reflect the live PyPI release, CI hardening and the refreshed good-first-issue queue (#151–#154).
+
+### Fixed
+
+- External link checking tolerates bot-blocked donation hosts (403/429) while still failing real errors (#147).
+- Resolved open CodeQL Python alerts: exact-host URL checks for Anthropic and local endpoints (`is_anthropic_url`, `is_local_url`), linear-time sentence splitting and span scoring in `fnd/ai_detect.py`, TLS 1.2 minimum for outbound TLS contexts, fixed temp-file suffixes for FFmpeg/ffprobe, sanitized user-facing error messages, and API-key rate-limit buckets that never hash the secret (#150).
 
 ## [0.3.0] - 2026-12-29
 

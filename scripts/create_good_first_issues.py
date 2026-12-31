@@ -70,6 +70,34 @@ ISSUES: tuple[tuple[str, str], ...] = (
         "hyperparameters, validation and held-out scores, known failures and author. Link it "
         "from `docs/MODELS.md`.",
     ),
+    (
+        "[tests] Add offline tests for fnd/scraper.py URL safety and charset handling",
+        "Raise coverage for `fnd/scraper.py` (about 58%) with deterministic, offline tests: "
+        "URL scheme/private-address/redirect validation and quoted, uppercase or unknown "
+        "charset handling. No real network calls. See `tests/test_scraper.py` and "
+        "`tests/test_scraper_security.py`.",
+    ),
+    (
+        "[tests] Raise coverage for fnd/decision.py routing and evidence branches",
+        "Raise coverage for `fnd/decision.py` (about 55%) with fakes and monkeypatching: "
+        "heuristic satire/clickbait/check-worthiness boundaries, HTTP System 1 parsing errors, "
+        "gatekeeper conflict/debunk branches and `quick_stance`.",
+    ),
+    (
+        "[tests] Add offline tests for fnd/media.py media detection and error paths",
+        "Raise coverage for `fnd/media.py` (about 72%) without FFmpeg or model downloads: "
+        "media-type detection, label helpers, frame timestamp sampling, validation and size "
+        "limits, detector normalization and keyframe failure paths. See "
+        "`tests/test_media_detector.py`.",
+    ),
+    (
+        "[docs] Add a model card for the local image and video keyframe detector",
+        "Create `training/models/local-media-detector.md` from `TEMPLATE.md` for "
+        "`Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only) and "
+        "`umm-maybe/AI-image-detector` (CC BY 4.0). Document keyframe sampling, what the smoke "
+        "test does and does not measure, and limitations; link it from `MODEL_LICENSES.md`, "
+        "`docs/MODELS.md` and `ROADMAP.md`.",
+    ),
 )
 
 

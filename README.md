@@ -675,8 +675,9 @@ pipeline and report what breaks.
 - Run one test with a local LLM (Ollama, vLLM, llama.cpp, LM Studio), a hosted key, a
   media model or labelled data, then share the model, hardware, settings (never API keys)
   and stage trail in issue #76 or a new issue.
-- Add a benchmark row (#4), a translation (#139), tests for `fnd/provenance.py` (#140) or
-  `fnd/transformer.py` (#141), or a Windows/macOS CI smoke job (#142).
+- Add a benchmark row (#4), a translation (#139), tests for `fnd/provenance.py` (#140),
+  `fnd/scraper.py` (#151), `fnd/decision.py` (#152) or `fnd/media.py` (#153), a local
+  media-detector model card (#154), or a Windows/macOS CI smoke job (#142).
 
 If you have spare compute or model access, one small report helps shape the defaults,
 model cards and roadmap.

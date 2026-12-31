@@ -1,6 +1,7 @@
 # Flagship readiness: gap review, discovery and contributor growth
 
-Review date: **2026-12-21**. Scope: the whole repository at version `0.2.0`.
+Review date: **2026-12-21**. Scope: the whole repository at version `0.2.0`;
+status updated **2026-12-31** after the `0.3.0` PyPI release and CI hardening.
 This review compares the project with flagship open-source projects and
 records what we have, what we shipped in this pass, and what is still missing.
 
@@ -141,26 +142,35 @@ In the repo now:
 - Installable package (`pip install .`): adds the `fnd` command (`fnd serve`,
   `fnd check`, `fnd media`) and ships `fnd.brain`, templates, static files and
   the satire model in the wheel. **Latest GitHub Release:** `v0.3.0` with signed
-  sdist/wheel, Sigstore bundles and a CycloneDX SBOM. **PyPI:** `0.2.0` is live;
-  `0.3.0` is prepared in `publish-pypi.yml` and waits on the PyPI Trusted
-  Publisher setup (issue #116). README has the PyPI badge, base/`[ml]` install
-  commands and a "Help wanted: test with real models" section pointing to issue
-  #76 and Discussion #77.
+  sdist/wheel, Sigstore bundles and a CycloneDX SBOM. **PyPI:** `0.3.0` is live
+  (published 2026-12-31 through `publish-pypi.yml` using Trusted Publishing) and
+  its metadata includes Homepage, Repository, Issues and Changelog links (#116).
+  README has the PyPI badge, base/`[ml]` install commands and a "Help wanted:
+  test with real models" section pointing to issue #76 and Discussion #77.
+- Supply chain and security: all GitHub Actions are pinned to commit SHAs,
+  default workflow tokens are read-only with per-job writes, CI/release/Docker
+  installs use hash-locked requirement files (`requirements.lock`,
+  `requirements-tools.lock`, `requirements-container.lock`), GHCR images carry
+  an SBOM and build provenance, and the open CodeQL alerts were resolved
+  (#148, #150). CodeQL uses the repository's default setup.
 
 Maintainer checklist:
 
 1. ~~Run the good-first-issue script.~~ **Done 2026-12-21:** issues #4–#11 were
-   opened with `good first issue` and `help wanted`. Most are now closed; the
-   current queue is #4, #139, #140, #141 and #142. Pin the best three issues or
-   add them to a GitHub Project.
+   opened with `good first issue` and `help wanted`. Most are now closed; #141
+   was completed by a community PR (#149). The current queue is #4, #139, #140,
+   #142 and #151–#154. Pin the best three issues or add them to a GitHub
+   Project.
 2. ~~Run the topics/About script.~~ **Done 2026-12-21:** About, 20 topics, Pages
    and Discussions are live.
 3. ~~Upload `docs/assets/social-preview.png`.~~ **Verified 2026-12-31:** the
    repository serves a custom Open Graph image.
-4. ~~Publish the package to PyPI.~~ **Done 2026-12-21 for 0.2.0.** Still to do:
-   add the PyPI Trusted Publisher (`rdxhemadri` / `Fake-News-Detection-System` /
-   `publish-pypi.yml` / environment `pypi`) and run the **Publish to PyPI**
-   workflow with tag `v0.3.0`; see `docs/RELEASING.md` and issue #116.
+4. ~~Publish the package to PyPI.~~ **Done:** `0.2.0` was uploaded manually on
+   2026-12-21; the PyPI Trusted Publisher (`rdxhemadri` /
+   `Fake-News-Detection-System` / `publish-pypi.yml` / environment `pypi`) is
+   configured and `0.3.0` was published through the **Publish to PyPI** workflow
+   on 2026-12-31 with project URLs in the metadata (#116). See
+   `docs/RELEASING.md` for future releases.
 5. ~~Tag a release.~~ **Done 2026-12-31:** `v0.3.0` is tagged, the GHCR image
    has a `v0.3.0` tag, and the GitHub Release now carries the signed
    sdist/wheel, `.sigstore.json` bundles, build attestation and SBOM (rebuilt
@@ -195,7 +205,8 @@ Good places for experienced contributors:
   create start-here Discussion #77 (pin it in the UI).
 - [x] Upload `docs/assets/social-preview.png` (verified custom Open Graph image, 2026-12-31).
 - [x] Tag and publish a fresh release with the GHCR image (`v0.3.0`, 2026-12-31).
-- [ ] Publish `0.3.0` to PyPI (waiting on the PyPI Trusted Publisher setup; #116).
+- [x] Publish `0.3.0` to PyPI through Trusted Publishing (2026-12-31, #116) and resolve the open CodeQL alerts (#150).
+- [x] Pin CI actions and lock tool/container installs with SBOM and provenance attestations (#148).
 - [ ] Hosted full-pipeline demo on free infrastructure (#143).
 - [ ] Build and freeze the independent 500+ item v1.0 held-out set (#138) and publish calibration (ECE/Brier) on it (#39); gate and protocol in `docs/EVALUATION_GATE.md`.
 - [x] Evidence snapshots (URL, time, SHA-256) in audit bundles (#129).

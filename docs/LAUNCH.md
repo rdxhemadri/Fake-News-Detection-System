@@ -30,20 +30,20 @@ able to try the tool, and a developer who likes it should know how to help.
   CycloneDX SBOM (rebuilt from the tag with the fixed manual dispatch in #137).
   The GHCR image has a `v0.3.0` tag.
 - Open good-first issues: #4 (benchmark rows), #139 (Spanish/Hindi/Marathi
-  quick-start guides), #140 (`fnd/provenance.py` tests), #141
-  (`fnd/transformer.py` tests) and #142 (Windows/macOS CI smoke). The call for
-  real-model testers is #76; Start-here Discussion #77 lists entry points.
-  `scripts/create_good_first_issues.sh` is idempotent (it skips existing
-  titles) and needs only Python 3 and a GitHub token, not `gh`.
+  quick-start guides), #140 (`fnd/provenance.py` tests), #142 (Windows/macOS CI
+  smoke), #151 (`fnd/scraper.py` tests), #152 (`fnd/decision.py` tests), #153
+  (`fnd/media.py` tests) and #154 (local media detector model card). #141
+  (`fnd/transformer.py` tests) was completed by a community PR (#149). The
+  call for real-model testers is #76; Start-here Discussion #77 lists entry
+  points. `scripts/create_good_first_issues.sh` is idempotent (it skips
+  existing titles) and needs only Python 3 and a GitHub token, not `gh`.
 - Installable package: `pip install .` adds the `fnd` command and puts
   templates, static files, the satire model and `fnd.brain` in the wheel.
 - Published on PyPI: [`fake-news-detection-system`](https://pypi.org/project/fake-news-detection-system/)
-  0.2.0 (wheel + sdist). The 0.2.0 metadata was uploaded before
-  `[project.urls]` was added, so PyPI still lacks Homepage/Repository/Issues
-  links. Version 0.3.0 is tagged; `publish-pypi.yml` uses GitHub OIDC Trusted
-  Publishing with no token (merged in #136) and is waiting only on the
-  maintainer adding the trusted publisher on PyPI (issue #116; full steps in
-  [`RELEASING.md`](RELEASING.md#pypi-publishing)).
+  **0.3.0** (wheel + sdist, published 2026-12-31 through `publish-pypi.yml` with
+  GitHub OIDC Trusted Publishing and no API token). The live 0.3.0 page shows
+  Homepage, Repository, Issues and Changelog links; #116 tracks the release
+  checklist and full steps are in [`RELEASING.md`](RELEASING.md#pypi-publishing).
 
 ## What still needs the maintainer
 
@@ -51,15 +51,14 @@ able to try the tool, and a developer who likes it should know how to help.
    **Settings → General → Social preview** (1280 × 640).~~ Verified 2026-12-31:
    the repository serves a custom Open Graph image. Re-upload if the brand asset
    changes.
-2. ~~Publish the package to PyPI.~~ **Done 2026-12-21:** `fake-news-detection-system`
-   0.2.0 is live at <https://pypi.org/project/fake-news-detection-system/>
-   (wheel + sdist). **Still pending for 0.3.0:** configure the PyPI Trusted
-   Publisher for `rdxhemadri/Fake-News-Detection-System`, workflow
-   `publish-pypi.yml`, environment `pypi`, then run that workflow with tag
-   `v0.3.0` (or upload a token manually below). Verify the 0.3.0 page shows
-   Homepage, Repository, Issues and License; track status in issue #116.
+2. ~~Publish the package to PyPI.~~ **Done 2026-12-31:** `fake-news-detection-system`
+   0.3.0 is live at <https://pypi.org/project/fake-news-detection-system/>
+   (wheel + sdist), published by the **Publish to PyPI** workflow using the
+   configured Trusted Publisher for `rdxhemadri/Fake-News-Detection-System`,
+   workflow `publish-pypi.yml`, environment `pypi`. The page shows Homepage,
+   Repository, Issues and Changelog links.
 
-   For a manual upload instead:
+   A manual upload remains an emergency fallback:
 
    ```bash
    python -m pip install build twine
@@ -68,8 +67,8 @@ able to try the tool, and a developer who likes it should know how to help.
    twine upload dist/*     # username: __token__ ; password: your PyPI API token
    ```
 
-   Create a token at <https://pypi.org/manage/account/token/> or use trusted
-   publishing.
+   Create a token at <https://pypi.org/manage/account/token/> only if trusted
+   publishing is unavailable.
 3. Pin Discussion #77 (`Start here: good first issues + call for real-model
    testers`) in the Discussions UI, and pin the 3 best issues or open them as a
    GitHub Project.
