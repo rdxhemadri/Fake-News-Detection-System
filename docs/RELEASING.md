@@ -65,14 +65,34 @@ artifacts on one commit and one version:
 
 ### Configured once: Trusted Publishing (recommended)
 
-In the PyPI project settings, add a GitHub Trusted Publisher:
+The GitHub side is already prepared:
 
-- Owner: `rdxhemadri`
-- Repository: `Fake-News-Detection-System`
-- Workflow: `publish-pypi.yml`
-- Environment: `pypi`
+- the `pypi` GitHub Actions environment exists in the repository;
+- `.github/workflows/publish-pypi.yml` runs on `workflow_dispatch`, requests
+  `id-token: write` and `attestations: write`, uses `persist-credentials: false`,
+  checks that the input tag matches `pyproject.toml`, builds the sdist/wheel,
+  checks them with `twine check`, and publishes with
+  `pypa/gh-action-pypi-publish@release/v1` using OIDC. No PyPI token or
+  repository secret is used.
 
-Then run **Actions → Publish to PyPI → Run workflow** with the release tag. The workflow checks out that tag, builds the sdist and wheel with `python -m build`, checks them with `twine check`, and publishes with `pypa/gh-action-pypi-publish` using OIDC (`id-token: write`). No long-lived PyPI token is needed.
+Complete the PyPI side once:
+
+1. Sign in to <https://pypi.org/manage/account/> and make sure 2FA is enabled.
+2. Open the project: <https://pypi.org/manage/project/fake-news-detection-system/settings/publishing/>
+   (or **Your projects → fake-news-detection-system → Settings → Publishing**).
+3. Under **Add a new publisher**, choose **GitHub** and enter exactly:
+   - **Owner:** `rdxhemadri`
+   - **Repository name:** `Fake-News-Detection-System`
+   - **Workflow name:** `publish-pypi.yml`
+   - **Environment name:** `pypi`
+4. Save, then trigger **Actions → Publish to PyPI → Run workflow** with tag
+   `v0.3.0` (or a future `vX.Y.Z` tag). The job must be started from the
+   workflow's default branch; it checks out the requested tag itself.
+
+Only the owner of the PyPI project can add the publisher; it cannot be configured
+from GitHub or through an API token in this repository. Once the publisher is
+saved, no GitHub settings or secrets need to be changed. The workflow rejects a
+tag that does not match the version in `pyproject.toml`.
 
 ### Manual upload fallback
 

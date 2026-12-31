@@ -103,6 +103,27 @@ def test_release_workflow_builds_signs_attests_and_publishes_sbom():
         assert expected in release, expected
 
 
+
+def test_publish_pypi_workflow_uses_trusted_publishing():
+    publish = _read(".github/workflows/publish-pypi.yml")
+    for expected in (
+        "workflow_dispatch:",
+        "id-token: write",
+        "attestations: write",
+        "contents: read",
+        "name: pypi",
+        "persist-credentials: false",
+        "Verify tag matches package version",
+        "build==1.6.1",
+        "twine==7.0.0",
+        "pypa/gh-action-pypi-publish@release/v1",
+        "packages-dir: dist/",
+    ):
+        assert expected in publish, expected
+    assert "password:" not in publish
+    assert "PYPI_API_TOKEN" not in publish
+    assert "twine upload" not in publish
+
 def test_dependency_policy_and_release_docs_cover_gates():
     policy = _read("docs/DEPENDENCY_POLICY.md")
     for expected in (
