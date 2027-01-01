@@ -261,7 +261,10 @@ release.
   submission path exists; do not mass-email maintainers.
 - **Hugging Face Spaces / model hubs:** only if a working demo or model card
   is actually published; a model card for the satire classifier or a Space
-  running the static demo is a later step, not a launch-day task.
+  running the static demo is a later step, not a launch-day task. The
+  full-pipeline Space deploy kit is ready (`scripts/deploy_hf_space.py` and the
+  manual `deploy-hf-space.yml` workflow; owner checklist, 0 USD cost cap and
+  teardown in [DEPLOYMENT.md §10](DEPLOYMENT.md#10-hosted-research-demo-hugging-face-space)) — publish the Space URL first, then submit it.
 - Awesome lists: search for a list that fits before you send a pull request.
   - `awesome-selfhosted`: check the licence, release age and install rules.
   - `awesome-osint`, privacy lists and fact-checking or misinformation lists.

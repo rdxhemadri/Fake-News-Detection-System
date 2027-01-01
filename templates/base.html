@@ -12,6 +12,14 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
     <a class="skip-link" href="#main">Skip to content</a>
+    {% if demo_mode %}
+    <div class="demo-banner" role="note" aria-label="Research demo notice">
+        <div class="demo-banner-inner">
+            <strong>Research demo.</strong> Automated verdicts are hints, not truth, and published tests show high error rates. Do not paste private or sensitive text. Requests are rate-limited, may be queued or reset, and are kept in memory only.
+            <a href="https://github.com/rdxhemadri/Fake-News-Detection-System/blob/main/benchmark/external/README.md" rel="noopener noreferrer" target="_blank">Measured results and limits</a>.
+        </div>
+    </div>
+    {% endif %}
     {% from "_macros.html" import icon, brand, status_pill %}
     <header class="site-header">
         <div class="header-inner">

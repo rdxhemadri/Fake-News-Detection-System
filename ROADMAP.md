@@ -98,7 +98,7 @@ Active milestones:
 - [ ] **Per-claim subagent fan-out.** One isolated subagent per claim, each returning an evidence summary that the parent merges.
 - [ ] **Trajectory export.** Export tool-call traces as ShareGPT-style JSONL for evaluation and fine-tuning.
 - [ ] **Usage dashboard UI.** Build a small view on top of the `/api/usage` counters and quotas shipped in #156.
-- [ ] **Hosted full-pipeline demo.** A rate-limited, queued public instance (#143).
+- [ ] **Hosted full-pipeline demo.** Deploy kit is ready: demo-mode guardrails, `scripts/deploy_hf_space.py` and the manual Hugging Face Space workflow; pending the maintainer creating the free Space and adding `HF_TOKEN` / `HF_SPACE_ID` ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#10-hosted-research-demo-hugging-face-space)) (#143).
 
 ## Next: open research and contribution
 

@@ -37,6 +37,8 @@ logger = logging.getLogger(__name__)
 _SINGLE_CHECK_PATHS = frozenset(
     {"/predict", "/api/predict", "/analyze-media", "/api/analyze-media"}
 )
+_ANALYSIS_PATHS = _SINGLE_CHECK_PATHS | {"/api/predict/batch"}
+DEMO_MAX_BATCH_ITEMS = 3
 
 
 def _configure_logging(debug: bool) -> None:
@@ -79,15 +81,25 @@ def create_app(
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     engine = detector or Detector.from_settings(settings, base_dir=root)
-    audit_store = audit.build_audit_store(settings)
-    snapshot_store = evidence.build_snapshot_store(settings)
-    if settings.evidence_snapshot_retention_days > 0:
-        evidence.purge_expired_snapshots(
-            snapshot_store, settings.evidence_snapshot_retention_days
-        )
+    if settings.demo_mode:
+        # A public research demo must not persist visitor input to disk, even
+        # if a deployment template or local .env sets storage paths.
+        audit_store = audit.AuditStore("")
+        snapshot_store = evidence.InlineSnapshotStore()
+    else:
+        audit_store = audit.build_audit_store(settings)
+        snapshot_store = evidence.build_snapshot_store(settings)
+        if settings.evidence_snapshot_retention_days > 0:
+            evidence.purge_expired_snapshots(
+                snapshot_store, settings.evidence_snapshot_retention_days
+            )
     rate_limiter = security.RateLimiter(
         settings.rate_limit_per_minute, redis_url=settings.redis_url
     )
+    analysis_gate = security.ConcurrencyGate(
+        settings.max_concurrent_analyses, timeout=settings.analysis_queue_timeout
+    )
+    app.extensions["analysis_gate"] = analysis_gate
     key_quotas = security.parse_key_quotas(settings.api_key_quotas, settings.api_keys)
     usage_tracker = security.UsageTracker(
         redis_url=settings.redis_url, sqlite_path=settings.usage_sqlite_path
@@ -110,6 +122,10 @@ def create_app(
     app.extensions["api_key_quotas"] = key_quotas
     app.extensions["webhook_dispatcher"] = webhook_dispatcher
     app.extensions["provenance_cache"] = cache.build_cache(settings)
+
+    @app.context_processor
+    def inject_template_flags():
+        return {"demo_mode": settings.demo_mode}
 
     @app.before_request
     def start_request():
@@ -215,6 +231,39 @@ def create_app(
                     return response
         return None
 
+    @app.before_request
+    def limit_analysis_concurrency():
+        if not analysis_gate.enabled or request.method != "POST":
+            return None
+        if request.path not in _ANALYSIS_PATHS:
+            return None
+        acquired, waited = analysis_gate.acquire()
+        g.analysis_waited_seconds = waited
+        if not acquired:
+            message = (
+                "The analysis queue is busy. Please try again in a few seconds."
+            )
+            if request.path.startswith("/api/"):
+                response = jsonify({"error": message, "queue_timeout": True})
+            else:
+                response = app.make_response(
+                    (
+                        render_template("error.html", code=503, message=message),
+                        503,
+                    )
+                )
+            response.status_code = 503
+            response.headers["Retry-After"] = "5"
+            return response
+        g.analysis_slot = True
+        return None
+
+    @app.teardown_request
+    def release_analysis_slot(_exc):
+        if getattr(g, "analysis_slot", False):
+            g.analysis_slot = False
+            analysis_gate.release()
+
     @app.after_request
     def add_rate_headers(response):
         for attribute in ("rate_limit_headers", "quota_headers"):
@@ -308,8 +357,10 @@ def create_app(
                     "offline_mode": settings.offline,
                     "engines": engines,
                     "platform": {
+                        "demo_mode": settings.demo_mode,
                         "api_keys": settings.api_auth_enabled,
                         "rate_limit_per_minute": settings.rate_limit_per_minute,
+                        "analysis_gate": analysis_gate.snapshot(),
                         "redis_cache": bool(settings.redis_url),
                         "usage_store": usage_tracker.backend,
                         "api_key_quotas": bool(key_quotas),
@@ -362,8 +413,9 @@ def create_app(
             return jsonify({"error": message}), 422
         if not rows:
             return jsonify({"error": "Provide at least one article."}), 422
-        if len(rows) > batch.MAX_BATCH_ITEMS:
-            message = f"Send at most {batch.MAX_BATCH_ITEMS} articles per batch."
+        max_items = DEMO_MAX_BATCH_ITEMS if settings.demo_mode else batch.MAX_BATCH_ITEMS
+        if len(rows) > max_items:
+            message = f"Send at most {max_items} articles per batch."
             return jsonify({"error": message}), 413
 
         # protect_api charged the first row. Reserve the rest before producing any audits.
@@ -536,7 +588,7 @@ def _save_audit(
     )
     try:
         store.save(record)
-        if settings.audit_dir:
+        if settings.audit_dir and not settings.demo_mode:
             audit.export_audit_file(record, settings.audit_dir)
     except Exception as exc:  # noqa: BLE001 - audit storage must not fail a check
         logger.warning("Audit save failed: %s", exc)
