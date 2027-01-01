@@ -135,7 +135,10 @@ def test_provenance_report_adds_domain_reputation(monkeypatch):
     monkeypatch.setattr(
         provenance,
         "domain_info",
-        lambda url, timeout=5.0: {"url": url, "host": "example-fake.com"},
+        lambda url, timeout=5.0, include_registration=True: {
+            "url": url,
+            "host": "example-fake.com",
+        },
     )
     monkeypatch.setattr(
         reputation,

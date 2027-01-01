@@ -20,6 +20,7 @@ import socket
 import ssl
 import subprocess
 import tempfile
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -412,8 +413,41 @@ def inspect_c2pa(data: bytes | None = None, *, path: str | os.PathLike | None = 
                 os.unlink(temp_name)
 
 
-def domain_info(url: str, *, timeout: float = 5.0) -> dict:
-    """Return host, DNS and TLS certificate details for a URL."""
+def _whois_lookup(host: str, *, timeout: float) -> tuple[object | None, str]:
+    """Run python-whois in a daemon thread so a slow registry cannot block a worker."""
+    outcome: dict[str, object] = {}
+
+    def worker() -> None:
+        try:
+            import whois  # noqa: PLC0415 - optional package
+
+            outcome["record"] = whois.whois(host)
+        except Exception as exc:  # noqa: BLE001 - optional and often rate-limited
+            outcome["error"] = exc
+
+    thread = threading.Thread(target=worker, name="fnd-whois", daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive():
+        return None, "WHOIS lookup timed out"
+    if "error" in outcome:
+        logger.info("WHOIS lookup failed for %s: %s", host, outcome["error"])
+        return None, ""
+    return outcome.get("record"), ""
+
+
+def domain_info(
+    url: str,
+    *,
+    timeout: float = 5.0,
+    include_registration: bool = True,
+) -> dict:
+    """Return host, DNS, TLS and (optionally) RDAP/WHOIS details for a URL.
+
+    ``include_registration`` turns the RDAP and WHOIS registration lookups on or
+    off. The provenance report only enables it with ``FND_ENABLE_EXTERNAL_OSINT``
+    so a normal check does not wait on extra network calls.
+    """
     parsed = urlparse((url or "").strip())
     host = (parsed.hostname or "").lower()
     info: dict = {"url": url, "host": host, "scheme": parsed.scheme}
@@ -469,76 +503,81 @@ def domain_info(url: str, *, timeout: float = 5.0) -> dict:
             logger.info("TLS check failed for %s: %s", host, exc)
             info["tls_error"] = "TLS connection failed"
 
-    # RDAP is the free, keyless and current registration data source for gTLDs.
-    try:
-        import requests  # noqa: PLC0415
+    if include_registration:
+        # RDAP is the free, keyless and current registration data source for gTLDs.
+        try:
+            import requests  # noqa: PLC0415
 
-        response = requests.get(
-            f"https://rdap.org/domain/{host}",
-            headers={"Accept": "application/rdap+json"},
-            timeout=timeout,
-        )
-        if response.status_code == 200:
-            payload = response.json()
-            events = {
-                str(item.get("eventAction", "")).lower(): item.get("eventDate", "")
-                for item in payload.get("events", [])
-                if isinstance(item, dict)
-            }
-            created = events.get("registration") or events.get("registered")
-            registrar = ""
-            for entity in payload.get("entities", []) or []:
-                if not isinstance(entity, dict):
-                    continue
-                roles = entity.get("roles") or []
-                if "registrar" in roles:
-                    vcard = entity.get("vcardArray") or []
-                    if len(vcard) > 1 and isinstance(vcard[1], list):
-                        for entry in vcard[1]:
-                            if isinstance(entry, list) and entry and entry[0] == "fn":
-                                registrar = str(entry[3]) if len(entry) > 3 else ""
-                                break
-                    break
-            info["rdap"] = {
-                "creation_date": str(created or ""),
-                "registrar": registrar,
+            response = requests.get(
+                f"https://rdap.org/domain/{host}",
+                headers={"Accept": "application/rdap+json"},
+                timeout=timeout,
+            )
+            if response.status_code == 200:
+                payload = response.json()
+                events = {
+                    str(item.get("eventAction", "")).lower(): item.get("eventDate", "")
+                    for item in payload.get("events", [])
+                    if isinstance(item, dict)
+                }
+                created = events.get("registration") or events.get("registered")
+                registrar = ""
+                for entity in payload.get("entities", []) or []:
+                    if not isinstance(entity, dict):
+                        continue
+                    roles = entity.get("roles") or []
+                    if "registrar" in roles:
+                        vcard = entity.get("vcardArray") or []
+                        if len(vcard) > 1 and isinstance(vcard[1], list):
+                            for entry in vcard[1]:
+                                if isinstance(entry, list) and entry and entry[0] == "fn":
+                                    registrar = str(entry[3]) if len(entry) > 3 else ""
+                                    break
+                        break
+                info["rdap"] = {
+                    "creation_date": str(created or ""),
+                    "registrar": registrar,
+                }
+                if created:
+                    try:
+                        parsed = datetime.fromisoformat(str(created).replace("Z", "+00:00"))
+                        if parsed.tzinfo is None:
+                            parsed = parsed.replace(tzinfo=UTC)
+                        info["rdap"]["age_days"] = (datetime.now(UTC) - parsed).days
+                    except Exception:  # noqa: BLE001 - unusual date format
+                        pass
+            else:
+                info["rdap"] = {"error": f"HTTP {response.status_code}"}
+        except Exception as exc:  # noqa: BLE001 - optional and rate-limited
+            logger.info("RDAP lookup failed for %s: %s", host, exc)
+            info["rdap"] = {"error": "RDAP lookup failed"}
+
+        record, whois_error = _whois_lookup(host, timeout=timeout)
+        if whois_error:
+            info["whois_error"] = whois_error
+        info["whois"] = None
+        if record is not None:
+            try:
+                created = record.get("creation_date")  # type: ignore[union-attr]
+            except AttributeError:
+                created = None
+            if isinstance(created, list):
+                created = created[0] if created else None
+            try:
+                registration = record.get("registrar")  # type: ignore[union-attr]
+            except AttributeError:
+                registration = None
+            info["whois"] = {
+                "creation_date": str(created) if created else "",
+                "registrar": str(registration) if registration else "",
             }
             if created:
                 try:
-                    parsed = datetime.fromisoformat(str(created).replace("Z", "+00:00"))
-                    if parsed.tzinfo is None:
-                        parsed = parsed.replace(tzinfo=UTC)
-                    info["rdap"]["age_days"] = (
-                        datetime.now(UTC) - parsed
-                    ).days
-                except Exception:  # noqa: BLE001 - unusual date format
+                    if getattr(created, "tzinfo", None) is None:
+                        created = created.replace(tzinfo=UTC)
+                    info["whois"]["age_days"] = (datetime.now(UTC) - created).days
+                except Exception:  # noqa: BLE001
                     pass
-        else:
-            info["rdap"] = {"error": f"HTTP {response.status_code}"}
-    except Exception as exc:  # noqa: BLE001 - optional and rate-limited
-        logger.info("RDAP lookup failed for %s: %s", host, exc)
-        info["rdap"] = {"error": "RDAP lookup failed"}
-
-    try:
-        import whois  # noqa: PLC0415 - optional package
-
-        record = whois.whois(host)
-        created = record.get("creation_date")
-        if isinstance(created, list):
-            created = created[0] if created else None
-        registration = record.get("registrar")
-        info["whois"] = {
-            "creation_date": str(created) if created else "",
-            "registrar": str(registration) if registration else "",
-        }
-        if created:
-            try:
-                age_days = (datetime.now(UTC) - created.replace(tzinfo=UTC)).days
-                info["whois"]["age_days"] = age_days
-            except Exception:  # noqa: BLE001
-                pass
-    except Exception:  # noqa: BLE001 - optional and often rate-limited
-        info["whois"] = None
     return info
 
 
@@ -625,6 +664,27 @@ def _fact_check_osint(
     }
 
 
+def _fact_check_cache_key(
+    query: str,
+    *,
+    use_api_key: bool,
+    domains,
+    limit: int,
+    index_path: str,
+) -> str:
+    parts = {
+        "query": query.lower(),
+        "domains": sorted(str(domain) for domain in domains),
+        "limit": limit,
+        "index": index_path,
+        "provider": "google_fact_check_api" if use_api_key else "keyless",
+    }
+    digest = hashlib.sha256(
+        json.dumps(parts, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    return f"factcheck:{digest}"
+
+
 def fact_check_lookup(
     query: str,
     api_key: str = "",
@@ -633,6 +693,7 @@ def fact_check_lookup(
     timeout: float = 6.0,
     limit: int = 5,
     index_path: str = "",
+    cache=None,
 ) -> dict:
     """Look up existing fact-checks for a claim.
 
@@ -640,11 +701,47 @@ def fact_check_lookup(
     with ``ddgs``. If ``FND_FACTCHECK_INDEX`` points at a local SQLite index
     built from the open ClaimReview feed, that index is searched first and
     works offline. If you set ``FND_FACT_CHECK_API_KEY``, the optional Google
-    Fact Check Tools API is used instead (bring your own key).
+    Fact Check Tools API is used instead (bring your own key). Passing a cache
+    reuses successful lookups for ``FND_CACHE_TTL`` seconds; errors are not
+    cached.
     """
     cleaned = normalize_whitespace(query)
     if not cleaned:
         return {"enabled": True, "results": [], "note": "empty query"}
+    cache_key = ""
+    if cache is not None:
+        cache_key = _fact_check_cache_key(
+            cleaned,
+            use_api_key=bool(api_key),
+            domains=domains,
+            limit=limit,
+            index_path=index_path,
+        )
+        cached = cache.get(cache_key)
+        if isinstance(cached, dict):
+            return cached
+    result = _fact_check_lookup_uncached(
+        cleaned,
+        api_key,
+        domains=domains,
+        timeout=timeout,
+        limit=limit,
+        index_path=index_path,
+    )
+    if cache_key and not result.get("error"):
+        cache.set(cache_key, result)
+    return result
+
+
+def _fact_check_lookup_uncached(
+    cleaned: str,
+    api_key: str,
+    *,
+    domains=(),
+    timeout: float,
+    limit: int,
+    index_path: str,
+) -> dict:
     if index_path:
         from . import factcheck_index  # noqa: PLC0415 - optional local lookup
 
@@ -876,6 +973,56 @@ def reference_lookup(query: str, *, timeout: float = 5.0) -> dict:
     return result
 
 
+def _fact_checks_from_web_evidence(
+    evidence,
+    query: str,
+) -> dict:
+    """Turn the web stage's fact-checker evidence into provenance results.
+
+    The live web check already searched fact-checker domains for the article's
+    claims. Reusing its evidence avoids a second synchronous search with
+    ``ddgs`` during provenance collection.
+    """
+    results = []
+    seen: set[str] = set()
+    for item in evidence or []:
+        if not isinstance(item, dict) or item.get("source_kind") != "fact_checker":
+            continue
+        url = str(item.get("url") or "").strip()
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        stance = str(item.get("stance") or "")
+        if stance == "contradicts":
+            rating = "Refuted"
+        elif stance == "supports":
+            rating = "Supported"
+        else:
+            rating = ""
+        results.append(
+            {
+                "text": str(item.get("claim") or query),
+                "claimant": "",
+                "rating": rating,
+                "publisher": str(item.get("source") or ""),
+                "review_url": url,
+                "review_date": "",
+                "language": "",
+                "snippet": str(item.get("snippet") or "")[:300],
+                "stance": stance,
+                "reused_from": "web_stage",
+            }
+        )
+    return {
+        "enabled": True,
+        "source": "web_stage",
+        "method": "Reused live web-check fact-checker results (no second search)",
+        "query": query,
+        "results": results,
+        "reused": True,
+    }
+
+
 def provenance_report(
     *,
     data: bytes | None = None,
@@ -883,8 +1030,18 @@ def provenance_report(
     text: str = "",
     url: str = "",
     settings=None,
+    web_evidence=None,
+    web_checked: bool = False,
+    cache=None,
 ) -> dict:
-    """Build the deterministic provenance record for one analysis."""
+    """Build the deterministic provenance record for one analysis.
+
+    ``web_checked`` says the live web stage already ran for this input (hit or
+    miss). In that case its fact-checker evidence is reused and the second
+    ``fact_check_lookup`` search is skipped. Domain registration (RDAP/WHOIS)
+    and the other external OSINT lookups only run when
+    ``settings.enable_external_osint`` is true.
+    """
     report: dict = {"checked_at": _utc_now()}
     if data is not None:
         report["sha256"] = sha256_bytes(data)
@@ -895,13 +1052,18 @@ def provenance_report(
     if text:
         report["text_sha256"] = sha256_text(text)
         report["text_chars"] = len(text)
+    external_osint = bool(getattr(settings, "enable_external_osint", False))
     if url:
         host = urlparse(url).hostname or ""
         if settings is not None and settings.offline:
             report["domain"] = {"url": url, "host": host, "offline": True}
         else:
             timeout = getattr(settings, "osint_timeout", 5.0) if settings else 5.0
-            domain = domain_info(url, timeout=timeout)
+            domain = domain_info(
+                url,
+                timeout=timeout,
+                include_registration=external_osint,
+            )
             if settings is not None and getattr(settings, "enable_domain_reputation", False):
                 from . import reputation  # noqa: PLC0415 - optional keyless lookup
 
@@ -918,16 +1080,22 @@ def provenance_report(
         claim = best_claim(text)
         query = claim.query if claim else normalize_whitespace(text)[:200]
         if settings.enable_fact_check_api:
-            report["fact_checks"] = fact_check_lookup(
-                query,
-                settings.fact_check_api_key,
-                domains=settings.fact_checkers,
-                timeout=settings.osint_timeout,
-                index_path=getattr(settings, "factcheck_index_path", ""),
-            )
-            if isinstance(report["fact_checks"], dict):
-                report["fact_checks"]["query"] = query
-        if settings.enable_external_osint:
+            if web_checked:
+                report["fact_checks"] = _fact_checks_from_web_evidence(
+                    web_evidence, query
+                )
+            else:
+                report["fact_checks"] = fact_check_lookup(
+                    query,
+                    settings.fact_check_api_key,
+                    domains=settings.fact_checkers,
+                    timeout=settings.osint_timeout,
+                    index_path=getattr(settings, "factcheck_index_path", ""),
+                    cache=cache,
+                )
+                if isinstance(report["fact_checks"], dict):
+                    report["fact_checks"]["query"] = query
+        if external_osint:
             report["references"] = reference_lookup(query, timeout=settings.osint_timeout)
             if url:
                 report["wayback"] = wayback_lookup(url, timeout=settings.osint_timeout)

@@ -410,6 +410,7 @@ ignore the file. Common settings:
 | `FND_ENABLE_CLICKBAIT` / `FND_CLICKBAIT_MODEL` | `true` / heuristic | Separate clickbait signal |
 | `FND_ENABLE_NLI` / `FND_NLI_MODEL` | `false` / `cross-encoder/nli-deberta-v3-xsmall` | Optional local NLI stance model |
 | `FND_ENABLE_DOMAIN_REPUTATION` | `true` | Free keyless CRED-1 lookup |
+| `FND_ENABLE_EXTERNAL_OSINT` / `FND_OSINT_TIMEOUT` | `false` / `5` | Opt-in RDAP/WHOIS and reference lookups, bounded timeout |
 | `FND_FACTCHECK_INDEX` | empty | Offline SQLite ClaimReview index |
 | `FND_MEDIA_IMAGE_MODEL` / `FND_MEDIA_DETECTOR_ENDPOINT` | empty | Local image model (also scores video keyframes) or external media detector |
 | `FND_MAX_CONTENT_CHARS` / `FND_MAX_MODEL_CHARS` | `20000` / `1500` | Input and model text limits |

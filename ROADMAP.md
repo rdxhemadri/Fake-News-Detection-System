@@ -48,6 +48,7 @@ source projects, out-of-the-box steps and contributor growth plan, read
 - [x] Resolved open CodeQL alerts with host-spoof, ReDoS, TLS, temp-path and error-disclosure fixes (#150)
 - [x] docs/RELEASING.md and docs/DEPENDENCY_POLICY.md release and dependency gates
 - [x] Calibration diagnostic (ECE, Brier, reliability bins) on the saved 50-item benchmark run, explicitly marked as not the v1.0 held-out gate (#39)
+- [x] Provenance reuses web-stage fact-check evidence, caches standalone lookups, and runs RDAP/WHOIS only with external OSINT and a bounded WHOIS timeout (#30)
 
 ## Next: model quality and training (see `docs/MODELS.md`)
 

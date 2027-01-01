@@ -13,10 +13,19 @@ from datetime import UTC, datetime
 from itertools import islice
 from pathlib import Path
 
-from flask import Flask, Response, current_app, g, jsonify, render_template, request
+from flask import (
+    Flask,
+    Response,
+    current_app,
+    g,
+    has_app_context,
+    jsonify,
+    render_template,
+    request,
+)
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from . import __version__, audit, batch, evidence, media, provenance, security, webhooks
+from . import __version__, audit, batch, cache, evidence, media, provenance, security, webhooks
 from .config import Settings
 from .detector import SCORE_DISCLAIMER, Detector, Verdict
 from .resources import resource_root
@@ -100,6 +109,7 @@ def create_app(
     app.extensions["usage_tracker"] = usage_tracker
     app.extensions["api_key_quotas"] = key_quotas
     app.extensions["webhook_dispatcher"] = webhook_dispatcher
+    app.extensions["provenance_cache"] = cache.build_cache(settings)
 
     @app.before_request
     def start_request():
@@ -602,12 +612,24 @@ def _analyse_article(
     verdict = detector.analyze(content)
     verdict_dict = verdict.to_dict()
     record_provenance: dict = {}
+    web_checked = any(
+        step.get("stage") == "web" and step.get("status") in {"hit", "miss"}
+        for step in verdict.trail
+    )
     if settings.enable_provenance:
         try:
+            provenance_cache = (
+                current_app.extensions.get("provenance_cache")
+                if has_app_context()
+                else None
+            )
             record_provenance = provenance.provenance_report(
                 text=content,
                 url=url_input,
                 settings=settings,
+                web_evidence=verdict.evidence if web_checked else None,
+                web_checked=web_checked,
+                cache=provenance_cache,
             )
         except Exception as exc:  # noqa: BLE001 - provenance must not stop a check
             logger.info("Provenance report failed: %s", exc)
