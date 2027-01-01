@@ -118,7 +118,9 @@ def test_env_example_has_no_template_marker():
 def test_media_dependencies_are_ready_out_of_the_box():
     ml = (ROOT / "requirements-ml.txt").read_text(encoding="utf-8")
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert "Pillow>=10.0" in ml
+    assert "Pillow>=13.0.0" in ml
+    assert "torch>=2.16.0" in ml
+    assert "nltk>=3.10.4" in (ROOT / "requirements.txt").read_text(encoding="utf-8")
     assert "ffmpeg" in dockerfile
 
 
@@ -129,7 +131,8 @@ def test_package_metadata_includes_cli_assets_and_runtime_deps():
     assert 'include = ["fnd*"]' in pyproject
     assert '"share/fnd/templates"' in pyproject
     assert '"share/fnd/models"' in pyproject
-    assert "Pillow>=10.0" in pyproject
+    assert "Pillow>=13.0.0" in pyproject
+    assert '"nltk>=3.10.4"' in pyproject
     assert (resource_root() / "templates").is_dir()
     assert (resource_root() / "models" / "satire_model.json.gz").is_file()
 
