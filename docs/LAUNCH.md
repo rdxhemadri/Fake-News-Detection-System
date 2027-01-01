@@ -230,6 +230,15 @@ release.
 - OpenAlternative, LibHunt, selfh.st and self-hosted directories: submit the
   repository and the live demo. Read each submission form first; some require
   an account, a logo, or a minimum age.
+- **awesome-selfhosted** (`awesome-selfhosted/awesome-selfhosted-data`):
+  **do not let an agent submit.** Their CONTRIBUTING.md explicitly prohibits
+  agent/LLM issues, PRs or entry text, and requires the first release to be
+  more than four months old. Check the current release age and rules, then
+  submit manually as a human if and when eligible. It is not a launch-day task.
+- **awesome-osint** (`jivoi/awesome-osint`): **do not let an agent submit.**
+  Their contributing guide says LLM/agent PRs will be closed. A human
+  maintainer can submit the project as an entry under Fact Checking once it is
+  a good fit; read the formatting rules first.
 - **Up-for-grabs.net** (optional, for contributors): their listing requires
   the `up-for-grabs` label on issues and a pull request to their site repo.
   Only add it if the project commits to labelling genuinely newcomer-friendly
