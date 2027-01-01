@@ -1,0 +1,68 @@
+title: "[Show and tell] "
+labels: ["showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share something real you checked, built, broke or learned with the project. **Failures are first-class here** — the project publishes its own misses (including five hoaxes where the wording model was 100% confident and wrong).
+
+        Redact private text, names, phone numbers, API keys and paywalled full text. Security vulnerabilities go through [SECURITY.md](https://github.com/rdxhemadri/Fake-News-Detection-System/blob/main/SECURITY.md), not here.
+  - type: input
+    id: what
+    attributes:
+      label: What did you check or build?
+      placeholder: "e.g. the TATA-laptop hoax, a local video, a CSV batch, a Slack prototype"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - Article / text claim
+        - Image
+        - Video
+        - Audio
+        - Batch or benchmark run
+        - Integration / extension
+        - Workflow or case study
+        - Failure report
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Local / Docker / Colab; models enabled; online or offline; version or date. Never include API keys.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Label, method, evidence, stage trail, screenshot or link. What surprised you?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual (especially for a miss)
+      description: What should a good tool have said, and why?
+  - type: dropdown
+    id: permission
+    attributes:
+      label: May we quote this in a monthly summary or changelog?
+      options:
+        - Yes, with credit
+        - Yes, anonymously
+        - No, just sharing
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: The example is public, or I have permission to share it.
+          required: true
+        - label: I removed private text, personal data, API keys and paywalled content.
+          required: true

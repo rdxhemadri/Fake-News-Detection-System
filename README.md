@@ -12,10 +12,11 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Good first issues](https://img.shields.io/github/issues/rdxhemadri/Fake-News-Detection-System/good%20first%20issue?label=good%20first%20issues&color=blue)](https://github.com/rdxhemadri/Fake-News-Detection-System/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+[![GitHub Discussions](https://img.shields.io/badge/discussions-join-1f883d.svg)](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions)
 
 ![Fake News Detection System — evidence-first verification with real UI screenshots](docs/assets/hero.png)
 
-**Try it:** [Browser demo](https://rdxhemadri.github.io/Fake-News-Detection-System/) · [Colab notebook](https://colab.research.google.com/github/rdxhemadri/Fake-News-Detection-System/blob/main/docs/demo.ipynb) · [Quick start](#quick-start) · [API](#http-api) · [Documentation](#documentation) · [Contributing](#contributing)
+**Try it:** [Browser demo](https://rdxhemadri.github.io/Fake-News-Detection-System/) · [Colab notebook](https://colab.research.google.com/github/rdxhemadri/Fake-News-Detection-System/blob/main/docs/demo.ipynb) · [Quick start](#quick-start) · [API](#http-api) · [Documentation](#documentation) · [Community](#community) · [Contributing](#contributing)
 
 > **Measured results (50-item benchmark, 2026-12-20):** 36/50 total — 16/20 real news, 11/20 viral hoaxes and 9/10 satire not flagged `Fake`. RoBERTa was 100% confident and wrong on five hoaxes. This is a failure analysis on 50 items, not a general accuracy claim; see [Benchmark and evaluation](#benchmark-and-evaluation).
 >
@@ -319,7 +320,7 @@ CI runs the full suite on Python 3.11 and 3.12, smoke jobs on Python 3.13 and 3.
 | Deploy and operate | [Production deployment](docs/DEPLOYMENT.md) · [OpenAPI 3.1](docs/openapi.yaml) · [Platform reference](docs/PLATFORM.md) · [Release process](docs/RELEASING.md) |
 | Evaluation | [Benchmark report](benchmark/REPORT.md) · [Satire held-out](benchmark/SATIRE.md) · [Calibration](benchmark/CALIBRATION.md) · [Evaluation gate](docs/EVALUATION_GATE.md) |
 | Models and media | [Model choices](docs/MODELS.md) · [Model brain](docs/BRAIN.md) · [Free models & GPUs](docs/FREE_MODELS.md) · [Training recipes](training/README.md) · [Reverse-image contract](docs/REVERSE_IMAGE.md) · [Media model card](training/models/local-media-detector.md) · [Audio detector card](training/models/local-audio-detector.md) · [License inventory](MODEL_LICENSES.md) |
-| Project and community | [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Flagship review](docs/FLAGSHIP.md) · [Launch kit](docs/LAUNCH.md) · [Dependency policy](docs/DEPENDENCY_POLICY.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Sponsorship](docs/SPONSORSHIP.md) |
+| Project and community | [Community map](docs/COMMUNITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) · [Flagship review](docs/FLAGSHIP.md) · [Launch kit](docs/LAUNCH.md) · [Dependency policy](docs/DEPENDENCY_POLICY.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Sponsorship](docs/SPONSORSHIP.md) |
 | Translations | [简体中文](docs/i18n/README.zh-CN.md) · [Español](docs/i18n/README.es.md) · [हिन्दी](docs/i18n/README.hi.md) · [मराठी](docs/i18n/README.mr.md) |
 
 ## Limitations
@@ -350,6 +351,25 @@ See [ROADMAP.md](ROADMAP.md) for the full plan, ownership map and good first iss
 - [ ] Cross-encoder/NLI re-ranking of search evidence enabled by default
 - [ ] Brain skills, MCP evidence servers and a chat slash-command integration (#174, #175, #178)
 - [ ] Hosted full-pipeline demo (#143)
+
+## Community
+
+This project is built in public. The pinned [Start here discussion](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/57) is the community hub, and [Contributor hub #77](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/77) is the working queue for contributors. The full map, label meanings, cadence and moderation rules are in [docs/COMMUNITY.md](docs/COMMUNITY.md).
+
+| Thread | Use it for |
+| --- | --- |
+| [The 2027 Verification Challenge](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/181) | Help build the independent evaluation set; 15-minute to weekend tasks |
+| [Introduce yourself](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/182) | Say what you verify and what you want from the tool |
+| [v0.4 roadmap vote](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/183) | Vote on which three newsroom-beta features ship first |
+| [Ask a maintainer / Q&A](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/184) | Evaluation, licences, deployment and contributing questions |
+| [Show and tell](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/185) | Post a real result or failure — failures are first-class here |
+| [Failure files](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/186) | Hard claim and media types we should test next |
+
+Discussion categories for General, Ideas, Q&A and Show and tell have templates, and discussions use the same labels as issues (`community`, `question`, `rfc`, `showcase`, `benchmark`, `help wanted`, `good first issue`), so filters work everywhere.
+
+**Read and share (public gists):** [Why fake-news detectors fail](https://gist.github.com/rdxhemadri/6d35ad04f934ad5c04d30d57e0a570f0) (36/50, five confident mistakes and the evidence-first case) · [How to check a viral claim in 10 minutes](https://gist.github.com/rdxhemadri/a94ef659e687b47870a78824b3c0bfc2) (journalists, students, teachers) · [Run it locally: CLI, API and Docker](https://gist.github.com/rdxhemadri/f777299a98937ecdd4622d2ce297a26f) · [7 ways to contribute, no ML PhD needed](https://gist.github.com/rdxhemadri/24030014a1eb2ba7f86c47f15719f42f) · [A 2-week newsroom pilot plan](https://gist.github.com/rdxhemadri/49f2bd617a3f454f356b8366002635dc).
+
+**House rules in one line:** evidence over tribe, no harassment or private data, no fake engagement (no star swaps, mass pings or vote-begging), label honestly, and report security issues privately through [SECURITY.md](SECURITY.md). This is not a truth oracle and does not replace a professional fact-checker, editor or legal review.
 
 ## Contributing
 

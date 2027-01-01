@@ -1,0 +1,31 @@
+title: "[General] "
+labels: ["community"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this space for open conversation about verification, the project, or a workflow that does not fit another category.
+        For a question with a best answer, use **Q&A**. For a product idea, use **Ideas**. For something you checked or built, use **Show and tell**.
+  - type: textarea
+    id: topic
+    attributes:
+      label: What would you like to discuss?
+      description: Give enough context that someone can reply without reading your mind.
+    validations:
+      required: true
+  - type: input
+    id: context
+    attributes:
+      label: Your context (optional)
+      placeholder: "Journalist, developer, researcher, student, fact-checker..."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched existing discussions and the README first.
+          required: true
+        - label: I removed private text, API keys and personal data.
+          required: true
+        - label: This is not a security vulnerability (those go through SECURITY.md privately).
+          required: true

@@ -1,9 +1,10 @@
 # Launch and growth kit
 
-Research date: **2026-12-21**; status updated **2026-12-31**. This file turns
+Research date: **2026-12-21**; status updated **2027-01-01**. This file turns
 the plan in [`FLAGSHIP.md`](FLAGSHIP.md) into a short checklist and
 ready-to-paste text. The goal is simple: a person who reads one post should be
 able to try the tool, and a developer who likes it should know how to help.
+The community map, labels and moderation rules live in [`COMMUNITY.md`](COMMUNITY.md).
 
 ## What is already live
 
@@ -21,6 +22,27 @@ able to try the tool, and a developer who likes it should know how to help.
   contributor's first issue or pull request. It adds a one-time star invitation
   only when the author has not starred the repository, skips maintainers,
   collaborators and bots, and never repeats the comment on later items.
+- **Community push, 2027-01-01.** Discussion labels `community`, `showcase`
+  and `rfc` added and applied to all active threads; category forms for
+  General, Ideas, Q&A and Show and tell added in
+  `.github/DISCUSSION_TEMPLATE/`; pinned hub #57 and contributor hub #77
+  rewritten; six seeded threads opened:
+  - [#181 The 2027 Verification Challenge](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/181) (Announcements, benchmark/help wanted)
+  - [#182 Introduce yourself](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/182) (General)
+  - [#183 v0.4 newsroom beta vote](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/183) (Ideas)
+  - [#184 Ask a maintainer / Q&A](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/184) (Q&A)
+  - [#185 Show and tell](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/185) (Show and tell)
+  - [#186 Failure files](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/186) (Ideas)
+  - First comments seeded by the maintainer in #181, #182, #184, #185, #186.
+- **Five public gists published** (canonical share links; edit in place if a
+  number or command changes):
+  - [Why fake-news detectors fail](https://gist.github.com/rdxhemadri/6d35ad04f934ad5c04d30d57e0a570f0)
+  - [How to check a viral claim, image or video in 10 minutes](https://gist.github.com/rdxhemadri/a94ef659e687b47870a78824b3c0bfc2)
+  - [Run an evidence-first fact-checking pipeline on your laptop](https://gist.github.com/rdxhemadri/f777299a98937ecdd4622d2ce297a26f)
+  - [7 ways to contribute — no ML PhD or GPU needed](https://gist.github.com/rdxhemadri/24030014a1eb2ba7f86c47f15719f42f)
+  - [A 2-week newsroom pilot plan + scorecard](https://gist.github.com/rdxhemadri/49f2bd617a3f454f356b8366002635dc)
+  - Wired into README's Community section, `SUPPORT.md`, issue-template
+    contact links, `docs/COMMUNITY.md`, the pinned hub and the seeded threads.
 - Evidence-first README (#125), model/dataset cards (#128), bounded evidence
   snapshots (#129), v1.0 evaluation gate (#130), hardened Chrome/Edge extension
   (#131) and release-grade CI with locked dependencies, audit, Scorecard and
@@ -29,14 +51,15 @@ able to try the tool, and a developer who likes it should know how to help.
   the signed sdist/wheel, `.sigstore.json` bundles, build attestation and
   CycloneDX SBOM (rebuilt from the tag with the fixed manual dispatch in #137).
   The GHCR image has a `v0.3.0` tag.
-- Open good-first issues: #4 (benchmark rows), #139 (Spanish/Hindi/Marathi
-  quick-start guides), #140 (`fnd/provenance.py` tests), #142 (Windows/macOS CI
-  smoke), #151 (`fnd/scraper.py` tests), #152 (`fnd/decision.py` tests), #153
-  (`fnd/media.py` tests) and #154 (local media detector model card). #141
-  (`fnd/transformer.py` tests) was completed by a community PR (#149). The
-  call for real-model testers is #76; Start-here Discussion #77 lists entry
-  points. `scripts/create_good_first_issues.sh` is idempotent (it skips
-  existing titles) and needs only Python 3 and a GitHub token, not `gh`.
+- Open queue (checked 2027-01-01): good-first issues #4 (benchmark rows) and
+  #176 (brain prompt/tool snapshots); help-wanted #179 (January benchmark
+  run), #178 (Slack/Mattermost bot), #177 (Firefox build), #175 (MCP client),
+  #174 (brain skills), #143 (hosted full-pipeline demo), #138 (independent
+  v1.0 held-out set), #76 (real-model testers), #40 (multilingual routing).
+  Prioritisation is open in [Discussion #183](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/183);
+  the live contributor queue is [Discussion #77](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/77).
+  `scripts/create_good_first_issues.sh` is idempotent (it skips existing
+  titles) and needs only Python 3 and a GitHub token, not `gh`.
 - Installable package: `pip install .` adds the `fnd` command and puts
   templates, static files, the satire model and `fnd.brain` in the wheel.
 - Published on PyPI: [`fake-news-detection-system`](https://pypi.org/project/fake-news-detection-system/)
@@ -69,9 +92,12 @@ able to try the tool, and a developer who likes it should know how to help.
 
    Create a token at <https://pypi.org/manage/account/token/> only if trusted
    publishing is unavailable.
-3. Pin Discussion #77 (`Start here: good first issues + call for real-model
-   testers`) in the Discussions UI, and pin the 3 best issues or open them as a
-   GitHub Project.
+3. Pin the new highlight threads in the Discussions UI: #57 is already pinned
+   as the canonical hub. Pin [#181 The 2027 Verification Challenge](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/181),
+   [#183 the v0.4 vote](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/183)
+   and [#184 Q&A](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/184)
+   (pinning is a UI-only action; the API exposes no pin mutation). Optionally
+   open a GitHub Project for the 11 open issues.
 4. Activate funding: the repository's **Sponsor** button is wired to
    `.github/FUNDING.yml` (`github: [rdxhemadri]`), but no GitHub Sponsors
    listing is published yet. Enable 2FA, join GitHub Sponsors, connect
@@ -80,11 +106,46 @@ able to try the tool, and a developer who likes it should know how to help.
    page) once a real account exists. See [SPONSORSHIP.md](SPONSORSHIP.md) for
    the checklist, and [MONETIZATION.md](MONETIZATION.md) for hosted API,
    private deployments and grants.
-5. Post the launch texts below. Do not ask for upvotes or comments, and do not
-   ask for stars in public launch posts (only the one-time contributor welcome
-   comment may include the optional star invitation). Answer questions in the
-   thread for the first few hours. A v0.3.0 announcement Discussion is a good
-   place to link the release and ask for real-model testers.
+5. Post the launch texts below from your own accounts. Do not ask for upvotes
+   or comments, and do not ask for stars in public launch posts (only the
+   one-time contributor welcome comment may include the optional star
+   invitation). Answer questions in the thread for the first few hours. Link
+   the relevant gist rather than pasting the README; mention that you are the
+   maintainer. External posting cannot be done by a coding agent without your
+   accounts, and no post guarantees Trending. See [Community push —
+   what remains](#community-push--what-remains) for the channel order and
+   eligibility checks.
+
+## Community push — what remains
+
+Done on 2027-01-01: labels, forms, hub refreshes, six seeded threads and five
+gists (see above). Not done, because each needs your account or a decision:
+
+1. **Show HN** — post the draft below on a weekday morning US time; link the
+   "Why fake-news detectors fail" gist in the first comment. Answer every
+   technical question for 3–4 hours.
+2. **r/opensource / r/LocalLLaMA / r/selfhosted** — pick one subreddit that
+   fits the tool, read its self-promotion rules and post the adapted version.
+   Do not cross-post identical text.
+3. **DEV / Hashnode / Medium** — publish the "Why fake-news detectors fail"
+   essay (the gist is already written) with canonical URL set to the gist or
+   repository. One technical article beats five announcements.
+4. **Product Hunt** — only if you can commit to replying all day; otherwise
+   skip it. The demo link is the static AI-text heuristic; say so.
+5. **Directories and awesome lists** — see below. Submit only where the rules
+   fit; one good list placement beats ten ignored PRs.
+6. **Newsletters** — two-line emails to open-source, data-journalism and
+   fact-checking newsletters, pointing to the gist + release.
+7. **Recruit 3–5 named design partners** (fact-checkers, journalism schools,
+   small newsrooms) for the two-week pilot. Send the pilot gist directly, not
+   a mass email.
+8. **Hold the cadence** — answer threads within 48 hours, post the February
+   benchmark thread, credit contributors, and report real metrics (stars,
+   forks, clones, discussion replies, pilots) at the end of January.
+
+No fake stars, engagement pods, bought engagement, star-swap requests or
+unsolicited mass DMs. They violate GitHub policy and destroy the credibility
+this project is trying to build.
 
 ## Day-one launch posts
 
@@ -106,11 +167,13 @@ First comment:
 >
 > The 50-item benchmark is public, including the misses and the cases where
 > RoBERTa was 100% confident and wrong. A verdict is a hint, not the truth.
+> The longer write-up is here: https://gist.github.com/rdxhemadri/6d35ad04f934ad5c04d30d57e0a570f0
 >
-> Try the browser demo (no backend): https://rdxhemadri.github.io/Fake-News-Detection-System/
+> Try the browser demo (no backend, AI-text heuristic only): https://rdxhemadri.github.io/Fake-News-Detection-System/
 > Run it: `pip install "fake-news-detection-system[ml]"` (PyPI: https://pypi.org/project/fake-news-detection-system/)
 > or `docker run --rm -p 5000:5000 ghcr.io/rdxhemadri/fake-news-detection-system:latest`
 > Code: https://github.com/rdxhemadri/Fake-News-Detection-System
+> Start here / Q&A: https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/57
 >
 > Feedback I want most: false positives on real news, and which language or
 > region to add next.
@@ -130,6 +193,9 @@ Body points:
 - One real example with the method and evidence shown.
 - One honest limitation (style-based verdicts are not truth).
 - How to run: `pip install "fake-news-detection-system[ml]"` or `./scripts/quickstart.sh --ml`.
+- Link the relevant gist: [Why fake-news detectors fail](https://gist.github.com/rdxhemadri/6d35ad04f934ad5c04d30d57e0a570f0)
+  for technical subreddits, [How to check a viral claim in 10 minutes](https://gist.github.com/rdxhemadri/a94ef659e687b47870a78824b3c0bfc2)
+  for journalism/fact-checking communities.
 - Ask for one labelled benchmark row or one failure case.
 
 ### Product Hunt
@@ -140,8 +206,12 @@ First comment: reuse the Show HN comment. Reply to every comment.
 
 ### DEV Community, Hashnode or Medium
 
-Write one technical article, not an advertisement. Suggested title:
-`Why a fake news detector should show its evidence (and its mistakes)`
+Write one technical article, not an advertisement. The gist
+[Why fake-news detectors fail](https://gist.github.com/rdxhemadri/6d35ad04f934ad5c04d30d57e0a570f0)
+is already a complete draft; publish it with the canonical URL pointing to the
+gist or repository, and adapt the intro for the platform's audience.
+
+Suggested title: `Why a fake news detector should show its evidence (and its mistakes)`
 
 Outline:
 
@@ -157,15 +227,31 @@ Outline:
 Submit only after you have read the rules and the project has a tagged
 release.
 
-- OpenAlternative, LibHunt and self-hosted directories: submit the repository
-  and the live demo.
+- OpenAlternative, LibHunt, selfh.st and self-hosted directories: submit the
+  repository and the live demo. Read each submission form first; some require
+  an account, a logo, or a minimum age.
+- **Up-for-grabs.net** (optional, for contributors): their listing requires
+  the `up-for-grabs` label on issues and a pull request to their site repo.
+  Only add it if the project commits to labelling genuinely newcomer-friendly
+  issues; otherwise skip it. Check their current contributing rules before
+  opening a PR.
+- **GitHub Topics and Collections:** 20 topics are already set. Ask to be
+  added to relevant GitHub-curated collections only when an official
+  submission path exists; do not mass-email maintainers.
+- **Hugging Face Spaces / model hubs:** only if a working demo or model card
+  is actually published; a model card for the satire classifier or a Space
+  running the static demo is a later step, not a launch-day task.
 - Awesome lists: search for a list that fits before you send a pull request.
   - `awesome-selfhosted`: check the licence, release age and install rules.
   - `awesome-osint`, privacy lists and fact-checking or misinformation lists.
   - `awesome-python` is for general Python libraries; check fit before sending.
+  - `awesome-fake-news-detection` / `awesome-misinformation` style lists:
+    verify that the list is maintained, accepts tools, and has a documented
+    entry format.
 - Write a short pull request body: one sentence on the project, the demo link
   and why it fits that list. Do not open requests for lists where it does not
-  fit.
+  fit, and do not open a PR to an awesome list if its rules require an issue,
+  a star count or a specific age.
 
 ### Newsletters, communities and mentions
 
