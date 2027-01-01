@@ -1,9 +1,11 @@
 # Flagship readiness: gap review, discovery and contributor growth
 
 Review date: **2026-12-21**. Scope: the whole repository at version `0.2.0`;
-status updated **2026-12-31** after the `0.3.0` PyPI release and CI hardening.
-This review compares the project with flagship open-source projects and
-records what we have, what we shipped in this pass, and what is still missing.
+status updated **2027-01-01** after the `0.3.0` PyPI release, CI hardening, the
+media/language adapters (#170, #171), provenance tests (#172), host-independent
+tests (#173), the flagship README visuals and the `v0.4.0 — Newsroom beta`
+milestone. This review compares the project with flagship open-source projects
+and records what we have, what we shipped in this pass, and what is still missing.
 
 Projects used for comparison:
 
@@ -28,7 +30,7 @@ Projects used for comparison:
 | Config just works | Most projects | `.env.example` says copy to `.env` | App never read `.env` | `load_dotenv()` in `fnd/config.py`; real env vars win; `FND_DISABLE_DOTENV` | — |
 | AI media out of the box | Model repos | Hashes/metadata/C2PA only | No bundled ML score; Pillow missing from ML deps; video unsupported locally | Pillow in `requirements-ml.txt`; image model + video keyframe scoring with FFmpeg; Docker ships FFmpeg | Audio detector wrapper and a published model card |
 | Demo | Omarchy, model cards | Browser heuristic demo, Colab, GIF | No hosted full-pipeline demo | — | Public full demo with free hosting |
-| README shape | Omarchy | Long README with deep docs linked | Good; keep target commands on first screen | Quick start, CLI, topics, contributor links | Translations and case studies |
+| README shape | Omarchy | 726-line README with a 12-badge wall | Too long; deep tables duplicated docs | Flagship README (~380 lines): real-screenshot hero, 8 curated badges, architecture/benchmark/calibration/satire charts generated from repo data, deep tables moved to docs | Translations, newsroom case studies |
 | Discovery (GitHub search) | Topics pages | — | Weak/outdated topics and description | 20 focused topics + better About text in `scripts/set_github_about.py`; keywords in `pyproject.toml` and `CITATION.cff`; Discussions enabled by script | Run the script once after push; ask for topic adds |
 | Contributor ladder | Kernel, Hermes | `CONTRIBUTING`, roadmap, labeler, welcome bot | No governance or roles | `GOVERNANCE.md`, `.github/CODEOWNERS` | Add 2-3 reviewers over time |
 | Good first issues | Hermes, Goose | Table in `ROADMAP.md` | Not opened as GitHub issues | `scripts/create_good_first_issues.sh` with 8 ready issues | Maintainer runs it and pins issues |
@@ -138,7 +140,12 @@ In the repo now:
   existing titles and supports `--dry-run`.
 - `docs/LAUNCH.md`: launch and growth kit with ready-to-paste posts, channels,
   rules and cadence. `docs/assets/social-preview.png` is the 1280×640 GitHub
-  social preview image.
+  social preview image, regenerated with `scripts/make_brand_assets.py` from
+  the real UI screenshots alongside `docs/assets/hero.png`.
+- `docs/assets/` charts (`architecture.svg`, `benchmark-stages.svg`,
+  `calibration.svg`, `satire-eval.svg`) are generated from repo data by
+  `scripts/make_docs_assets.py`; rerun it whenever benchmark or satire metrics
+  change.
 - Installable package (`pip install .`): adds the `fnd` command (`fnd serve`,
   `fnd check`, `fnd media`) and ships `fnd.brain`, templates, static files and
   the satire model in the wheel. **Latest GitHub Release:** `v0.3.0` with signed
@@ -158,9 +165,9 @@ Maintainer checklist:
 
 1. ~~Run the good-first-issue script.~~ **Done 2026-12-21:** issues #4–#11 were
    opened with `good first issue` and `help wanted`. Most are now closed; #141
-   was completed by a community PR (#149). The current queue is #4, #139, #140,
-   #142 and #151–#154. Pin the best three issues or add them to a GitHub
-   Project.
+   was completed by a community PR (#149), and #139, #140, #142, #151–#154
+   are also closed. The current queue is #4, #174–#179 (the `v0.4.0 — Newsroom
+   beta` milestone). Pin the best three issues or add them to a GitHub Project.
 2. ~~Run the topics/About script.~~ **Done 2026-12-21:** About, 20 topics, Pages
    and Discussions are live.
 3. ~~Upload `docs/assets/social-preview.png`.~~ **Verified 2026-12-31:** the
@@ -177,7 +184,9 @@ Maintainer checklist:
    from the tag through the fixed manual dispatch in #137).
 6. Follow `docs/LAUNCH.md` for the day-one posts, then open a monthly
    "benchmark run" issue where contributors post one new result or one labelled
-   row. Credit them in the release notes. **Not done yet.**
+   row. Credit them in the release notes. **Started 2027-01-01:** open the
+   [January 2027 benchmark run](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/179)
+   (#179); repeat monthly and summarize in the roadmap update.
 7. Ask 5 fact-checkers or researchers for one labelled row or one failure case
    each; add short write-ups under `docs/case-studies/`. **Not done yet.**
 8. Label a second and third reviewer from regular contributors (see
@@ -187,12 +196,11 @@ Maintainer checklist:
 
 Good places for experienced contributors:
 
-- NLI stance default and multilingual routing (#40).
-- Calibration (ECE/Brier) and the v1.0 held-out evaluation set (#39, #138).
-- Audio detector wrapper (`pellav2` / AASIST) behind the media contract (#37).
-- MCP client, skills/playbooks and per-claim subagents in the brain.
-- Durable webhook retries (#31), per-key usage quotas (#144) and a full hosted
-  demo (#143).
+- NLI stance default and multilingual routing phase 2 (#40).
+- Calibration (ECE/Brier) on the independent v1.0 held-out evaluation set (#138).
+- Full-video, tamper-localisation and stronger audio models (`pellav2` / AASIST4) behind the media contract.
+- Brain skills (#174), MCP client (#175), prompt snapshot test (#176) and per-claim subagents.
+- Firefox extension build (#177), slash-command bot (#178), monthly benchmark runs (#179) and a full hosted demo (#143).
 
 ## 5. Priority gaps still open
 
@@ -207,23 +215,26 @@ Good places for experienced contributors:
 - [x] Tag and publish a fresh release with the GHCR image (`v0.3.0`, 2026-12-31).
 - [x] Publish `0.3.0` to PyPI through Trusted Publishing (2026-12-31, #116) and resolve the open CodeQL alerts (#150).
 - [x] Pin CI actions and lock tool/container installs with SBOM and provenance attestations (#148).
+- [x] Flagship README rewrite with real-screenshot hero, curated badges, real-data charts (benchmark, calibration, satire, architecture) and deep tables moved to docs; host-independent tests so CI failures do not recur (#173).
 - [ ] Hosted full-pipeline demo on free infrastructure (#143).
 - [ ] Build and freeze the independent 500+ item v1.0 held-out set (#138) and publish calibration (ECE/Brier) on it (#39); gate and protocol in `docs/EVALUATION_GATE.md`.
 - [x] Evidence snapshots (URL, time, SHA-256) in audit bundles (#129).
 
 ### P1 — newsroom features
 
-- [ ] Audio deepfake detector wrapper (#37) and keyframe model card.
+- [x] Audio deepfake detector adapter (#37), local image/video-keyframe/audio model cards, and opt-in self-hosted reverse-image lookup (#41).
 - [x] Batch API (`POST /api/predict/batch`, #126).
-- [ ] Durable webhook retry queue (#31).
-- [ ] Multilingual UI strings and language routing (#40).
-- [ ] Chrome/Edge/Firefox extension listings.
+- [x] Durable webhook retry queue (#31, async delivery with retries in #157) and per-key usage counters/quotas (`/api/usage`, #144/#156).
+- [x] Language detection phase 1: script detection in the trail and honest non-Latin abstention (#171); multilingual model routing phase 2 stays open in #40.
+- [ ] Multilingual UI strings.
+- [ ] Chrome/Edge/Firefox extension listings and Firefox build (#177).
 
 ### P2 — ecosystem and scale
 
-- [ ] Model cards and reproducible notebooks for every fine-tuned checkpoint.
-- [ ] Leaderboard / community benchmark runs and case studies.
-- [ ] Usage dashboard and per-key quotas (#144).
+- [ ] Model cards and reproducible notebooks for every fine-tuned checkpoint (satire, local media and audio cards exist).
+- [ ] Leaderboard / community benchmark runs and case studies (#179 is the first monthly thread).
+- [ ] Usage dashboard UI on top of `/api/usage` (the API shipped in #156).
+- [ ] Brain skills, MCP evidence servers, prompt snapshot test and slash-command bot (#174–#178, `v0.4.0 — Newsroom beta`).
 - [x] OpenSSF Scorecard and signed releases (#132, attached to `v0.3.0`).
 
 ## 6. Related documents
