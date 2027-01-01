@@ -6,7 +6,7 @@
 c2pa-python>=0.5
 
 # Image metadata, EXIF and perceptual hash
-Pillow>=10.0
+Pillow>=13.0.0
 
 # Shared result cache and rate limiter across workers
 redis>=5.0

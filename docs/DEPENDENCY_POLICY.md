@@ -39,6 +39,13 @@ accelerator; the container lock is the reproducible build path.
 Regenerate the relevant lock after changing its input and review the diff like
 code. Do not hand-edit a lock.
 
+Range files (`requirements*.txt` without pins and `pyproject.toml` extras)
+declare the minimum versions that CI tests and that carry no known advisories
+for that lower bound. Dependency scanners such as OSV-Scanner and OpenSSF
+Scorecard evaluate a `>=` range at its lower bound, so stale bounds report
+vulnerabilities the hash-pinned lock already fixes. Move a lower bound together
+with the lock that resolves it, and keep the `pyproject.toml` extras aligned.
+
 The Docker base image and the Compose Redis image are pinned by tag **and**
 digest (`python:3.12-slim@sha256:...`, `redis:7-alpine@sha256:...`). Update the
 digest deliberately when Dependabot or a maintainer opens a base-image update.
