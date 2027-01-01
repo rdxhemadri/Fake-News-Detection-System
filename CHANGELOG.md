@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Dependency-free Unicode script detection (`fnd/language.py`) reports script/language in the verdict trail and `decision.language`; Latin-script input keeps the existing English path, while dominant non-Latin scripts (Hindi/Marathi Devanagari, Tamil, Bengali and others) skip English-only stages with explicit trail reasons and return an `Unknown` abstention instead of sending degenerate text (#40).
 - Optional local audio deepfake detector (`FND_MEDIA_AUDIO_MODEL`): lazily loads a Hugging Face audio-classification pipeline (`MelodyMachine/Deepfake-audio-detection-V2` documented, Apache-2.0), decodes at most 120 s via FFmpeg to 16 kHz mono PCM, scores 4 s windows with a 2 s hop (max 30), and reports peak `ai_probability`, `segments` and `timestamps`; failures stay non-fatal (#37). Adds the [audio detector model card](training/models/local-audio-detector.md), license inventory entry and docs.
 - Opt-in reverse-image lookup adapter (`FND_MEDIA_REVERSE_LOOKUP_ENDPOINT`, optional key and timeout): sends only the image dHash (or PDQ hash) to a self-hosted index, validates/normalizes matches, surfaces them in the media JSON, HTML page, CLI and audit provenance, and skips silently when offline or unconfigured (#41). Adds [`docs/REVERSE_IMAGE.md`](docs/REVERSE_IMAGE.md) with the contract and a SQLite self-hosting recipe.
 - Spanish, Hindi and Marathi quick-start guides in `docs/i18n/` with measured results, local/PyPI/Docker setup, CLI examples and limitations (#139).

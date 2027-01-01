@@ -28,6 +28,7 @@ from .claims import Claim, extract_claims
 from .clickbait import ClickbaitDetector
 from .config import Settings
 from .decision import ContentDecision, SystemOneGatekeeper
+from .language import detect_language, is_english, language_summary
 from .legacy import LegacyClassifier
 from .text_utils import normalize_whitespace
 from .transformer import TransformerClassifier
@@ -272,11 +273,17 @@ class Detector:
         truncated = len(cleaned) > self.settings.max_content_chars
         content = cleaned[: self.settings.max_content_chars]
 
-        content_decision, decision_info, claims = self._run_decision(content, trail)
+        language = detect_language(content)
+        trail.append(TrailStep("language", "info", language_summary(language)))
+        english = is_english(language)
+
+        content_decision, decision_info, claims = self._run_decision(
+            content, trail, language=language
+        )
 
         # Runs on every input and stays separate from the Fake/Real verdict.
-        ai = self._run_ai(content, trail)
-        clickbait = self._run_clickbait(content, trail)
+        ai = self._run_ai(content, trail, language=language)
+        clickbait = self._run_clickbait(content, trail, language=language)
 
         meta = {
             "content_type": content_decision.content_type if content_decision else "news_report",
@@ -302,23 +309,31 @@ class Detector:
                 **meta,
             )
 
-        web = self._run_web(content, trail)
+        web = self._run_web(content, trail, language=language)
         if web is not None:
             verdict = self._make_verdict(web, trail, truncated, ai, meta)
             return self._maybe_escalate(verdict, content, trail, meta)
 
-        model = self._run_model(content, trail)
+        model = self._run_model(content, trail, language=language)
         if model is not None:
             verdict = self._make_verdict(model, trail, truncated, ai, meta)
             return self._maybe_escalate(verdict, content, trail, meta)
 
+        if not english:
+            reason = (
+                f"The input appears to use {language['language_name']}. The configured "
+                "stages are English-only, so analysis was skipped instead of passing "
+                "degenerate text to them; see the trail for the skipped stages."
+            )
+        else:
+            reason = (
+                "No engine could produce a result. Start the app with the transformer "
+                "model available, or allow the live web check."
+            )
         base = Verdict(
             label="Unknown",
             confidence=0.0,
-            reason=(
-                "No engine could produce a result. Start the app with the transformer "
-                "model available, or allow the live web check."
-            ),
+            reason=reason,
             method="No verdict",
             trail=tuple(step.to_dict() for step in trail),
             truncated=truncated,
@@ -329,11 +344,34 @@ class Detector:
 
     # -- stages ---------------------------------------------------------
 
+    @staticmethod
+    def _language_label(language: dict | None) -> str:
+        if not isinstance(language, dict):
+            return "non-English"
+        return str(language.get("language_name") or language.get("script") or "non-English")
+
     def _run_decision(
         self,
         text: str,
         trail: list[TrailStep],
+        *,
+        language: dict | None = None,
     ) -> tuple[ContentDecision | None, dict, list[Claim]]:
+        language = language or detect_language(text)
+        if not is_english(language):
+            label = self._language_label(language)
+            trail.append(
+                TrailStep(
+                    "decision",
+                    "skipped",
+                    f"English-only gatekeeper and claims skipped for {label} input",
+                )
+            )
+            return (
+                None,
+                {"enabled": self.gatekeeper is not None, "language": language, "skipped": "english-only"},
+                [],
+            )
         if self.gatekeeper is None:
             trail.append(TrailStep("decision", "skipped", "System 1 gatekeeper disabled"))
             claims = (
@@ -341,7 +379,7 @@ class Detector:
                 if self.settings.enable_claims
                 else []
             )
-            return None, {"enabled": False}, claims
+            return None, {"enabled": False, "language": language}, claims
 
         content = self.gatekeeper.classify_content(text)
         if self.settings.enable_claims:
@@ -365,6 +403,7 @@ class Detector:
         )
         info = {
             "enabled": True,
+            "language": language,
             "method": content.method,
             "content_type": content.content_type,
             "content_confidence": round(content.confidence, 3),
@@ -375,7 +414,22 @@ class Detector:
         }
         return content, info, list(claims)
 
-    def _run_ai(self, text: str, trail: list[TrailStep]) -> dict | None:
+    def _run_ai(
+        self,
+        text: str,
+        trail: list[TrailStep],
+        *,
+        language: dict | None = None,
+    ) -> dict | None:
+        if language is not None and not is_english(language):
+            trail.append(
+                TrailStep(
+                    "ai",
+                    "skipped",
+                    f"English-only AI-text check skipped for {self._language_label(language)} input",
+                )
+            )
+            return None
         if self.ai_detector is None:
             trail.append(TrailStep("ai", "skipped", "AI-text check disabled"))
             return None
@@ -398,7 +452,22 @@ class Detector:
         )
         return result.to_dict()
 
-    def _run_clickbait(self, text: str, trail: list[TrailStep]) -> dict | None:
+    def _run_clickbait(
+        self,
+        text: str,
+        trail: list[TrailStep],
+        *,
+        language: dict | None = None,
+    ) -> dict | None:
+        if language is not None and not is_english(language):
+            trail.append(
+                TrailStep(
+                    "clickbait",
+                    "skipped",
+                    f"English-only clickbait check skipped for {self._language_label(language)} input",
+                )
+            )
+            return None
         if self.clickbait_detector is None:
             trail.append(TrailStep("clickbait", "skipped", "clickbait check disabled"))
             return None
@@ -417,7 +486,22 @@ class Detector:
         )
         return result
 
-    def _run_web(self, text: str, trail: list[TrailStep]) -> Verdict | None:
+    def _run_web(
+        self,
+        text: str,
+        trail: list[TrailStep],
+        *,
+        language: dict | None = None,
+    ) -> Verdict | None:
+        if language is not None and not is_english(language):
+            trail.append(
+                TrailStep(
+                    "web",
+                    "skipped",
+                    f"English-only claim matching skipped for {self._language_label(language)} input",
+                )
+            )
+            return None
         if self.web_checker is None:
             trail.append(TrailStep("web", "skipped", "live check disabled"))
             return None
@@ -450,7 +534,23 @@ class Detector:
             conflict=getattr(result, "conflict", False),
         )
 
-    def _run_model(self, text: str, trail: list[TrailStep]) -> Verdict | None:
+    def _run_model(
+        self,
+        text: str,
+        trail: list[TrailStep],
+        *,
+        language: dict | None = None,
+    ) -> Verdict | None:
+        if language is not None and not is_english(language):
+            for name in ("transformer", "legacy"):
+                trail.append(
+                    TrailStep(
+                        name,
+                        "skipped",
+                        f"English-only model skipped for {self._language_label(language)} input",
+                    )
+                )
+            return None
         for name, backend in (
             ("transformer", self.transformer),
             ("legacy", self.legacy),

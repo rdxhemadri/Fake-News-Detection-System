@@ -71,6 +71,14 @@ Notes on the table:
   4 s with a 2 s hop are scored and the peak window score is reported. There is
   no project accuracy, calibration or robustness benchmark, and the score is an
   uncalibrated screen, not proof. Details: [audio detector model card](../training/models/local-audio-detector.md).
+- **Language routing (phase 1, no model):** `fnd/language.py` uses a dependency-free
+  Unicode script heuristic and records the result in the verdict trail and
+  `decision.language`. For dominant non-Latin scripts (Hindi/Marathi Devanagari,
+  Tamil, Bengali and others) the English-only stages are skipped with explicit trail
+  reasons and the pipeline abstains with `Unknown` instead of sending empty text to
+  English-only models. Latin-script non-English languages are not distinguished yet;
+  a multilingual NLI/model route (for example `mDeBERTa-v3-base-mnli-xnli`) is a
+  follow-up in #40.
 
 ## 2. Recommended complete combinations
 
@@ -161,7 +169,7 @@ Use only if you have a key and accept data leaving your server:
 | AI-text + verdict | Report AI-text and clickbait beside the verdict | Letting AI-text change Real/Fake; polished human text and edited AI text both fool it |
 | Verdict + calibration | Fit temperature/isotonic on validation, report ECE on held-out | Showing raw sigmoid or fixed 100% confidence as a probability |
 | Media + provenance | Hashes/C2PA/metadata + detector contract with regions/timestamps | Treating "no C2PA manifest" as proof of manipulation |
-| Multilingual | Detect language → multilingual NLI + model + translated queries | English regex cues on Hindi/Tamil/Bengali text |
+| Multilingual | Detect script → skip English-only stages and abstain (current phase 1, `fnd/language.py`); later multilingual NLI + model + translated queries | English regex cues on Hindi/Tamil/Bengali text |
 
 ## 4. Training and fine-tuning roadmap
 

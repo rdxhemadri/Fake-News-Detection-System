@@ -152,6 +152,7 @@ checker](scripts/check_links.py) runs on docs changes and weekly to catch broken
 | 3. TF-IDF fallback (`fnd/legacy.py`) | Small scikit-learn model trained on your CSV | On when model files exist |
 | System 1 gatekeeper (`fnd/decision.py`, `fnd/satire.py`) | Trained satire classifier, generic cues fallback, check-worthiness, claim extraction, stance | On |
 | Claim-level search | Searches individual claims, supports local NLI cross-encoder | On; NLI off by default |
+| Language/script routing (`fnd/language.py`) | Dependency-free Unicode script heuristic; reports script/language in trail and decision; skips English-only stages for non-Latin scripts | On |
 | Separate AI-text check (`fnd/ai_detect.py`) | `Hello-SimpleAI/chatgpt-detector-roberta` + offline heuristic; outputs label, probability, span coverage | On, separate from verdict |
 | Separate clickbait signal (`fnd/clickbait.py`) | Headline style heuristic; optional local classifier | On, separate from verdict |
 | Provenance (`fnd/provenance.py`) | SHA-256, EXIF/XMP, perceptual hash, C2PA, RDAP, keyless fact-check search, open OSINT, Wayback | On |
@@ -616,6 +617,7 @@ See [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) for the locked requ
   image hashes against a self-hosted index. Finer-grained deepfake models and region
   localisation need a self-hosted detector endpoint. See
   [`docs/PLATFORM.md`](docs/PLATFORM.md) and [`training/README.md`](training/README.md).
+- **Non-Latin scripts currently abstain.** `fnd/language.py` detects the script from Unicode ranges and records it in the trail and `decision.language`. Because the default models, cue lists and claim extractor are English-only, dominant non-Latin scripts (Hindi/Marathi Devanagari, Tamil, Bengali and others) skip those stages with explicit trail reasons and return `Unknown` rather than a misleading score. Latin-script non-English languages are not distinguished yet; multilingual NLI/model routing is tracked in #40.
 - **AI-text detection is a weak signal.** Classifiers and heuristics make false-positive
   and false-negative mistakes; polished human writing can look generated. The label never
   changes the Real/Fake verdict and is not proof of cheating or fraud.
