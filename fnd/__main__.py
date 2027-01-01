@@ -173,6 +173,11 @@ def _cmd_media(args: argparse.Namespace) -> int:
     if result.get("ai_probability") is not None:
         print(f"AI score:   {result['ai_probability']:.1f}")
     print(f"Method:     {result.get('method', '')}")
+    reverse_lookup = result.get("reverse_lookup") or {}
+    for match in reverse_lookup.get("matches", []):
+        print(f"Match:      {match.get('score')} {match.get('source')} {match.get('url')}")
+    if reverse_lookup and not reverse_lookup.get("available"):
+        print(f"Lookup:     unavailable ({reverse_lookup.get('reason', 'unknown')})")
     for finding in result.get("findings", []):
         print(f"Finding:    {finding}")
     for note in result.get("notes", []):

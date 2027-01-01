@@ -137,7 +137,9 @@ and the media smoke-test default `Organika/sdxl-detector` is CC BY-NC 3.0
 (evaluation-only). For production, review
 [MODEL_LICENSES.md](../MODEL_LICENSES.md) and prefer verified permissive options
 such as `FND_AI_MODEL=fakespot-ai/roberta-base-ai-text-detection-v1` and
-`FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector`. License metadata can change;
+`FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector`. The optional local audio
+model `FND_MEDIA_AUDIO_MODEL=MelodyMachine/Deepfake-audio-detection-V2` is
+Apache-2.0 (about 378 MB plus PyTorch/FFmpeg). License metadata can change;
 re-check upstream model cards before upgrades.
 
 ## 5. Storage, backups and retention
@@ -154,8 +156,11 @@ re-check upstream model cards before upgrades.
   A snapshot proves what was retrieved at that time, not that the claim is true.
 - Media files are analysed in memory and are not stored by the app. Local video
   keyframe sampling shares a 20-second total FFmpeg budget (10 seconds per
-  frame) per request. Large video
-  files use more RAM; keep `FND_MAX_MEDIA_BYTES` within the container memory limit.
+  frame) per request. Local audio decoding is bounded to the first 120 seconds
+  (30 windows max) with a 20-second FFmpeg decode timeout. Reverse-image lookup
+  sends only the image pHash to the configured self-hosted endpoint and is skipped
+  offline. Large media files use more RAM; keep `FND_MAX_MEDIA_BYTES` within the
+  container memory limit.
 
 ## 6. Sizing and scaling
 

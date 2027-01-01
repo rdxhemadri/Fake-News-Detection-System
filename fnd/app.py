@@ -881,6 +881,7 @@ def _finish_media(
             "metadata": result.get("metadata"),
             "c2pa": result.get("c2pa"),
             "phash": result.get("phash"),
+            "reverse_lookup": result.get("reverse_lookup"),
         },
         media_report=result,
     )

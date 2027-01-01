@@ -2,7 +2,7 @@
 
 The project code is MIT licensed (see [LICENSE](LICENSE)). Models and datasets
 have their own terms. This page summarizes the inventory checked on
-**2026-12-31**; the machine-readable source of truth is
+**2026-12-31** (local audio model re-checked **2027-01-01**); the machine-readable source of truth is
 [`models/manifest.json`](models/manifest.json), and a test checks that default
 model IDs have an entry there.
 
@@ -21,6 +21,7 @@ deployment. This is an inventory, not legal advice.
 | `Organika/sdxl-detector` | Optional local media detector; `scripts/media_smoke.py` evaluation default | CC BY-NC 3.0 | Verified, **non-commercial**. Treated strictly as evaluation-only; for production use a permissive model such as the next row. |
 | `umm-maybe/AI-image-detector` | Optional permissive local media detector (`FND_MEDIA_IMAGE_MODEL`) | CC BY 4.0 | Verified. Commercial-friendly alternative to the smoke-test default. |
 | `OwensLab/commfor-model-384` | Optional image detector served behind `FND_MEDIA_DETECTOR_ENDPOINT` | MIT | Verified. Needs its own loader; not a direct transformers pipeline. |
+| `MelodyMachine/Deepfake-audio-detection-V2` | Optional local audio detector (`FND_MEDIA_AUDIO_MODEL`) | Apache-2.0 | Verified 2027-01-01. Wav2Vec2 audio-classification pipeline (~95M params, 378 MB download); no project benchmark. Documented in the [audio detector model card](training/models/local-audio-detector.md). |
 | `ENTUM-AI/distilbert-clickbait-classifier` | Optional clickbait classifier (`FND_CLICKBAIT_MODEL`) | Apache-2.0 | Verified. Off by default (heuristic fallback runs locally). |
 | `Sadanie/pellav2-audio-deepfake-detector` | Optional audio detector served behind the media endpoint | Pella Community License (custom) | **Not MIT.** Hugging Face card reports a custom license: free under $5M/year company revenue, commercial license above that, gated access. Verify terms before use. |
 | CRED-1 (`aloth/cred-1`) | Default domain-reputation negative-signal list | CC BY 4.0 | Verified. Fetched at runtime from the compact JSON URL. |
@@ -30,7 +31,9 @@ deployment. This is an inventory, not legal advice.
 The local image and video-keyframe detector is documented in
 [`training/models/local-media-detector.md`](training/models/local-media-detector.md)
 (usage, label mapping, keyframe behavior, licence terms, smoke observations and
-known limits).
+known limits). The local audio detector is documented in
+[`training/models/local-audio-detector.md`](training/models/local-audio-detector.md)
+(windowing, label mapping, hardware, limitations and Apache-2.0 terms).
 
 ## Safe defaults
 
@@ -40,7 +43,8 @@ known limits).
 - **Media:** set `FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector` (CC BY 4.0)
   for a permissive local pipeline. `scripts/media_smoke.py` defaults to
   `Organika/sdxl-detector` only to reproduce the published evaluation numbers and
-  prints an evaluation-only warning.
+  prints an evaluation-only warning. For local audio set
+  `FND_MEDIA_AUDIO_MODEL=MelodyMachine/Deepfake-audio-detection-V2` (Apache-2.0).
 - **Fact-check data:** the bundled satire classifier and local heuristics need no
   extra data download. If you build the ClaimReview index, review the feed and
   publisher terms first.

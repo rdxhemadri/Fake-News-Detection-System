@@ -210,7 +210,65 @@ def test_model_manifest_covers_default_models_and_has_required_fields():
     assert by_id["satire-headlines-tfidf-lr-v1"]["bundled"] is True
     assert by_id["satire-headlines-tfidf-lr-v1"]["artifact"] == "models/satire_model.json.gz"
     assert by_id["fakespot-ai/roberta-base-ai-text-detection-v1"]["license"] == "Apache-2.0"
+    audio_detector = by_id["MelodyMachine/Deepfake-audio-detection-V2"]
+    assert audio_detector["license"] == "Apache-2.0"
+    assert audio_detector["license_verified"] is True
+    assert audio_detector["commercial_use"] == "allowed"
+    assert audio_detector["bundled"] is False
     assert (resource_root() / "models" / "manifest.json").is_file()
+
+
+def test_local_audio_detector_model_card_is_complete():
+    card_path = ROOT / "training" / "models" / "local-audio-detector.md"
+    assert card_path.is_file()
+    card = card_path.read_text(encoding="utf-8")
+    for expected in (
+        "MelodyMachine/Deepfake-audio-detection-V2",
+        "Apache-2.0",
+        "audio-classification",
+        "4-second windows",
+        "120 seconds",
+        "0.9973",
+        "held-out field",
+        "## Hardware",
+        "Known failures and limitations",
+        "FND_MEDIA_AUDIO_MODEL",
+        "models/manifest.json",
+        "MODEL_LICENSES.md",
+    ):
+        assert expected in card, expected
+    for path in (
+        "MODEL_LICENSES.md",
+        "docs/MODELS.md",
+        "docs/PLATFORM.md",
+        "ROADMAP.md",
+        "README.md",
+    ):
+        assert "local-audio-detector.md" in (ROOT / path).read_text(encoding="utf-8"), path
+
+
+def test_reverse_image_docs_contract_and_env_example():
+    doc = (ROOT / "docs" / "REVERSE_IMAGE.md").read_text(encoding="utf-8")
+    for expected in (
+        "FND_MEDIA_REVERSE_LOOKUP_ENDPOINT",
+        "dhash64",
+        "pdq256",
+        '"phash"',
+        "min_score",
+        "reposts",
+        "does **not** prove",
+        "A miss does not prove originality",
+        "build_index.py",
+        "lookup_server.py",
+    ):
+        assert expected in doc, expected
+    for path in ("README.md", "docs/PLATFORM.md", "docs/FREE_MODELS.md"):
+        assert "REVERSE_IMAGE.md" in (ROOT / path).read_text(encoding="utf-8"), path
+    env_example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    assert "FND_MEDIA_AUDIO_MODEL" in env_example
+    assert "FND_MEDIA_REVERSE_LOOKUP_ENDPOINT" in env_example
+    assert "FND_MEDIA_REVERSE_LOOKUP_API_KEY" in env_example
+    assert "FND_MEDIA_REVERSE_LOOKUP_TIMEOUT" in env_example
 
 
 def test_local_media_detector_model_card_is_complete():

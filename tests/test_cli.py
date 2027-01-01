@@ -96,6 +96,50 @@ def test_cli_media_reports_hashes(tmp_path, capsys):
     assert "Label:" in output
 
 
+def test_cli_media_prints_reverse_lookup_matches_and_unavailable(monkeypatch, tmp_path, capsys):
+    from fnd import media as media_module
+
+    image = tmp_path / "sample.png"
+    image.write_bytes(b"\x89PNG\r\n\x1a\n" + b"fake-image-body")
+    result = {
+        "filename": "sample.png",
+        "media_type": "image",
+        "sha256": "0" * 64,
+        "label": "Unknown",
+        "ai_probability": None,
+        "method": "Deterministic provenance only",
+        "reverse_lookup": {
+            "checked": True,
+            "available": True,
+            "reason": "ok",
+            "matches": [
+                {
+                    "source": "Example archive",
+                    "url": "https://example.org/original.jpg",
+                    "score": 0.97,
+                    "title": "Original photo",
+                }
+            ],
+        },
+        "findings": [],
+        "notes": [],
+    }
+    monkeypatch.setattr(media_module, "analyze_media", lambda *_args, **_kwargs: result)
+    assert cli.main(["media", str(image)]) == 0
+    output = capsys.readouterr().out
+    assert "Match:      0.97 Example archive https://example.org/original.jpg" in output
+    assert "Lookup:" not in output
+
+    result["reverse_lookup"] = {
+        "checked": True,
+        "available": False,
+        "reason": "index unavailable",
+        "matches": [],
+    }
+    assert cli.main(["media", str(image)]) == 0
+    assert "Lookup:     unavailable (index unavailable)" in capsys.readouterr().out
+
+
 def test_cli_media_missing_file_returns_error(tmp_path, capsys):
     assert cli.main(["media", str(tmp_path / "missing.jpg")]) == 2
     assert "File not found" in capsys.readouterr().err

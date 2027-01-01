@@ -61,7 +61,9 @@ source projects, out-of-the-box steps and contributor growth plan, read
 - [ ] **System 2 verifier and judge pairing.** Qwen3.8-27B (or local qwen3:8b) answers with tools; a different-family model judges citations and JSON.
 - [ ] **Confidence calibration (reliability diagram / ECE) on the benchmark.** Fit on validation only; report ECE/Brier on held-out data.
 - [ ] **Add model cards under `training/models/`** for every fine-tuned checkpoint (data, licence, seed, held-out scores).
-- [x] **Local image and video-keyframe detector.** Lossless PNG keyframes via FFmpeg with a Hugging Face `image-classification` model (`Organika/sdxl-detector` tested). Audio (`pellav2` / AASIST4) and full video models (`DefakerOne2`) remain behind the detector contract.
+- [x] **Local image and video-keyframe detector.** Lossless PNG keyframes via FFmpeg with a Hugging Face `image-classification` model (`Organika/sdxl-detector` tested). Full video and stronger audio models (`DefakerOne2`, `pellav2` / AASIST4) remain behind the detector contract.
+- [x] **Local audio deepfake adapter.** `FND_MEDIA_AUDIO_MODEL` loads a Hugging Face audio-classification pipeline (`MelodyMachine/Deepfake-audio-detection-V2`, Apache-2.0), decodes up to 120 s with FFmpeg, scores 4 s windows and reports segments, peak score and timestamps (#37).
+- [x] **Reverse-image lookup adapter.** Opt-in `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT` sends only the image dHash (or PDQ) to a self-hosted index and reports matches; no bundled index (#41).
 
 ## Next: detection quality
 
@@ -69,10 +71,10 @@ source projects, out-of-the-box steps and contributor growth plan, read
 - [ ] **Expand the benchmark and split it.** Add at least 100 new items across English and Indian languages, with a dev set and a frozen held-out test set. Never tune on the held-out set. The first held-out satire set (24 items) is in `benchmark/heldout.jsonl`.
 - [ ] **Cross-encoder re-ranking of evidence by default.** Rerank search snippets with a local DeBERTa/NLI model or a System 1 server before stance scoring.
 - [ ] **Check more claims per article.** `WebChecker` currently checks at most 2 claims. Benchmark 3-5 claims with a rate-limit budget.
-- [ ] **Language detection and multilingual routing.** Detect Hindi, Marathi, Tamil, Bengali and other scripts; use a multilingual NLI model and translate queries for search.
-- [ ] **Audio deepfake detector wrapper.** Add a script that runs AASIST / AASIST-L on 16 kHz audio and returns the detector contract fields (`segments`, `timestamps`).
+- [ ] **Language detection and multilingual routing.** The dependency-free script detector (`fnd/language.py`) reports the script in the trail/decision and skips English-only stages for non-Latin scripts (Hindi/Marathi, Tamil, Bengali and others). Wiring a multilingual NLI/model and translated search queries is the remaining step (#40).
+- [x] **Audio deepfake detector adapter.** Local Wav2Vec2 audio-classification path behind the media contract with 4 s windows, segments, timestamps and a model card (`training/models/local-audio-detector.md`).
 - [x] **Video keyframe sampler.** Sample lossless PNG frames with FFmpeg, score each with the local image model, and report suspicious timestamp intervals.
-- [ ] **Reverse-image lookup adapter.** Define a self-hostable contract for perceptual-hash (pHash/PDQ) matching against an open index.
+- [x] **Reverse-image lookup adapter.** Opt-in self-hostable hash index contract (`docs/REVERSE_IMAGE.md`), tested with an injected HTTP client.
 - [ ] **Calibrated confidence.** Show calibration curves on the benchmark and avoid confidence numbers that look more certain than the model is.
 - [x] **Clickbait and AI-text signals in the HTML result page.** Both are rendered in separate panels and never change the verdict.
 
@@ -117,8 +119,6 @@ model download; tests use fakes. Open tasks are labelled `good first issue` and
 | [#154](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/154) Add a model card for the local image and video keyframe detector | `training/models/`, `MODEL_LICENSES.md` | Small |
 | [#40](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/40) Language detection and multilingual routing | `fnd/` | Large |
 | [#39](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/39) Confidence calibration (ECE/Brier) report | `benchmark/` | Medium |
-| [#37](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/37) Audio deepfake detector adapter | `fnd/media.py` | Medium |
-| [#41](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/41) Reverse-image lookup adapter (pHash/PDQ) | `fnd/media.py` | Medium |
 | [#31](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/31) Async webhook notifications with retries | `fnd/webhooks.py` | Medium |
 | [#144](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/144) Per-key usage counters, quotas and a usage endpoint | `fnd/security.py`, `fnd/app.py` | Medium |
 | [#143](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/143) Hosted full-pipeline demo | deployment | Large |
