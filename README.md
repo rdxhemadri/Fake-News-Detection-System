@@ -1,6 +1,6 @@
 # Fake News Detection System
 
-[English](README.md) · [简体中文快速入门](docs/i18n/README.zh-CN.md)
+[English](README.md) · [简体中文快速入门](docs/i18n/README.zh-CN.md) · [Español](docs/i18n/README.es.md) · [हिन्दी](docs/i18n/README.hi.md) · [मराठी](docs/i18n/README.mr.md)
 
 **Local-first, evidence-first claim verification with measured error rates, separate AI-text and clickbait signals, and a verifiable audit trail.**
 
