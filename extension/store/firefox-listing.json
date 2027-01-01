@@ -1,0 +1,18 @@
+{
+  "name": "Fake News Detection System",
+  "summary": "Send the visible text of the current tab to your own Fake News Detection System API.",
+  "description": "Check claims and article text with your own self-hosted Fake News Detection System server. The popup reads the visible text of the active tab only when you click Check this page, sends it to the API URL you configure, and shows the verdict, uncalibrated model score, reasons, evidence links and audit ID. It has no analytics, telemetry or third-party requests. Your API URL and optional key stay in local extension storage and can be cleared in the popup.",
+  "categories": ["other"],
+  "homepage_url": "https://github.com/rdxhemadri/Fake-News-Detection-System",
+  "support_url": "https://github.com/rdxhemadri/Fake-News-Detection-System/issues",
+  "privacy_policy": "https://github.com/rdxhemadri/Fake-News-Detection-System/blob/main/extension/PRIVACY.md",
+  "data_collection": "none",
+  "permissions_rationale": {
+    "activeTab": "Read the visible text of the active tab after the user clicks the extension button.",
+    "scripting": "Run a one-line document.body.innerText read on the active tab after that click.",
+    "storage": "Remember the user's API URL and optional API key locally; the key can be cleared in the popup.",
+    "host_permissions": "Allow the default local API hosts (127.0.0.1 and localhost).",
+    "optional_host_permissions": "Request only the user-selected remote API host when the user runs a check."
+  },
+  "notes": "Firefox build is generated with python scripts/build_extension.py (manifest.firefox.json merged into the package manifest). Submit the generated .zip at https://addons.mozilla.org/developers/. Signing happens on AMO; an unsigned build can be loaded temporarily through about:debugging."
+}

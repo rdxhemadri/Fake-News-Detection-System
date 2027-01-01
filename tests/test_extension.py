@@ -87,10 +87,12 @@ def test_store_listing_screenshot_and_privacy_are_complete():
         "optional_host_permissions",
         "plaintext",
         "Firefox",
-        "not supported",
+        "about:debugging",
         "check_extension.py",
+        "build_extension.py",
     ):
         assert phrase in readme, phrase
+    assert "Safari | Not supported" in readme
 
 
 def test_popup_helpers_node_tests_when_node_is_available():
@@ -105,3 +107,63 @@ def test_popup_helpers_node_tests_when_node_is_available():
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "fail 0" in result.stdout
+
+
+def test_firefox_manifest_fragment_and_store_listing():
+    fragment = json.loads((EXT / "manifest.firefox.json").read_text(encoding="utf-8"))
+    assert set(fragment) == {"browser_specific_settings"}
+    gecko = fragment["browser_specific_settings"]["gecko"]
+    assert "@" in gecko["id"]
+    assert gecko["strict_min_version"] == "140.0"
+    assert gecko["data_collection_permissions"] == {"required": ["none"]}
+    listing = json.loads((EXT / "store" / "firefox-listing.json").read_text(encoding="utf-8"))
+    assert listing["data_collection"] == "none"
+    assert listing["privacy_policy"].startswith("https://")
+
+
+def test_build_extension_packages_both_manifests_deterministically(tmp_path):
+    import hashlib
+    import zipfile
+
+    script = ROOT / "scripts" / "build_extension.py"
+    first = subprocess.run(
+        [sys.executable, str(script), "--out", str(tmp_path / "a"), "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert first.returncode == 0, first.stderr
+    result = json.loads(first.stdout)
+    assert set(result["packages"]) == {"chromium", "firefox"}
+    version = json.loads((EXT / "manifest.json").read_text(encoding="utf-8"))["version"]
+    for name in ("chromium", "firefox"):
+        path = Path(result["packages"][name]["path"])
+        assert path.is_file()
+        assert path.name == f"fake-news-detection-{name}-{version}.zip"
+        with zipfile.ZipFile(path) as archive:
+            names = set(archive.namelist())
+            assert {"manifest.json", "popup.html", "popup.js", "popup_helpers.js", "popup.css"} <= names
+            assert "store/listing.json" not in names
+            assert "manifest.firefox.json" not in names
+            manifest = json.loads(archive.read("manifest.json"))
+        assert manifest["manifest_version"] == 3
+        if name == "firefox":
+            gecko = manifest["browser_specific_settings"]["gecko"]
+            assert gecko["data_collection_permissions"] == {"required": ["none"]}
+            assert gecko["strict_min_version"] == "140.0"
+        else:
+            assert "browser_specific_settings" not in manifest
+        assert manifest["permissions"] == ["activeTab", "scripting", "storage"]
+
+    second = subprocess.run(
+        [sys.executable, str(script), "--out", str(tmp_path / "b"), "--json"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert second.returncode == 0, second.stderr
+    second_result = json.loads(second.stdout)
+    for name in ("chromium", "firefox"):
+        a = Path(result["packages"][name]["path"]).read_bytes()
+        b = Path(second_result["packages"][name]["path"]).read_bytes()
+        assert hashlib.sha256(a).hexdigest() == hashlib.sha256(b).hexdigest()
