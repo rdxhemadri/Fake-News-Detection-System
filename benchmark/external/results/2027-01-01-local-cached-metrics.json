@@ -1,0 +1,1916 @@
+{
+  "schema": "fnd.evaluation_result.v1",
+  "created_at": "2027-01-01T06:35:34Z",
+  "protocol_version": "1.0.0",
+  "protocol_id": "fnd-external-benchmark-v1",
+  "n_items": 550,
+  "n_predictions": 550,
+  "missing_predictions": 0,
+  "extra_predictions": 0,
+  "metrics": {
+    "n": 550,
+    "answered": 248,
+    "abstentions": 302,
+    "accuracy": 0.2073,
+    "answered_accuracy": 0.4597,
+    "coverage": 0.4509,
+    "abstention_rate": 0.5491,
+    "macro_f1": 0.2051,
+    "weighted_f1": 0.3011,
+    "per_class": {
+      "Real": {
+        "support": 225,
+        "predicted": 101,
+        "tp": 56,
+        "fp": 45,
+        "fn": 169,
+        "precision": 0.5545,
+        "recall": 0.2489,
+        "f1": 0.3436
+      },
+      "Fake": {
+        "support": 325,
+        "predicted": 102,
+        "tp": 58,
+        "fp": 44,
+        "fn": 267,
+        "precision": 0.5686,
+        "recall": 0.1785,
+        "f1": 0.2717
+      },
+      "Satire": {
+        "support": 0,
+        "predicted": 45,
+        "tp": 0,
+        "fp": 45,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "confusion_matrix": {
+      "Real": {
+        "Real": 56,
+        "Fake": 44,
+        "Satire": 24,
+        "abstain": 101
+      },
+      "Fake": {
+        "Real": 45,
+        "Fake": 58,
+        "Satire": 21,
+        "abstain": 201
+      },
+      "Satire": {
+        "Real": 0,
+        "Fake": 0,
+        "Satire": 0,
+        "abstain": 0
+      },
+      "abstain": {
+        "Real": 0,
+        "Fake": 0,
+        "Satire": 0,
+        "abstain": 0
+      }
+    },
+    "calibration": {
+      "n": 248,
+      "ece": 0.4678,
+      "brier": 0.4453,
+      "reliability": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 0,
+          "mean_confidence": null,
+          "accuracy": null,
+          "gap": null
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 14,
+          "mean_confidence": 0.557,
+          "accuracy": 0.2143,
+          "gap": 0.3427
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 11,
+          "mean_confidence": 0.6475,
+          "accuracy": 0.0909,
+          "gap": 0.5566
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 13,
+          "mean_confidence": 0.7495,
+          "accuracy": 0.1538,
+          "gap": 0.5956
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 18,
+          "mean_confidence": 0.8511,
+          "accuracy": 0.2222,
+          "gap": 0.6289
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 192,
+          "mean_confidence": 0.9898,
+          "accuracy": 0.5417,
+          "gap": 0.4481
+        }
+      ]
+    },
+    "ece": 0.4678,
+    "brier": 0.4453,
+    "confidence_intervals": {
+      "bootstrap_95": {
+        "accuracy": [
+          0.1764,
+          0.2436
+        ],
+        "macro_f1": [
+          0.1756,
+          0.2341
+        ],
+        "ece": [
+          0.4101,
+          0.5286
+        ],
+        "brier": [
+          0.3924,
+          0.5019
+        ]
+      },
+      "wilson_95": {
+        "accuracy": [
+          0.1755,
+          0.2431
+        ],
+        "coverage": [
+          0.4098,
+          0.4927
+        ],
+        "abstention_rate": [
+          0.5073,
+          0.5902
+        ]
+      }
+    }
+  },
+  "claims": null,
+  "subgroups": {
+    "category": {
+      "en_claims": {
+        "n": 250,
+        "answered": 248,
+        "abstentions": 2,
+        "accuracy": 0.456,
+        "answered_accuracy": 0.4597,
+        "coverage": 0.992,
+        "abstention_rate": 0.008,
+        "macro_f1": 0.3355,
+        "weighted_f1": 0.5033,
+        "per_class": {
+          "Real": {
+            "support": 125,
+            "predicted": 101,
+            "tp": 56,
+            "fp": 45,
+            "fn": 69,
+            "precision": 0.5545,
+            "recall": 0.448,
+            "f1": 0.4956
+          },
+          "Fake": {
+            "support": 125,
+            "predicted": 102,
+            "tp": 58,
+            "fp": 44,
+            "fn": 67,
+            "precision": 0.5686,
+            "recall": 0.464,
+            "f1": 0.511
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 45,
+            "tp": 0,
+            "fp": 45,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 56,
+            "Fake": 44,
+            "Satire": 24,
+            "abstain": 1
+          },
+          "Fake": {
+            "Real": 45,
+            "Fake": 58,
+            "Satire": 21,
+            "abstain": 1
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 248,
+          "ece": 0.4678,
+          "brier": 0.4453,
+          "reliability": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 14,
+              "mean_confidence": 0.557,
+              "accuracy": 0.2143,
+              "gap": 0.3427
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 11,
+              "mean_confidence": 0.6475,
+              "accuracy": 0.0909,
+              "gap": 0.5566
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 13,
+              "mean_confidence": 0.7495,
+              "accuracy": 0.1538,
+              "gap": 0.5956
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 18,
+              "mean_confidence": 0.8511,
+              "accuracy": 0.2222,
+              "gap": 0.6289
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 192,
+              "mean_confidence": 0.9898,
+              "accuracy": 0.5417,
+              "gap": 0.4481
+            }
+          ]
+        },
+        "ece": 0.4678,
+        "brier": 0.4453,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.388,
+              0.524
+            ],
+            "macro_f1": [
+              0.2933,
+              0.3784
+            ],
+            "ece": [
+              0.4078,
+              0.5251
+            ],
+            "brier": [
+              0.3933,
+              0.5024
+            ]
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.3954,
+              0.5179
+            ],
+            "coverage": [
+              0.9713,
+              0.9978
+            ],
+            "abstention_rate": [
+              0.0022,
+              0.0287
+            ]
+          }
+        }
+      },
+      "pt_news": {
+        "n": 150,
+        "answered": 0,
+        "abstentions": 150,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 75,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 75,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 75,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 75,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 75
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 75
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.025
+            ],
+            "coverage": [
+              0.0,
+              0.025
+            ],
+            "abstention_rate": [
+              0.975,
+              1.0
+            ]
+          }
+        }
+      },
+      "xf_bn": {
+        "n": 35,
+        "answered": 0,
+        "abstentions": 35,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 35,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 35,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 35
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.0989
+            ],
+            "coverage": [
+              0.0,
+              0.0989
+            ],
+            "abstention_rate": [
+              0.9011,
+              1.0
+            ]
+          }
+        }
+      },
+      "xf_hi": {
+        "n": 60,
+        "answered": 0,
+        "abstentions": 60,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 60,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 60,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 60
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.0602
+            ],
+            "coverage": [
+              0.0,
+              0.0602
+            ],
+            "abstention_rate": [
+              0.9398,
+              1.0
+            ]
+          }
+        }
+      },
+      "xf_ta": {
+        "n": 55,
+        "answered": 0,
+        "abstentions": 55,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 25,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 30,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 30,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 25
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 30
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.0653
+            ],
+            "coverage": [
+              0.0,
+              0.0653
+            ],
+            "abstention_rate": [
+              0.9347,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "language": {
+      "bn": {
+        "n": 35,
+        "answered": 0,
+        "abstentions": 35,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 35,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 35,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 35
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.0989
+            ],
+            "coverage": [
+              0.0,
+              0.0989
+            ],
+            "abstention_rate": [
+              0.9011,
+              1.0
+            ]
+          }
+        }
+      },
+      "en": {
+        "n": 250,
+        "answered": 248,
+        "abstentions": 2,
+        "accuracy": 0.456,
+        "answered_accuracy": 0.4597,
+        "coverage": 0.992,
+        "abstention_rate": 0.008,
+        "macro_f1": 0.3355,
+        "weighted_f1": 0.5033,
+        "per_class": {
+          "Real": {
+            "support": 125,
+            "predicted": 101,
+            "tp": 56,
+            "fp": 45,
+            "fn": 69,
+            "precision": 0.5545,
+            "recall": 0.448,
+            "f1": 0.4956
+          },
+          "Fake": {
+            "support": 125,
+            "predicted": 102,
+            "tp": 58,
+            "fp": 44,
+            "fn": 67,
+            "precision": 0.5686,
+            "recall": 0.464,
+            "f1": 0.511
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 45,
+            "tp": 0,
+            "fp": 45,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 56,
+            "Fake": 44,
+            "Satire": 24,
+            "abstain": 1
+          },
+          "Fake": {
+            "Real": 45,
+            "Fake": 58,
+            "Satire": 21,
+            "abstain": 1
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 248,
+          "ece": 0.4678,
+          "brier": 0.4453,
+          "reliability": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 14,
+              "mean_confidence": 0.557,
+              "accuracy": 0.2143,
+              "gap": 0.3427
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 11,
+              "mean_confidence": 0.6475,
+              "accuracy": 0.0909,
+              "gap": 0.5566
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 13,
+              "mean_confidence": 0.7495,
+              "accuracy": 0.1538,
+              "gap": 0.5956
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 18,
+              "mean_confidence": 0.8511,
+              "accuracy": 0.2222,
+              "gap": 0.6289
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 192,
+              "mean_confidence": 0.9898,
+              "accuracy": 0.5417,
+              "gap": 0.4481
+            }
+          ]
+        },
+        "ece": 0.4678,
+        "brier": 0.4453,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.388,
+              0.524
+            ],
+            "macro_f1": [
+              0.2933,
+              0.3784
+            ],
+            "ece": [
+              0.4078,
+              0.5251
+            ],
+            "brier": [
+              0.3933,
+              0.5024
+            ]
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.3954,
+              0.5179
+            ],
+            "coverage": [
+              0.9713,
+              0.9978
+            ],
+            "abstention_rate": [
+              0.0022,
+              0.0287
+            ]
+          }
+        }
+      },
+      "hi": {
+        "n": 60,
+        "answered": 0,
+        "abstentions": 60,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 60,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 60,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 60
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.0602
+            ],
+            "coverage": [
+              0.0,
+              0.0602
+            ],
+            "abstention_rate": [
+              0.9398,
+              1.0
+            ]
+          }
+        }
+      },
+      "pt": {
+        "n": 150,
+        "answered": 0,
+        "abstentions": 150,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 75,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 75,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 75,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 75,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 75
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 75
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.025
+            ],
+            "coverage": [
+              0.0,
+              0.025
+            ],
+            "abstention_rate": [
+              0.975,
+              1.0
+            ]
+          }
+        }
+      },
+      "ta": {
+        "n": 55,
+        "answered": 0,
+        "abstentions": 55,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 25,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 30,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 30,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 25
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 30
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.0653
+            ],
+            "coverage": [
+              0.0,
+              0.0653
+            ],
+            "abstention_rate": [
+              0.9347,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "domain": {
+      "chengxuphd/liar2": {
+        "n": 250,
+        "answered": 248,
+        "abstentions": 2,
+        "accuracy": 0.456,
+        "answered_accuracy": 0.4597,
+        "coverage": 0.992,
+        "abstention_rate": 0.008,
+        "macro_f1": 0.3355,
+        "weighted_f1": 0.5033,
+        "per_class": {
+          "Real": {
+            "support": 125,
+            "predicted": 101,
+            "tp": 56,
+            "fp": 45,
+            "fn": 69,
+            "precision": 0.5545,
+            "recall": 0.448,
+            "f1": 0.4956
+          },
+          "Fake": {
+            "support": 125,
+            "predicted": 102,
+            "tp": 58,
+            "fp": 44,
+            "fn": 67,
+            "precision": 0.5686,
+            "recall": 0.464,
+            "f1": 0.511
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 45,
+            "tp": 0,
+            "fp": 45,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 56,
+            "Fake": 44,
+            "Satire": 24,
+            "abstain": 1
+          },
+          "Fake": {
+            "Real": 45,
+            "Fake": 58,
+            "Satire": 21,
+            "abstain": 1
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 248,
+          "ece": 0.4678,
+          "brier": 0.4453,
+          "reliability": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 0,
+              "mean_confidence": null,
+              "accuracy": null,
+              "gap": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 14,
+              "mean_confidence": 0.557,
+              "accuracy": 0.2143,
+              "gap": 0.3427
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 11,
+              "mean_confidence": 0.6475,
+              "accuracy": 0.0909,
+              "gap": 0.5566
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 13,
+              "mean_confidence": 0.7495,
+              "accuracy": 0.1538,
+              "gap": 0.5956
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 18,
+              "mean_confidence": 0.8511,
+              "accuracy": 0.2222,
+              "gap": 0.6289
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 192,
+              "mean_confidence": 0.9898,
+              "accuracy": 0.5417,
+              "gap": 0.4481
+            }
+          ]
+        },
+        "ece": 0.4678,
+        "brier": 0.4453,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.388,
+              0.524
+            ],
+            "macro_f1": [
+              0.2933,
+              0.3784
+            ],
+            "ece": [
+              0.4078,
+              0.5251
+            ],
+            "brier": [
+              0.3933,
+              0.5024
+            ]
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.3954,
+              0.5179
+            ],
+            "coverage": [
+              0.9713,
+              0.9978
+            ],
+            "abstention_rate": [
+              0.0022,
+              0.0287
+            ]
+          }
+        }
+      },
+      "ju-resplande/portuguese-fact-checking": {
+        "n": 150,
+        "answered": 0,
+        "abstentions": 150,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 75,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 75,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 75,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 75,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 75
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 75
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.025
+            ],
+            "coverage": [
+              0.0,
+              0.025
+            ],
+            "abstention_rate": [
+              0.975,
+              1.0
+            ]
+          }
+        }
+      },
+      "utahnlp/x-fact": {
+        "n": 150,
+        "answered": 0,
+        "abstentions": 150,
+        "accuracy": 0.0,
+        "answered_accuracy": 0.0,
+        "coverage": 0.0,
+        "abstention_rate": 1.0,
+        "macro_f1": 0.0,
+        "weighted_f1": 0.0,
+        "per_class": {
+          "Real": {
+            "support": 25,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 25,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Fake": {
+            "support": 125,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 125,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "Satire": {
+            "support": 0,
+            "predicted": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "confusion_matrix": {
+          "Real": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 25
+          },
+          "Fake": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 125
+          },
+          "Satire": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          },
+          "abstain": {
+            "Real": 0,
+            "Fake": 0,
+            "Satire": 0,
+            "abstain": 0
+          }
+        },
+        "calibration": {
+          "n": 0,
+          "ece": null,
+          "brier": null,
+          "reliability": []
+        },
+        "ece": null,
+        "brier": null,
+        "confidence_intervals": {
+          "bootstrap_95": {
+            "accuracy": [
+              0.0,
+              0.0
+            ],
+            "macro_f1": [
+              0.0,
+              0.0
+            ],
+            "ece": null,
+            "brier": null
+          },
+          "wilson_95": {
+            "accuracy": [
+              0.0,
+              0.025
+            ],
+            "coverage": [
+              0.0,
+              0.025
+            ],
+            "abstention_rate": [
+              0.975,
+              1.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "latency_cost": {
+    "latency_ms": {
+      "count": 550,
+      "mean": 9.5962,
+      "p50": 0.67,
+      "p95": 4.57,
+      "max": 4291.44,
+      "total": 5277.9
+    },
+    "cost_usd": {
+      "count": 550,
+      "mean": 0.0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "max": 0.0,
+      "total": 0.0
+    }
+  },
+  "model_versions": [
+    {
+      "ai_check": false,
+      "fnd_version": "0.3.0",
+      "legacy_enabled": false,
+      "multilingual_enabled": true,
+      "multilingual_nli_model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "multilingual_transformer_model": "none",
+      "nli_enabled": true,
+      "nli_model": "cross-encoder/nli-deberta-v3-xsmall",
+      "offline": false,
+      "platform": "Linux-7.3.11-1-omarchy-x86_64-with-glibc2.44",
+      "python": "3.12.16",
+      "run_started_at": "2027-01-01T06:35:26Z",
+      "transformer_enabled": true,
+      "transformer_model": "hamzab/roberta-fake-news-classification",
+      "web_check": false
+    }
+  ],
+  "confidence_note": "Model confidence values are uncalibrated scores, not probabilities that a claim is true. ECE and Brier measure calibration on this set only.",
+  "binary": {
+    "macro_f1": 0.3076,
+    "macro_f1_ci": [
+      0.2609,
+      0.3504
+    ],
+    "real_precision": 0.5545,
+    "real_recall": 0.2489,
+    "fake_precision": 0.5686,
+    "fake_recall": 0.1785
+  },
+  "run_meta": {
+    "mode": "run-detector",
+    "web": false,
+    "offline": false,
+    "limited_to": null,
+    "dataset_sha256": "f89709cb7f82539d52142824c33a1ac11718c002295a9295766d8917c52efe78",
+    "started_at": "2027-01-01T06:35:26Z",
+    "finished_at": "2027-01-01T06:35:31Z",
+    "note": "Full external benchmark run.",
+    "models": {
+      "fnd_version": "0.3.0",
+      "python": "3.12.16",
+      "platform": "Linux-7.3.11-1-omarchy-x86_64-with-glibc2.44",
+      "transformer_model": "hamzab/roberta-fake-news-classification",
+      "transformer_enabled": true,
+      "nli_enabled": true,
+      "nli_model": "cross-encoder/nli-deberta-v3-xsmall",
+      "multilingual_enabled": true,
+      "multilingual_nli_model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "multilingual_transformer_model": "none",
+      "web_check": false,
+      "offline": false,
+      "ai_check": false,
+      "legacy_enabled": false,
+      "run_started_at": "2027-01-01T06:35:26Z"
+    },
+    "run_name": "2027-01-01-local-cached"
+  },
+  "manifest_sha256": "f89709cb7f82539d52142824c33a1ac11718c002295a9295766d8917c52efe78",
+  "dataset_sha256": "06bfda1aef61ba5b987932ad61a2cb8c0307bef8355b38fe22511784439b028c"
+}

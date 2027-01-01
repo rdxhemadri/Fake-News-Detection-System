@@ -1,0 +1,200 @@
+{
+  "name": "FND supplementary external benchmark v1",
+  "status": "supplementary external benchmark; NOT the pre-registered v1.0 gate set",
+  "not_v1_gate": true,
+  "not_v1_gate_reasons": [
+    "No satire or satirical_looking_real strata; only binary Real/Fake labels.",
+    "No verified domain quotas (politics/health/science/regional) across strata.",
+    "Not double-annotated with Krippendorff's alpha and an adjudicator; labels come from public dataset curators/fact-checkers.",
+    "The English and Indic strata are claim-level fact-checks, not full articles; there are no Real Hindi/Bengali items in the selected split.",
+    "Portuguese labels are curator/source-level article labels, not per-article independent human review by this project.",
+    "The pre-registered v1.0 protocol remains blocked on its own frozen set (#138)."
+  ],
+  "created_utc": "2027-01-01T06:34:41Z",
+  "seed": 42,
+  "sha256": "f89709cb7f82539d52142824c33a1ac11718c002295a9295766d8917c52efe78",
+  "bytes": 555076,
+  "counts": {
+    "total": 550,
+    "by_stratum": {
+      "en_claims": 250,
+      "pt_news": 150,
+      "xf_bn": 35,
+      "xf_hi": 60,
+      "xf_ta": 55
+    },
+    "by_language": {
+      "bn": 35,
+      "en": 250,
+      "hi": 60,
+      "pt": 150,
+      "ta": 55
+    },
+    "by_label": {
+      "Fake": 325,
+      "Real": 225
+    },
+    "by_dataset": {
+      "chengxuphd/liar2": 250,
+      "ju-resplande/portuguese-fact-checking": 150,
+      "utahnlp/x-fact": 150
+    }
+  },
+  "sources": [
+    {
+      "dataset": "chengxuphd/liar2",
+      "license": "apache-2.0",
+      "page": "https://huggingface.co/datasets/chengxuphd/liar2",
+      "file_url": "https://huggingface.co/datasets/chengxuphd/liar2/resolve/main/test.csv",
+      "split": "test"
+    },
+    {
+      "dataset": "ju-resplande/portuguese-fact-checking",
+      "license": "mit",
+      "page": "https://huggingface.co/datasets/ju-resplande/portuguese-fact-checking",
+      "file_url": "https://huggingface.co/datasets/ju-resplande/portuguese-fact-checking/resolve/main/Fake.br.parquet",
+      "split": "train"
+    },
+    {
+      "dataset": "ju-resplande/portuguese-fact-checking",
+      "license": "mit",
+      "page": "https://huggingface.co/datasets/ju-resplande/portuguese-fact-checking",
+      "file_url": "https://huggingface.co/datasets/ju-resplande/portuguese-fact-checking/resolve/main/COVID19.BR.parquet",
+      "split": "train"
+    },
+    {
+      "dataset": "utahnlp/x-fact",
+      "license": "mit",
+      "page": "https://huggingface.co/datasets/utahnlp/x-fact",
+      "file_url": "https://huggingface.co/datasets/utahnlp/x-fact/resolve/main/all_languages/test-00000-of-00001.csv",
+      "split": "test"
+    },
+    {
+      "dataset": "utahnlp/x-fact",
+      "license": "mit",
+      "page": "https://huggingface.co/datasets/utahnlp/x-fact",
+      "file_url": "https://huggingface.co/datasets/utahnlp/x-fact/resolve/main/all_languages/zeroshot-00000-of-00001.csv",
+      "split": "zeroshot"
+    }
+  ],
+  "selection": {
+    "deterministic_seed": 42,
+    "dedupe": "normalized whitespace + casefold SHA-256, first occurrence kept",
+    "overlap_check": "8-word shingle overlap >= 0.5 against the frozen repository files excluded any candidate matching them",
+    "excluded_repository_files": [
+      "benchmark/dataset.jsonl",
+      "benchmark/heldout.jsonl",
+      "data/satire_train_extra.jsonl"
+    ],
+    "notes": [
+      {
+        "stratum": "en_claims",
+        "prefix": "EXT-EN",
+        "source_dataset": "chengxuphd/liar2",
+        "source_file": "https://huggingface.co/datasets/chengxuphd/liar2/resolve/main/test.csv",
+        "license": "apache-2.0",
+        "language": "en",
+        "quotas": {
+          "Fake": 125,
+          "Real": 125
+        },
+        "selected": 250,
+        "selected_labels": {
+          "Real": 125,
+          "Fake": 125
+        }
+      },
+      {
+        "stratum": "pt_news",
+        "prefix": "EXT-PT",
+        "source_dataset": "ju-resplande/portuguese-fact-checking",
+        "source_file": "https://huggingface.co/datasets/ju-resplande/portuguese-fact-checking/resolve/main/Fake.br.parquet",
+        "license": "mit",
+        "language": "pt",
+        "quotas": {
+          "Fake": 50,
+          "Real": 50
+        },
+        "selected": 100,
+        "selected_labels": {
+          "Fake": 50,
+          "Real": 50
+        }
+      },
+      {
+        "stratum": "pt_news",
+        "prefix": "EXT-PT",
+        "source_dataset": "ju-resplande/portuguese-fact-checking",
+        "source_file": "https://huggingface.co/datasets/ju-resplande/portuguese-fact-checking/resolve/main/COVID19.BR.parquet",
+        "license": "mit",
+        "language": "pt",
+        "quotas": {
+          "Fake": 25,
+          "Real": 25
+        },
+        "selected": 50,
+        "selected_labels": {
+          "Fake": 25,
+          "Real": 25
+        }
+      },
+      {
+        "stratum": "xf_hi",
+        "prefix": "EXT-HI",
+        "source_dataset": "utahnlp/x-fact",
+        "source_file": "https://huggingface.co/datasets/utahnlp/x-fact/resolve/main/all_languages/test-00000-of-00001.csv",
+        "license": "mit",
+        "language": "hi",
+        "quotas": {
+          "Fake": 60,
+          "Real": 0
+        },
+        "selected": 60,
+        "selected_labels": {
+          "Fake": 60
+        }
+      },
+      {
+        "stratum": "xf_ta",
+        "prefix": "EXT-TA",
+        "source_dataset": "utahnlp/x-fact",
+        "source_file": "https://huggingface.co/datasets/utahnlp/x-fact/resolve/main/all_languages/test-00000-of-00001.csv",
+        "license": "mit",
+        "language": "ta",
+        "quotas": {
+          "Fake": 30,
+          "Real": 25
+        },
+        "selected": 55,
+        "selected_labels": {
+          "Real": 25,
+          "Fake": 30
+        }
+      },
+      {
+        "stratum": "xf_bn",
+        "prefix": "EXT-BN",
+        "source_dataset": "utahnlp/x-fact",
+        "source_file": "https://huggingface.co/datasets/utahnlp/x-fact/resolve/main/all_languages/zeroshot-00000-of-00001.csv",
+        "license": "mit",
+        "language": "bn",
+        "quotas": {
+          "Fake": 35,
+          "Real": 0
+        },
+        "selected": 35,
+        "selected_labels": {
+          "Fake": 35
+        }
+      }
+    ]
+  },
+  "honest_limits": [
+    "English items are short PolitiFact statements (LIAR2, 2011-2019), not full news articles; they test claim-level wording, not article-level detection.",
+    "English and Portuguese datasets are from before 2021; domain and topic shift from today's news is likely.",
+    "Portuguese texts are article bodies without titles; COVID19.BR includes short pieces.",
+    "X-Fact claims are fact-checked statements, not full articles; selecting only true/false labels drops mixed/misleading claims.",
+    "Hindi and Bengali selections contain no Real items; Real precision is undefined for those languages.",
+    "This set cannot substitute for the v1.0 gate set (double annotation, satire strata, domain quotas, article-level Indic items)."
+  ]
+}
