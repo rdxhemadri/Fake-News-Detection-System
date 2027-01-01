@@ -118,8 +118,10 @@ The community map, labels and moderation rules live in [`COMMUNITY.md`](COMMUNIT
 
 ## Community push — what remains
 
-Done on 2027-01-01: labels, forms, hub refreshes, six seeded threads and five
-gists (see above). Not done, because each needs your account or a decision:
+Done on 2027-01-01: labels, forms, hub refreshes, six seeded threads, five
+gists, demo/release cross-links (#188) and three GitHub-hosted directory
+submissions (up-for-grabs #7014, awesome-journalism #73, awesome-local-ai
+#212; see below). Not done, because each needs your account or a decision:
 
 1. **Show HN** — post the draft below on a weekday morning US time; link the
    "Why fake-news detectors fail" gist in the first comment. Answer every
@@ -132,8 +134,10 @@ gists (see above). Not done, because each needs your account or a decision:
    repository. One technical article beats five announcements.
 4. **Product Hunt** — only if you can commit to replying all day; otherwise
    skip it. The demo link is the static AI-text heuristic; say so.
-5. **Directories and awesome lists** — see below. Submit only where the rules
-   fit; one good list placement beats ten ignored PRs.
+5. **Directories and awesome lists** — see below. Three GitHub-hosted
+   submissions were opened on 2027-01-01 (up-for-grabs #7014,
+   awesome-journalism #73, awesome-local-ai #212). Remaining form-based
+   directories need your accounts; submit only where the rules fit.
 6. **Newsletters** — two-line emails to open-source, data-journalism and
    fact-checking newsletters, pointing to the gist + release.
 7. **Recruit 3–5 named design partners** (fact-checkers, journalism schools,
@@ -239,11 +243,19 @@ release.
   Their contributing guide says LLM/agent PRs will be closed. A human
   maintainer can submit the project as an entry under Fact Checking once it is
   a good fit; read the formatting rules first.
-- **Up-for-grabs.net** (optional, for contributors): their listing requires
-  the `up-for-grabs` label on issues and a pull request to their site repo.
-  Only add it if the project commits to labelling genuinely newcomer-friendly
-  issues; otherwise skip it. Check their current contributing rules before
-  opening a PR.
+- **Up-for-grabs.net** (for contributors): **submitted 2027-01-01** in
+  [up-for-grabs/up-for-grabs.net#7014](https://github.com/up-for-grabs/up-for-grabs.net/pull/7014).
+  The listing accepts any issue label (not only one called `up-for-grabs`), and
+  their bot verifies that the label exists with open issues. It points at
+  `good first issue` (#4 and #176); keep at least one genuinely newcomer-friendly
+  issue open and follow the PR review.
+- **awesome-journalism** (`awelist/awesome-journalism`): **submitted
+  2027-01-01** via its issue-first workflow in
+  [#73](https://github.com/awelist/awesome-journalism/issues/73), category
+  Fact-Checking & Verification, with maintainer disclosure.
+- **awesome-local-ai** (`msb-msb/awesome-local-ai`): **submitted 2027-01-01**
+  in [#212](https://github.com/msb-msb/awesome-local-ai/pull/212) under Use
+  Cases as a locally executable, MIT-licensed verification app.
 - **GitHub Topics and Collections:** 20 topics are already set. Ask to be
   added to relevant GitHub-curated collections only when an official
   submission path exists; do not mass-email maintainers.

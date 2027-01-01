@@ -147,11 +147,17 @@ In the repo now:
   `showcase` and `rfc` plus category forms are live; pinned hub #57 and
   contributor hub #77 were rewritten; six seeded threads (#181–#186) cover the
   2027 Verification Challenge, introductions, the v0.4 vote, Q&A, Show and tell
-  and Failure files; five public gists and the README Community section are the
-  shareable entry points. External posts remain with the maintainer (see
-  `docs/LAUNCH.md`). Note: `awesome-selfhosted` and `awesome-osint` explicitly
-  prohibit agent/LLM submissions, so any listing there must be submitted by a
-  human maintainer.
+  and Failure files; five public gists, the README Community section, the demo
+  page and the v0.3.0 release notes are the shareable entry points (#188).
+  GitHub-hosted directory entries were opened for up-for-grabs
+  ([#7014](https://github.com/up-for-grabs/up-for-grabs.net/pull/7014)),
+  awesome-journalism
+  ([#73](https://github.com/awelist/awesome-journalism/issues/73)) and
+  awesome-local-ai
+  ([#212](https://github.com/msb-msb/awesome-local-ai/pull/212)). External
+  posts remain with the maintainer (see `docs/LAUNCH.md`). Note:
+  `awesome-selfhosted` and `awesome-osint` explicitly prohibit agent/LLM
+  submissions, so any listing there must be submitted by a human maintainer.
 - `docs/assets/` charts (`architecture.svg`, `benchmark-stages.svg`,
   `calibration.svg`, `satire-eval.svg`) are generated from repo data by
   `scripts/make_docs_assets.py`; rerun it whenever benchmark or satire metrics
