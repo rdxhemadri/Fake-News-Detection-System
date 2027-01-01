@@ -208,8 +208,8 @@ class WebChecker:
         targets: Sequence[tuple[str, str]],
         results: Sequence[dict],
     ) -> WebResult | None:
-        supporting: list[Evidence] = []
-        contradicting: list[Evidence] = []
+        supporting_scored: list[tuple[float, Evidence]] = []
+        contradicting_scored: list[tuple[float, Evidence]] = []
 
         for result in results:
             url = str(result.get("href") or result.get("url") or "").strip()
@@ -236,32 +236,52 @@ class WebChecker:
             decision = self._stance(claim_text, blob, stance_kind)
             source_kind = "fact_checker" if stance_kind == "fact_checker" else "search"
             if decision.stance == "refutes_debunks":
-                contradicting.append(
-                    Evidence(
-                        domain,
-                        url,
-                        "contradicts",
-                        title,
-                        claim_text,
-                        snippet[:500],
-                        source_kind,
-                        claim_query,
+                contradicting_scored.append(
+                    (
+                        float(decision.confidence),
+                        Evidence(
+                            domain,
+                            url,
+                            "contradicts",
+                            title,
+                            claim_text,
+                            snippet[:500],
+                            source_kind,
+                            claim_query,
+                        ),
                     )
                 )
             elif decision.stance == "supports":
-                supporting.append(
-                    Evidence(
-                        domain,
-                        url,
-                        "supports",
-                        title,
-                        claim_text,
-                        snippet[:500],
-                        source_kind,
-                        claim_query,
+                supporting_scored.append(
+                    (
+                        float(decision.confidence),
+                        Evidence(
+                            domain,
+                            url,
+                            "supports",
+                            title,
+                            claim_text,
+                            snippet[:500],
+                            source_kind,
+                            claim_query,
+                        ),
                     )
                 )
 
+        # Rerank evidence by stance confidence so the strongest support or
+        # contradiction is kept first (and survives the top-5 display cap).
+        supporting = [
+            item
+            for _, item in sorted(
+                supporting_scored, key=lambda pair: pair[0], reverse=True
+            )
+        ]
+        contradicting = [
+            item
+            for _, item in sorted(
+                contradicting_scored, key=lambda pair: pair[0], reverse=True
+            )
+        ]
         return self._decide(supporting, contradicting, len(targets))
 
     @staticmethod

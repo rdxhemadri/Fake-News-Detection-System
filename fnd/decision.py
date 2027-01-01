@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from .claims import Claim, best_claim, claim_overlap, extract_claims
+from .language import detect_language, is_english
 from .nli import LocalNLI
 from .text_utils import normalize_whitespace
 
@@ -418,6 +419,7 @@ class SystemOneGatekeeper:
         *,
         provider: SystemOneProvider | None = None,
         nli: LocalNLI | None = None,
+        multilingual_nli: LocalNLI | None = None,
         satire_classifier=None,
     ) -> None:
         self.settings = settings
@@ -439,13 +441,29 @@ class SystemOneGatekeeper:
             self.nli = LocalNLI(settings.nli_model)
         else:
             self.nli = None
+        if multilingual_nli is not None:
+            self.multilingual_nli = multilingual_nli
+        elif not settings.offline and getattr(settings, "enable_multilingual", False):
+            model_name = getattr(settings, "multilingual_nli_model", "")
+            self.multilingual_nli = LocalNLI(model_name) if model_name else None
+        else:
+            self.multilingual_nli = None
+
+    @staticmethod
+    def _nli_ready(nli) -> bool:
+        """True when an NLI scorer is injected or its optional runtime exists."""
+        if nli is None:
+            return False
+        return bool(getattr(nli, "available", True))
 
     @property
     def method(self) -> str:
         if self.provider is not None:
             return self.provider.name
-        if self.nli is not None:
+        if self._nli_ready(self.nli):
             return self.nli.name
+        if self._nli_ready(self.multilingual_nli):
+            return self.multilingual_nli.name
         return self.heuristic.name
 
     def _normalise_choice(self, choice: str, choices: tuple[str, ...]) -> str:
@@ -541,25 +559,36 @@ class SystemOneGatekeeper:
                     return StanceDecision(choice, confidence, self.provider.name)
             except Exception as exc:  # noqa: BLE001
                 logger.info("System 1 provider failed for stance: %s", exc)
-        if self.nli is not None:
-            result = self.nli.stance(claim, passage)
+        report = detect_language(claim or passage)
+        if is_english(report):
+            nli = self.nli if self._nli_ready(self.nli) else None
+        else:
+            nli = (
+                self.multilingual_nli
+                if self._nli_ready(self.multilingual_nli)
+                else None
+            )
+        if nli is not None:
+            result = nli.stance(claim, passage)
             if result is not None:
                 stance, confidence = result
-                return StanceDecision(stance, confidence, self.nli.name)
+                return StanceDecision(stance, confidence, nli.name)
         return self.heuristic.evidence_stance(claim, passage, source_kind=source_kind)
 
     def status(self) -> str:
         if self.provider is not None:
             return "ready"
-        if self.nli is not None:
+        if self._nli_ready(self.nli) or self._nli_ready(self.multilingual_nli):
             return "nli"
         return "heuristic"
 
     def describe(self) -> dict:
         if self.provider is not None:
             provider = self.provider.name
-        elif self.nli is not None:
+        elif self._nli_ready(self.nli):
             provider = self.nli.name
+        elif self._nli_ready(self.multilingual_nli):
+            provider = self.multilingual_nli.name
         else:
             provider = "heuristic"
         return {

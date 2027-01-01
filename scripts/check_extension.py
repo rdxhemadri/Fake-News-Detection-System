@@ -79,6 +79,63 @@ def check_manifest(errors: list[str]) -> None:
             errors.append(f"action icon file is missing: {rel}")
 
 
+def check_firefox_manifest(errors: list[str]) -> None:
+    """Validate the Firefox manifest fragment and store metadata."""
+    fragment_path = EXT / "manifest.firefox.json"
+    listing_path = EXT / "store" / "firefox-listing.json"
+    if not fragment_path.is_file():
+        errors.append("extension/manifest.firefox.json is missing")
+        return
+    try:
+        fragment = json.loads(fragment_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"manifest.firefox.json is not valid JSON: {exc}")
+        return
+    extra_keys = set(fragment) - {"browser_specific_settings"}
+    if extra_keys:
+        errors.append(
+            "manifest.firefox.json may only add browser_specific_settings; "
+            f"unexpected keys: {sorted(extra_keys)}"
+        )
+    gecko = (fragment.get("browser_specific_settings") or {}).get("gecko") or {}
+    if not isinstance(gecko.get("id"), str) or "@" not in str(gecko.get("id")):
+        errors.append("manifest.firefox.json needs a gecko add-on id like name@example.org")
+    if not gecko.get("strict_min_version"):
+        errors.append("manifest.firefox.json needs browser_specific_settings.gecko.strict_min_version")
+    consent = gecko.get("data_collection_permissions") or {}
+    if consent.get("required") != ["none"]:
+        errors.append(
+            "manifest.firefox.json must declare gecko.data_collection_permissions.required=['none']"
+        )
+    firefox_text = fragment_path.read_text(encoding="utf-8")
+    if "<all_urls>" in firefox_text:
+        errors.append("manifest.firefox.json must not contain <all_urls>")
+    if not listing_path.is_file():
+        errors.append("extension/store/firefox-listing.json is missing")
+        return
+    try:
+        listing = json.loads(listing_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        errors.append(f"firefox-listing.json is not valid JSON: {exc}")
+        return
+    for field in (
+        "name",
+        "summary",
+        "description",
+        "categories",
+        "homepage_url",
+        "support_url",
+        "privacy_policy",
+        "permissions_rationale",
+    ):
+        if not listing.get(field):
+            errors.append(f"firefox-listing.json is missing {field!r}")
+    if listing.get("data_collection") != "none":
+        errors.append("firefox-listing.json data_collection must be 'none'")
+    if not str(listing.get("privacy_policy", "")).startswith("https://"):
+        errors.append("firefox-listing.json privacy_policy must be a public https URL")
+
+
 def check_popup(errors: list[str]) -> None:
     html_path = EXT / "popup.html"
     js_path = EXT / "popup.js"
@@ -198,6 +255,7 @@ def check_not_broad(errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
     check_manifest(errors)
+    check_firefox_manifest(errors)
     check_popup(errors)
     check_store_and_privacy(errors)
     if (EXT / "manifest.json").is_file():
@@ -207,7 +265,10 @@ def main() -> int:
         for error in errors:
             print(f"- {error}")
         return 1
-    print("Extension check: OK (manifest, icons, popup safety, store metadata, privacy)")
+    print(
+        "Extension check: OK (chromium + firefox manifests, icons, popup safety, "
+        "store metadata, privacy)"
+    )
     return 0
 
 

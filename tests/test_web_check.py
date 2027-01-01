@@ -10,7 +10,9 @@ ARTICLE = (
 
 
 def make_checker(results, settings: Settings | None = None) -> WebChecker:
-    config = settings or Settings(cache_ttl_seconds=0)
+    config = settings or Settings(
+        cache_ttl_seconds=0, enable_nli=False, enable_multilingual=False
+    )
 
     def search(_query: str, _limit: int):
         return results
@@ -123,3 +125,39 @@ def test_evidence_serialises_to_dict():
 def test_offline_mode_disables_web_check():
     settings = Settings(offline=True)
     assert settings.web_enabled is False
+
+
+def test_evidence_is_reranked_by_stance_confidence():
+    from fnd.decision import StanceDecision
+
+    class ScoredGatekeeper:
+        def evidence_stance(self, claim, passage, *, source_kind="unknown"):
+            if "alpha" in passage:
+                return StanceDecision("supports", 0.41, "Fake NLI")
+            return StanceDecision("supports", 0.93, "Fake NLI")
+
+    results = [
+        {
+            "href": "https://www.reuters.com/world/alpha",
+            "title": ARTICLE,
+            "body": "Reporting from the trial alpha.",
+        },
+        {
+            "href": "https://www.bbc.com/news/beta",
+            "title": ARTICLE,
+            "body": "Reporting from the trial beta.",
+        },
+    ]
+
+    def search(_query: str, _limit: int):
+        return results
+
+    checker = WebChecker(
+        Settings(cache_ttl_seconds=0, enable_nli=False, enable_multilingual=False),
+        search=search,
+        gatekeeper=ScoredGatekeeper(),
+    )
+    result = checker.check(ARTICLE)
+    assert result is not None
+    assert result.label == "Real"
+    assert [item.source for item in result.evidence] == ["bbc.com", "reuters.com"]

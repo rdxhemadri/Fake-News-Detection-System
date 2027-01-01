@@ -118,10 +118,20 @@ class Detector:
         gatekeeper: SystemOneGatekeeper | None = None,
         agent: System2Agent | None = None,
         clickbait_detector: ClickbaitDetector | None = None,
+        multilingual_transformer: SupportsPredict | None = None,
     ) -> None:
         self.settings = settings
         self.transformer = transformer
         self.legacy = legacy
+        if multilingual_transformer is not None:
+            self.multilingual_transformer = multilingual_transformer
+        elif getattr(settings, "multilingual_transformer_model", ""):
+            self.multilingual_transformer = TransformerClassifier(
+                settings.multilingual_transformer_model,
+                max_chars=settings.max_model_chars,
+            )
+        else:
+            self.multilingual_transformer = None
         self.web_checker = web_checker
         if ai_detector is not None:
             self.ai_detector = ai_detector
@@ -276,6 +286,9 @@ class Detector:
         language = detect_language(content)
         trail.append(TrailStep("language", "info", language_summary(language)))
         english = is_english(language)
+        multilingual_route = (not english) and bool(
+            getattr(self.settings, "enable_multilingual", True)
+        )
 
         content_decision, decision_info, claims = self._run_decision(
             content, trail, language=language
@@ -309,22 +322,35 @@ class Detector:
                 **meta,
             )
 
-        web = self._run_web(content, trail, language=language)
+        web = self._run_web(
+            content, trail, language=language, multilingual=multilingual_route
+        )
         if web is not None:
             verdict = self._make_verdict(web, trail, truncated, ai, meta)
             return self._maybe_escalate(verdict, content, trail, meta)
 
-        model = self._run_model(content, trail, language=language)
+        model = self._run_model(
+            content, trail, language=language, multilingual=multilingual_route
+        )
         if model is not None:
             verdict = self._make_verdict(model, trail, truncated, ai, meta)
             return self._maybe_escalate(verdict, content, trail, meta)
 
         if not english:
-            reason = (
-                f"The input appears to use {language['language_name']}. The configured "
-                "stages are English-only, so analysis was skipped instead of passing "
-                "degenerate text to them; see the trail for the skipped stages."
-            )
+            if multilingual_route:
+                reason = (
+                    f"The input appears to use {language['language_name']}. The "
+                    "English-only stages were skipped and the multilingual route found "
+                    "no confirming evidence or configured verdict model. Install the "
+                    "ML extras for multilingual NLI, enable live search, or set "
+                    "FND_MULTILINGUAL_TRANSFORMER_MODEL to a local multilingual model."
+                )
+            else:
+                reason = (
+                    f"The input appears to use {language['language_name']}. The configured "
+                    "stages are English-only, so analysis was skipped instead of passing "
+                    "degenerate text to them; see the trail for the skipped stages."
+                )
         else:
             reason = (
                 "No engine could produce a result. Start the app with the transformer "
@@ -367,9 +393,19 @@ class Detector:
                     f"English-only gatekeeper and claims skipped for {label} input",
                 )
             )
+            route = (
+                "multilingual"
+                if getattr(self.settings, "enable_multilingual", True)
+                else "abstain"
+            )
             return (
                 None,
-                {"enabled": self.gatekeeper is not None, "language": language, "skipped": "english-only"},
+                {
+                    "enabled": self.gatekeeper is not None,
+                    "language": language,
+                    "skipped": "english-only",
+                    "route": route,
+                },
                 [],
             )
         if self.gatekeeper is None:
@@ -492,8 +528,9 @@ class Detector:
         trail: list[TrailStep],
         *,
         language: dict | None = None,
+        multilingual: bool = False,
     ) -> Verdict | None:
-        if language is not None and not is_english(language):
+        if language is not None and not is_english(language) and not multilingual:
             trail.append(
                 TrailStep(
                     "web",
@@ -540,17 +577,59 @@ class Detector:
         trail: list[TrailStep],
         *,
         language: dict | None = None,
+        multilingual: bool = False,
     ) -> Verdict | None:
         if language is not None and not is_english(language):
+            language_label = self._language_label(language)
             for name in ("transformer", "legacy"):
                 trail.append(
                     TrailStep(
                         name,
                         "skipped",
-                        f"English-only model skipped for {self._language_label(language)} input",
+                        f"English-only model skipped for {language_label} input",
                     )
                 )
-            return None
+            if not multilingual:
+                return None
+            backend = getattr(self, "multilingual_transformer", None)
+            if backend is None:
+                trail.append(
+                    TrailStep(
+                        "multilingual_model",
+                        "skipped",
+                        "no multilingual verdict model configured "
+                        "(FND_MULTILINGUAL_TRANSFORMER_MODEL)",
+                    )
+                )
+                return None
+            try:
+                predicted, confidence = backend.predict(text)
+            except Exception as exc:  # noqa: BLE001 - try the next stage
+                logger.info("multilingual transformer stage unavailable: %s", exc)
+                trail.append(
+                    TrailStep("multilingual_model", "error", "multilingual model stage failed")
+                )
+                return None
+            trail.append(
+                TrailStep(
+                    "multilingual_model",
+                    "hit",
+                    f"{predicted} at {confidence}%",
+                )
+            )
+            reason = (
+                "The multilingual language model found wording and structure that are "
+                "typical of misinformation."
+                if predicted == "Fake"
+                else "The multilingual language model found wording and structure that "
+                "are typical of factual reporting."
+            )
+            return Verdict(
+                label=predicted,
+                confidence=confidence,
+                reason=reason,
+                method="Multilingual transformer",
+            )
         for name, backend in (
             ("transformer", self.transformer),
             ("legacy", self.legacy),

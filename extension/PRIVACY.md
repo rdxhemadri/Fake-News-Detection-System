@@ -1,6 +1,6 @@
 # Privacy note for the browser extension
 
-The Fake News Detection System Chrome/Edge extension sends text only to the API
+The Fake News Detection System browser extension (Chrome, Edge and Firefox) sends text only to the API
 URL you configure in the popup.
 
 - **What is sent:** the visible text (`document.body.innerText`) of the active
@@ -22,6 +22,8 @@ URL you configure in the popup.
   evidence snapshots and logs according to its own configuration and retention
   policy. The extension does not control or delete server-side data.
 
-Supported browser: Chrome and Edge (Manifest V3, Chromium). Firefox and Safari
-are not currently supported; they use different extension packaging and
-permission/signing flows and no Firefox build is shipped yet.
+Supported browsers: Chrome, Edge (Manifest V3, Chromium) and Firefox 140+
+(Manifest V3; built with `scripts/build_extension.py`). The Firefox package
+declares `browser_specific_settings.gecko.data_collection_permissions.required =
+["none"]`, matching the extension's no-telemetry behavior. Safari is not
+supported because it needs a separate Xcode/Safari Web Extension project.
