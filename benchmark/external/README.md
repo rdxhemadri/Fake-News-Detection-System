@@ -17,7 +17,8 @@ is still being collected.
 | --- | --- |
 | `items.jsonl` | 550 frozen items, sha256 `f89709cb7f82539d52142824c33a1ac11718c002295a9295766d8917c52efe78` |
 | `manifest.json` | Sources, licenses, selection rules, counts, sha256 and honest limits |
-| `results/2027-01-01-local-cached-*` | Raw predictions, metrics JSON and report for the first run |
+| `results/2027-01-01-local-cached-*` | Raw predictions, metrics JSON and report for the first run (no multilingual verdict encoder) |
+| `results/2027-01-01-multilingual-verdict-*` | Raw predictions, metrics JSON and report for the run with the optional v0.1 multilingual verdict encoder |
 
 ### Composition
 
@@ -82,7 +83,8 @@ python scripts/run_external_benchmark.py \
   --predictions benchmark/external/results/2027-01-01-local-cached-predictions.jsonl \
   --name re-evaluated
 
-# Optional local multilingual fake/real encoder (none is bundled):
+# Optional local multilingual fake/real encoder (train with
+# training/finetune_multilingual_verdict.py; see training/models/multilingual-verdict.md):
 python scripts/run_external_benchmark.py \
   --multilingual-model /path/to/local/model --name with-multilingual-model
 ```
@@ -118,7 +120,7 @@ By language:
 
 | Language | N | Answered | Accuracy | Answered accuracy | Note |
 | --- | ---: | ---: | ---: | ---: | --- |
-| en (LIAR2 claims) | 250 | 248 | 0.456 | 0.460 | 45 predicted `Satire`, 6 items hit the 40-character input check (2 of them English) |
+| en (LIAR2 claims) | 250 | 248 | 0.456 | 0.460 | 45 predicted `Satire`; 2 short English claims misdetected as Czech and abstained (6 Tamil/Bengali items hit the 40-character input check) |
 | pt (Fake.br/COVID19.BR) | 150 | 0 | 0.000 | n/a | abstained: no live web evidence and no multilingual verdict model |
 | hi (X-Fact) | 60 | 0 | 0.000 | n/a | abstained, same reason |
 | ta (X-Fact) | 55 | 0 | 0.000 | n/a | abstained, same reason |
@@ -130,12 +132,69 @@ What this shows honestly:
   fact-checked statements: 45.6% accuracy on 248 answered LIAR2 claims, and its
   confidence is badly calibrated there (ECE 0.468). It also mislabels 45 claims
   as `Satire`.
-- The local-only configuration has **zero coverage** on Portuguese and Indic
-  input because no multilingual verdict model is bundled and the web stage was
-  off — the pipeline abstains instead of guessing. That is the intended safe
-  behaviour, but it is not a useful multilingual detector yet.
+- The local-only configuration with **no multilingual verdict encoder** has
+  **zero coverage** on Portuguese and Indic input because the web stage was off
+  — the pipeline abstains instead of guessing. That is the intended safe
+  behaviour, and the reason the optional encoder below exists.
 - This set is a diagnostic; the 50-item in-repo failure-analysis benchmark and
   the 24-item satire held-out set remain separate and are not mixed with it.
+
+## Results: 2027-01-01 multilingual verdict run
+
+Configuration: `2027-01-01-multilingual-verdict`, same cached local models and
+web-off setup as the first run, plus the optional v0.1 multilingual Real/Fake
+encoder (`FND_MULTILINGUAL_TRANSFORMER_MODEL`, trained by
+`training/finetune_multilingual_verdict.py`; details and training data in
+[`training/models/multilingual-verdict.md`](../../training/models/multilingual-verdict.md)).
+Raw predictions and full report:
+[`results/2027-01-01-multilingual-verdict-report.md`](results/2027-01-01-multilingual-verdict-report.md),
+[`results/2027-01-01-multilingual-verdict-metrics.json`](results/2027-01-01-multilingual-verdict-metrics.json),
+[`results/2027-01-01-multilingual-verdict-predictions.jsonl`](results/2027-01-01-multilingual-verdict-predictions.jsonl).
+
+| Metric | Value | 95% CI |
+| --- | ---: | --- |
+| Items | 550 | |
+| Accuracy (abstentions count as misses) | 0.6836 | 0.645 – 0.724 |
+| Answered accuracy | 0.6912 | n/a |
+| Coverage | 0.9891 | 0.976 – 0.995 |
+| Abstention rate | 0.0109 | 0.005 – 0.024 |
+| Binary macro F1 (Real/Fake) | 0.7031 | 0.662 – 0.741 |
+| ECE (top-label, answered only) | 0.238 | 0.201 – 0.276 |
+| Brier (top-label, answered only) | 0.250 | 0.218 – 0.282 |
+
+By language:
+
+| Language | N | Answered | Accuracy | Answered accuracy | Binary macro F1 | ECE |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `en` (LIAR2 claims) | 250 | 250 | 0.460 | 0.460 | 0.505 | 0.468 |
+| `pt` (Fake.br/COVID19.BR) | 150 | 150 | 0.880 | 0.880 | 0.880 | 0.077 |
+| `hi` (X-Fact) | 60 | 60 | 1.000 | 1.000 | 0.500 | 0.003 |
+| `ta` (X-Fact) | 55 | 52 | 0.691 | 0.731 | 0.698 | 0.148 |
+| `bn` (X-Fact, unseen) | 35 | 32 | 0.886 | 0.969 | 0.470 | 0.088 |
+
+What this shows honestly:
+
+- The encoder lifts coverage from 45.1% to 98.9% and binary macro F1 from
+  0.308 to 0.703 on this supplementary set, and Portuguese/Tamil scores show
+  the non-English route actually returns labels instead of abstaining.
+- **Portuguese, Hindi and Tamil are in-distribution by dataset** (same corpora
+  as training, different rows with frozen-overlap removal). Bengali is the only
+  unseen training language. These numbers are not a claim of generalisation to
+  new publishers, topics or languages.
+- Hindi and Bengali strata contain only Fake items, so Real precision/recall is
+  undefined; their macro F1 (0.500/0.470) counts the undefined Real class as
+  zero. Read the per-class numbers in the report.
+- Six items (3 Tamil, 3 Bengali) are shorter than 40 characters and return
+  `Error`, so they count as unanswered.
+- English is still routed to RoBERTa (203 answers, 114 correct) plus 45 wrong
+  `Satire` labels. Two short English claims (`EXT-EN-0131`, `EXT-EN-0160`) are
+  misdetected as Czech by the Latin-script stopword heuristic and scored by the
+  multilingual encoder (1 correct, 1 wrong), moving English from 114/250 to
+  115/250. That is a routing false positive, not an English improvement.
+- ECE 0.238 is still high and dominated by English RoBERTa (ECE 0.468).
+  Multilingual scores are raw softmax and uncalibrated; the lower ECE on
+  Portuguese/Hindi/Tamil reflects in-distribution data, not a truth
+  probability.
 
 ## Limits and open owner steps
 

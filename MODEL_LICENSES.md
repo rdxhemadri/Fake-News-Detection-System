@@ -2,7 +2,8 @@
 
 The project code is MIT licensed (see [LICENSE](LICENSE)). Models and datasets
 have their own terms. This page summarizes the inventory checked on
-**2026-12-31** (local audio model re-checked **2027-01-01**); the machine-readable source of truth is
+**2026-12-31** (local audio model, multilingual verdict encoder and its
+training datasets re-checked **2027-01-01**); the machine-readable source of truth is
 [`models/manifest.json`](models/manifest.json), and a test checks that default
 model IDs have an entry there.
 
@@ -18,6 +19,10 @@ deployment. This is an inventory, not legal advice.
 | Bundled satire classifier (`models/satire_model.json.gz`) | Satire signal (`fnd/satire.py`) | MIT (project weights) | Bundled. Trained on CC BY 4.0 data plus project-curated examples; attribution is in the [model card](training/models/satire-classifier.md). |
 | News Headlines Dataset for Sarcasm Detection | Training data for the bundled satire classifier | CC BY 4.0 | Verified. Raw headlines are not bundled; cite Misra & Arora (2023) and indicate changes. |
 | `data/satire_train_extra.jsonl` | Curated training/validation examples for the satire classifier | MIT | Bundled in this repository. |
+| FND multilingual verdict encoder v0.1 (`FND_MULTILINGUAL_TRANSFORMER_MODEL`) | Optional local non-English Real/Fake verdict encoder (`fnd/detector.py`) | Apache-2.0 (project-trained weights, matching base model) | Verified base model `google-bert/bert-base-multilingual-cased` (Apache-2.0); weights are not bundled. Trained on LIAR2, Portuguese fact-checking and X-Fact train/dev rows; see the [multilingual verdict model card](training/models/multilingual-verdict.md) for data, metrics and caveats. |
+| `chengxuphd/liar2` | English train/valid statements for the multilingual verdict encoder; frozen external benchmark `en_claims` stratum | Apache-2.0 | Verified. Raw rows are not bundled. Cite Xu & Kechadi (2024), include the license notice and indicate changes; the training builder never reads the frozen test split. |
+| `ju-resplande/portuguese-fact-checking` (Fake.br, COVID19.BR) | Portuguese train/valid articles for the multilingual verdict encoder; frozen external benchmark `pt_news` stratum | MIT | Verified. Raw rows are not bundled. Cite Gomes et al. (2025), include the license notice and indicate changes; Portuguese benchmark scores are in-distribution with training. |
+| `utahnlp/x-fact` | Multilingual train/dev claims for the multilingual verdict encoder; frozen external benchmark `hi`/`ta`/`bn` strata | MIT | Verified. Raw rows are not bundled. Cite Gupta & Srikumar (2021), include the license notice and indicate changes; the training builder reads train/dev only and never test/zeroshot. |
 | `Organika/sdxl-detector` | Optional local media detector; `scripts/media_smoke.py` evaluation default | CC BY-NC 3.0 | Verified, **non-commercial**. Treated strictly as evaluation-only; for production use a permissive model such as the next row. |
 | `umm-maybe/AI-image-detector` | Optional permissive local media detector (`FND_MEDIA_IMAGE_MODEL`) | CC BY 4.0 | Verified. Commercial-friendly alternative to the smoke-test default. |
 | `OwensLab/commfor-model-384` | Optional image detector served behind `FND_MEDIA_DETECTOR_ENDPOINT` | MIT | Verified. Needs its own loader; not a direct transformers pipeline. |
@@ -28,7 +33,10 @@ deployment. This is an inventory, not legal advice.
 | Data Commons ClaimReview feed | Optional local ClaimReview index (`scripts/build_factcheck_db.py`) | **Unverified** | The feed contains no license field and aggregates third-party fact-checkers. Check Data Commons/Google and publisher terms before redistribution. |
 | `clmentbisaillon/fake-and-real-news-dataset` (ISOT) | Manual training input for the optional TF-IDF fallback (`train.py`) | **Unverified** | No license declared on the mirrors; check the original Kaggle terms. Artifacts are not bundled. |
 
-The local image and video-keyframe detector is documented in
+The multilingual verdict encoder v0.1 is documented in
+[`training/models/multilingual-verdict.md`](training/models/multilingual-verdict.md)
+(base model, training data, validation scores, supplementary external-benchmark
+results and known limits). The local image and video-keyframe detector is documented in
 [`training/models/local-media-detector.md`](training/models/local-media-detector.md)
 (usage, label mapping, keyframe behavior, licence terms, smoke observations and
 known limits). The local audio detector is documented in

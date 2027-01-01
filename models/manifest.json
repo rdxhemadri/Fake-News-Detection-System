@@ -2,7 +2,7 @@
   "schema_version": 1,
   "checked_at": "2027-01-01",
   "repository_license": "MIT",
-  "notes": "Inventory of models and datasets used by default, bundled, or documented as one-variable options. License metadata was checked on 2026-12-31 and the local audio model on 2027-01-01; re-check upstream terms before commercial deployment. Unpinned Hugging Face models are fetched from the default branch at runtime.",
+  "notes": "Inventory of models and datasets used by default, bundled, or documented as one-variable options. License metadata was checked on 2026-12-31 and the local audio model, multilingual verdict encoder and its training datasets on 2027-01-01; re-check upstream terms before commercial deployment. Unpinned Hugging Face models are fetched from the default branch at runtime.",
   "components": [
     {
       "id": "hamzab/roberta-fake-news-classification",
@@ -369,6 +369,117 @@
       "commercial_use": "unverified",
       "attribution": "Check the original Kaggle/ISOT dataset terms and cite the source if required.",
       "notes": "TF-IDF artifacts are not bundled; the fallback activates only after a user trains with train.py and supplies the dataset."
+    },
+    {
+      "id": "fnd-multilingual-verdict-v0.1",
+      "name": "FND multilingual Real/Fake verdict encoder v0.1",
+      "kind": "model",
+      "role": "Optional local non-English Real/Fake verdict encoder (FND_MULTILINGUAL_TRANSFORMER_MODEL)",
+      "source_url": "https://github.com/rdxhemadri/Fake-News-Detection-System/blob/main/training/models/multilingual-verdict.md",
+      "revision": "v0.1; fine-tuned from google-bert/bert-base-multilingual-cased revision 3f076fdb1ab68d5b2880cb87a0886f315b8146f8 (observed 2027-01-01)",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "license_source": "Project-trained weights released under the base model license (Apache-2.0, Hugging Face model card metadata); training data licenses in this manifest",
+      "bundled": false,
+      "acquisition": "manual_training",
+      "default": false,
+      "used_by": [
+        "fnd/detector.py",
+        "fnd/config.py (FND_MULTILINGUAL_TRANSFORMER_MODEL)",
+        "training/build_multilingual_verdict_data.py",
+        "training/finetune_multilingual_verdict.py",
+        "training/models/multilingual-verdict.md"
+      ],
+      "commercial_use": "allowed",
+      "attribution": "Apache-2.0. Credit Google Research for google-bert/bert-base-multilingual-cased; training data attribution (LIAR2, Portuguese fact-checking, X-Fact) is recorded in training/models/multilingual-verdict.md.",
+      "notes": "Weights are not bundled; train locally with the repository scripts or point FND_MULTILINGUAL_TRANSFORMER_MODEL at a compatible checkpoint. Supplementary external-benchmark scores and honesty caveats are in training/models/multilingual-verdict.md; this is not the v1.0 evaluation gate."
+    },
+    {
+      "id": "google-bert/bert-base-multilingual-cased",
+      "name": "mBERT base checkpoint",
+      "kind": "model",
+      "role": "Base model for the optional multilingual Real/Fake verdict encoder v0.1",
+      "source_url": "https://huggingface.co/google-bert/bert-base-multilingual-cased",
+      "revision": "observed commit 3f076fdb1ab68d5b2880cb87a0886f315b8146f8 on 2027-01-01",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "license_source": "Hugging Face model card metadata (license: apache-2.0)",
+      "bundled": false,
+      "acquisition": "manual_training",
+      "default": false,
+      "used_by": [
+        "training/finetune_multilingual_verdict.py",
+        "training/models/multilingual-verdict.md"
+      ],
+      "commercial_use": "allowed",
+      "attribution": "Include the Apache-2.0 license notice and cite Devlin et al. (2019) when redistributing the base model or derivatives.",
+      "notes": "Downloaded only when training or fine-tuning the multilingual verdict encoder; not loaded by the default English pipeline."
+    },
+    {
+      "id": "chengxuphd/liar2",
+      "name": "LIAR2 PolitiFact fact-checking dataset",
+      "kind": "dataset",
+      "role": "English train/validation statements for the multilingual verdict encoder and the frozen external benchmark en_claims stratum",
+      "source_url": "https://huggingface.co/datasets/chengxuphd/liar2",
+      "revision": "unpinned (main; observed commit 12ad1a68e4256d0fab1701396e18873393cdc248 on 2027-01-01)",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "license_source": "Hugging Face dataset card metadata (license: apache-2.0)",
+      "bundled": false,
+      "acquisition": "training_download_only",
+      "default": false,
+      "used_by": [
+        "training/build_multilingual_verdict_data.py",
+        "scripts/build_external_benchmark.py",
+        "training/models/multilingual-verdict.md"
+      ],
+      "commercial_use": "allowed",
+      "attribution": "Xu, Cheng and M-Tahar Kechadi. \"An Enhanced Fake News Detection System With Fuzzy Deep Learning.\" IEEE Access 12 (2024): 88006-88021. https://doi.org/10.1109/ACCESS.2024.3418340. Include the Apache-2.0 license notice and indicate changes (label mapping, 40-character filter, whitespace normalization, dedupe, frozen-overlap removal).",
+      "notes": "The training data builder reads train and valid only; the frozen test split is read only by scripts/build_external_benchmark.py to construct the external benchmark and is never read by the training builder."
+    },
+    {
+      "id": "ju-resplande/portuguese-fact-checking",
+      "name": "Portuguese Automated Fact-Checking (Fake.br and COVID19.BR)",
+      "kind": "dataset",
+      "role": "Portuguese training/validation articles for the multilingual verdict encoder and the frozen external benchmark pt_news stratum",
+      "source_url": "https://huggingface.co/datasets/ju-resplande/portuguese-fact-checking",
+      "revision": "unpinned (main; observed commit 2b0593e0636c7c117bce959b1efa176a38d2af15 on 2027-01-01)",
+      "license": "MIT",
+      "license_verified": true,
+      "license_source": "Hugging Face dataset card metadata (license: mit)",
+      "bundled": false,
+      "acquisition": "training_download_only",
+      "default": false,
+      "used_by": [
+        "training/build_multilingual_verdict_data.py",
+        "scripts/build_external_benchmark.py",
+        "training/models/multilingual-verdict.md"
+      ],
+      "commercial_use": "allowed",
+      "attribution": "Gomes, Juliana, Eduardo Garcia, and Arlindo Rodrigues Galvao Filho. \"Portuguese Automated Fact-checking: Information Retrieval with Claim extraction.\" Proceedings of the Eighth Fact Extraction and VERification Workshop (FEVER), 2025, pp. 34-53. https://doi.org/10.18653/v1/2025.fever-1.3. Include the MIT license notice and indicate changes (frozen-row filtering, 90/10 split, minimum length filters, whitespace normalization).",
+      "notes": "Fake.br (100) and COVID19.BR (50) rows form the frozen external benchmark pt_news stratum; the training builder removes rows matching frozen items and trains on the remaining rows, so Portuguese benchmark scores are in-distribution with training."
+    },
+    {
+      "id": "utahnlp/x-fact",
+      "name": "X-FACT: Multilingual Fact Checking",
+      "kind": "dataset",
+      "role": "Multilingual train/validation claims for the multilingual verdict encoder and the frozen external benchmark Indic strata",
+      "source_url": "https://huggingface.co/datasets/utahnlp/x-fact",
+      "revision": "unpinned (main; observed commit f50e44f899c5190f9421c6c1904e187fcc511041 on 2027-01-01)",
+      "license": "MIT",
+      "license_verified": true,
+      "license_source": "Hugging Face dataset card metadata (license: mit)",
+      "bundled": false,
+      "acquisition": "training_download_only",
+      "default": false,
+      "used_by": [
+        "training/build_multilingual_verdict_data.py",
+        "scripts/build_external_benchmark.py",
+        "training/models/multilingual-verdict.md"
+      ],
+      "commercial_use": "allowed",
+      "attribution": "Gupta, Ashim and Vivek Srikumar. \"X-FACT: A New Benchmark Dataset for Multilingual Fact Checking.\" Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics, 2021. Include the MIT license notice and indicate changes (label mapping, exclusion of mixed/partly-true labels, frozen-overlap removal, whitespace normalization).",
+      "notes": "The training builder reads the all_languages train and dev splits only. The test and zeroshot splits are read only by scripts/build_external_benchmark.py. Hindi and Tamil appear in train/dev; Bengali is zeroshot-only in X-Fact and is never seen by training, so the bn external stratum is an unseen training language."
     }
   ]
 }

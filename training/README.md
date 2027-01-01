@@ -134,12 +134,50 @@ Use [Unsloth](https://github.com/unslothai/unsloth) or
 Do not train on the 50-item benchmark. Keep a held-out set and report both
 accuracy and calibration; a model that memorises the test items is not useful.
 
+## Path 5: train the multilingual Real/Fake verdict encoder (v0.1)
+
+The optional multilingual encoder for the non-English route
+(`FND_MULTILINGUAL_TRANSFORMER_MODEL`) is reproducible from public data:
+
+```bash
+pip install -r requirements-ml.txt pyarrow
+python training/build_multilingual_verdict_data.py \
+  --output-dir .cache/multilingual-verdict-data
+python training/finetune_multilingual_verdict.py \
+  --train .cache/multilingual-verdict-data/train.csv \
+  --val .cache/multilingual-verdict-data/val.csv \
+  --model google-bert/bert-base-multilingual-cased \
+  --output .cache/multilingual-verdict \
+  --epochs 3 --batch-size 16 --max-length 192 --class-weights
+export FND_MULTILINGUAL_TRANSFORMER_MODEL=$PWD/.cache/multilingual-verdict
+HF_HUB_OFFLINE=1 python scripts/run_external_benchmark.py \
+  --multilingual-model "$FND_MULTILINGUAL_TRANSFORMER_MODEL" \
+  --name multilingual-verdict
+```
+
+- `build_multilingual_verdict_data.py` downloads LIAR2 train/valid (Apache-2.0),
+  Portuguese Fake.br/COVID19.BR (MIT) and X-Fact train/dev (MIT), maps labels to
+  0 = REAL / 1 = FAKE, removes rows overlapping the frozen external benchmark or
+  frozen repository sets (fingerprint + 8-word shingle guard), and writes
+  33,527 train / 4,195 validation rows. Frozen LIAR2 test and X-Fact
+  test/zeroshot splits are never read.
+- `finetune_multilingual_verdict.py` uses length-bucketed batches, fp16 autocast,
+  class-weighted loss and validation macro F1 for checkpoint selection, and
+  saves explicit `REAL`/`FAKE` `id2label` names. On an RTX 4050 Laptop (6 GB)
+  the full run takes about 17 minutes.
+- The [model card](models/multilingual-verdict.md) records the data counts,
+  validation scores, the supplementary external-benchmark run and its honesty
+  caveats (Portuguese/Hindi/Tamil are in-distribution with training; Bengali is
+  the only unseen training language; confidence is uncalibrated).
+
 ## Open datasets (check each license)
 
 | Task | Dataset | Notes |
 | --- | --- | --- |
 | Fake news / fact verification | [FEVER](https://fever.ai/dataset/fever.html) | Wikipedia claims with SUPPORTS/REFUTES/NEI |
-| Fake news statements | [LIAR](https://huggingface.co/datasets/ucsbai/liar) | Short political statements, 6 labels |
+| Fake news statements | [LIAR](https://huggingface.co/datasets/ucsbai/liar), [LIAR2](https://huggingface.co/datasets/chengxuphd/liar2) (Apache-2.0) | Short political statements, 6 labels; LIAR2 used by the multilingual encoder |
+| Multilingual claims | [X-FACT](https://huggingface.co/datasets/utahnlp/x-fact) (MIT) | 25 languages, fact-checked claims; train/dev used, test/zeroshot kept for evaluation |
+| Portuguese news | [Portuguese fact-checking](https://huggingface.co/datasets/ju-resplande/portuguese-fact-checking) (MIT) | Fake.br + COVID19.BR articles |
 | Fake news articles | ISOT `Fake.csv` / `True.csv` | Common baseline; deduplicate near-duplicates |
 | AI-text detection | [M4](https://github.com/mbzuai-nlp/M4) | Multi-generator, multi-domain, multilingual |
 | AI-text robustness | [RAID](https://github.com/liamdugan/raid) | Large benchmark with attacks; use for eval |
