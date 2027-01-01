@@ -177,6 +177,7 @@ def test_extract_metadata_falls_back_to_ffprobe(monkeypatch):
         calls.append((data, filename))
         return {"format_name": "mp3", "streams": []}
 
+    monkeypatch.setattr(provenance.shutil, "which", lambda _name: "/usr/bin/ffprobe")
     monkeypatch.setattr(provenance, "_ffprobe_metadata", fake_ffprobe)
     meta = provenance.extract_metadata(b"audio-bytes", "voice.mp3")
     assert meta["av"] == {"format_name": "mp3", "streams": []}
