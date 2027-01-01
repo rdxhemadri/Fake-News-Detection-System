@@ -2,9 +2,12 @@
 
 The default path is deterministic: file hashes, perceptual hash, metadata and
 C2PA Content Credentials. Optional detectors can be connected with
-``FND_MEDIA_DETECTOR_ENDPOINT`` (any HTTP service) or a Hugging Face
-image-classification model in ``FND_MEDIA_IMAGE_MODEL``. The local image
-model also scores sampled video keyframes when FFmpeg is installed.
+``FND_MEDIA_DETECTOR_ENDPOINT`` (any HTTP service), a Hugging Face
+image-classification model in ``FND_MEDIA_IMAGE_MODEL`` (the local image model
+also scores sampled video keyframes when FFmpeg is installed), or a Hugging
+Face audio-classification model in ``FND_MEDIA_AUDIO_MODEL`` (FFmpeg decodes up
+to 120 seconds of 16 kHz mono PCM). Optional reverse-image lookup for images
+uses ``FND_MEDIA_REVERSE_LOOKUP_ENDPOINT`` and sends only the perceptual hash.
 
 The result reports where and how much media may be edited through optional
 ``regions``, ``timestamps`` and ``segments`` fields. Detectors that cannot
@@ -26,7 +29,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import provenance
+from . import provenance, reverse_image
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +39,8 @@ _AUDIO_EXTENSIONS = {".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac", ".opus", "
 
 _IMAGE_MODELS: dict[str, object] = {}
 _IMAGE_LOCK = threading.Lock()
+_AUDIO_MODELS: dict[str, object] = {}
+_AUDIO_LOCK = threading.Lock()
 
 
 class MediaFormatError(ValueError):
@@ -122,12 +127,28 @@ _AI_LABEL_TOKENS = {
     "diffusion",
     "fake",
     "generated",
+    "spoof",
+    "spoofed",
     "synthetic",
 }
-_REAL_LABEL_TOKENS = {"authentic", "human", "natural", "photo", "real"}
+_REAL_LABEL_TOKENS = {
+    "authentic",
+    "bonafide",
+    "genuine",
+    "human",
+    "natural",
+    "photo",
+    "real",
+}
 _LOCAL_VIDEO_FRAMES = 6
 _LOCAL_VIDEO_FRAME_TIMEOUT = 10.0
 _LOCAL_VIDEO_TOTAL_TIMEOUT = 20.0
+_LOCAL_AUDIO_MAX_SECONDS = 120.0
+_LOCAL_AUDIO_DECODE_TIMEOUT = 20.0
+_LOCAL_AUDIO_WINDOW_SECONDS = 4.0
+_LOCAL_AUDIO_HOP_SECONDS = 2.0
+_LOCAL_AUDIO_MAX_WINDOWS = 30
+_LOCAL_AUDIO_THRESHOLD = 0.7
 
 
 def _label_tokens(label: str) -> set[str]:
@@ -183,6 +204,11 @@ def _classify_image(data: bytes, model_name: str) -> dict:
         logger.warning("Local image classifier failed: %s", exc)
         return {"error": "Local image classifier failed."}
 
+    return _score_from_classification(output)
+
+
+def _score_from_classification(output) -> dict:
+    """Map a classifier label list to a 0..1 AI score and raw top labels."""
     if not isinstance(output, list):
         output = [output]
     ai_score = None
@@ -378,6 +404,187 @@ def _local_video_detector(
     }
 
 
+def _load_audio_pipeline(model_name: str):
+    with _AUDIO_LOCK:
+        pipeline = _AUDIO_MODELS.get(model_name)
+        if pipeline is not None:
+            return pipeline
+        try:
+            from transformers import pipeline as factory  # noqa: PLC0415
+        except Exception as exc:  # noqa: BLE001
+            raise RuntimeError(f"transformers is not installed: {exc}") from exc
+        pipeline = factory("audio-classification", model=model_name)
+        _AUDIO_MODELS[model_name] = pipeline
+        return pipeline
+
+
+def _audio_window_bounds(
+    duration: float,
+    *,
+    window: float = _LOCAL_AUDIO_WINDOW_SECONDS,
+    hop: float = _LOCAL_AUDIO_HOP_SECONDS,
+    max_windows: int = _LOCAL_AUDIO_MAX_WINDOWS,
+) -> list[tuple[float, float]]:
+    """Return evenly bounded ``(start, end)`` seconds for audio segments."""
+    try:
+        duration = float(duration)
+    except (TypeError, ValueError):
+        return []
+    if not (duration > 0):
+        return []
+    window = max(0.1, float(window))
+    hop = max(0.05, float(hop))
+    if duration <= window:
+        return [(0.0, round(duration, 3))]
+    starts: list[float] = []
+    start = 0.0
+    while start + window <= duration + 1e-9:
+        starts.append(round(start, 3))
+        start += hop
+    tail = round(max(0.0, duration - window), 3)
+    if not starts or tail > starts[-1] + 1e-6:
+        starts.append(tail)
+    starts = list(dict.fromkeys(starts))
+    if len(starts) > max(1, int(max_windows)):
+        last = len(starts) - 1
+        count = max(1, int(max_windows))
+        if count == 1:
+            starts = [starts[0]]
+        else:
+            indexes = [round(index * last / (count - 1)) for index in range(count)]
+            starts = [starts[index] for index in indexes]
+    return [
+        (value, round(min(duration, value + window), 3))
+        for value in starts
+    ]
+
+
+def _decode_audio_pcm(data: bytes) -> bytes:
+    """Decode audio to 16 kHz mono signed 16-bit PCM with FFmpeg."""
+    if not shutil.which("ffmpeg"):
+        return b""
+    temp_name = ""
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".bin") as handle:
+            handle.write(data)
+            temp_name = handle.name
+        completed = subprocess.run(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-i",
+                temp_name,
+                "-t",
+                str(int(_LOCAL_AUDIO_MAX_SECONDS)),
+                "-vn",
+                "-ac",
+                "1",
+                "-ar",
+                "16000",
+                "-f",
+                "s16le",
+                "pipe:1",
+            ],
+            capture_output=True,
+            timeout=_LOCAL_AUDIO_DECODE_TIMEOUT,
+            check=False,
+        )
+        if completed.returncode != 0 or not completed.stdout:
+            return b""
+        return completed.stdout
+    except Exception as exc:  # noqa: BLE001 - decoding must not raise
+        logger.info("Audio decoding failed: %s", exc)
+        return b""
+    finally:
+        if temp_name:
+            with contextlib.suppress(OSError):
+                os.unlink(temp_name)
+
+
+def _pcm_to_waveform(pcm: bytes):
+    """Convert signed 16-bit little-endian PCM to a float32 waveform."""
+    try:
+        import numpy as np  # noqa: PLC0415 - installed with the ML extras
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError("numpy is not installed.") from exc
+    return np.frombuffer(pcm, dtype="<i2").astype("float32") / 32768.0
+
+
+def _local_audio_detector(
+    data: bytes, filename: str, model_name: str, metadata: dict | None = None
+) -> dict:
+    """Decode audio with FFmpeg and score up to 30 segments with a local model."""
+    del filename, metadata  # the contract keeps both for symmetry with video
+    pcm = _decode_audio_pcm(data)
+    if not pcm:
+        return {
+            "error": "could not decode audio; install FFmpeg for local audio detection"
+        }
+    if len(pcm) % 2:
+        pcm = pcm[:-1]
+    sample_rate = 16000
+    duration = (len(pcm) / 2) / sample_rate
+    try:
+        waveform = _pcm_to_waveform(pcm)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Audio waveform preparation failed: %s", exc)
+        return {"error": "Local audio classifier failed."}
+    try:
+        pipeline = _load_audio_pipeline(model_name)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Local audio classifier failed: %s", exc)
+        return {"error": "Local audio classifier failed."}
+
+    segments: list[dict] = []
+    scores: list[float] = []
+    for start, end in _audio_window_bounds(duration):
+        first = int(round(start * sample_rate))
+        last = int(round(end * sample_rate))
+        chunk = waveform[first:last]
+        if len(chunk) == 0:
+            continue
+        try:
+            output = pipeline(
+                {"raw": chunk, "sampling_rate": sample_rate},
+                top_k=5,
+            )
+        except Exception as exc:  # noqa: BLE001 - skip a failed segment
+            logger.info("Audio segment at %.2fs failed: %s", start, exc)
+            continue
+        result = _score_from_classification(output)
+        if result.get("error"):
+            continue
+        score = float(result["score"])
+        scores.append(score)
+        segments.append(
+            {
+                "start": _format_timestamp(start),
+                "end": _format_timestamp(end),
+                "start_seconds": round(start, 2),
+                "end_seconds": round(end, 2),
+                "score": round(score, 4),
+            }
+        )
+    if not scores:
+        return {"error": "model could not score the sampled audio segments"}
+    probability = round(max(scores) * 100.0, 1)
+    return {
+        "method": f"Local audio classifier ({model_name}, {len(scores)} segments)",
+        "ai_probability": probability,
+        "label": _probability_label(probability),
+        "segments": segments,
+        "timestamps": [
+            dict(segment)
+            for segment in segments
+            if segment["score"] >= _LOCAL_AUDIO_THRESHOLD
+        ],
+        "segments_analyzed": len(scores),
+        "raw": segments[:30],
+    }
+
+
 def _remote_detector(
     filename: str,
     data: bytes,
@@ -407,7 +614,13 @@ def _remote_detector(
     return payload
 
 
-def _findings(media_type: str, c2pa: dict, metadata: dict, detector: dict | None) -> list[str]:
+def _findings(
+    media_type: str,
+    c2pa: dict,
+    metadata: dict,
+    detector: dict | None,
+    reverse_lookup: dict | None = None,
+) -> list[str]:
     findings: list[str] = []
     if c2pa.get("found"):
         generator = c2pa.get("claim_generator")
@@ -451,6 +664,22 @@ def _findings(media_type: str, c2pa: dict, metadata: dict, detector: dict | None
                 f"Detector AI likelihood: {detector['ai_probability']}% "
                 f"({detector.get('label', 'Uncertain')})"
             )
+    if reverse_lookup:
+        matches = reverse_lookup.get("matches") or []
+        if matches:
+            best = matches[0].get("score")
+            findings.append(
+                f"Reverse-image lookup found {len(matches)} similar image(s) "
+                f"(best score {best}); a match means the image was reposted, "
+                "not that it is true or false."
+            )
+        elif reverse_lookup.get("available"):
+            findings.append(
+                "Reverse-image lookup found no matching image in the configured index."
+            )
+        else:
+            reason = reverse_lookup.get("reason") or "index unavailable"
+            findings.append(f"Reverse-image lookup unavailable: {reason}.")
     return findings
 
 
@@ -484,9 +713,12 @@ def analyze_media(
 
     detector: dict | None = None
     local_probability = False
+    reverse_lookup: dict | None = None
     if settings is not None and not offline:
         endpoint = getattr(settings, "media_detector_endpoint", "")
         image_model = getattr(settings, "media_image_model", "")
+        audio_model = getattr(settings, "media_audio_model", "")
+        reverse_endpoint = getattr(settings, "media_reverse_lookup_endpoint", "")
         if endpoint:
             detector = _remote_detector(filename, data, media_type, settings)
         elif media_type == "image" and image_model:
@@ -495,6 +727,16 @@ def analyze_media(
         elif media_type == "video" and image_model:
             detector = _local_video_detector(data, filename, image_model, metadata)
             local_probability = True
+        elif media_type == "audio" and audio_model:
+            detector = _local_audio_detector(data, filename, audio_model, metadata)
+            local_probability = True
+        if media_type == "image" and phash and reverse_endpoint:
+            reverse_lookup = reverse_image.lookup(
+                phash,
+                reverse_endpoint,
+                api_key=getattr(settings, "media_reverse_lookup_api_key", ""),
+                timeout=getattr(settings, "media_reverse_lookup_timeout", 3.0),
+            )
 
     ai_probability = None
     label = "Unknown"
@@ -520,15 +762,24 @@ def analyze_media(
             if isinstance(value, list):
                 manipulation[key] = value
 
-    findings = _findings(media_type, c2pa, metadata, detector)
+    findings = _findings(media_type, c2pa, metadata, detector, reverse_lookup)
     notes = [
         "Hashes and metadata are deterministic. A missing C2PA manifest is common and is not proof of manipulation.",
-        "Detectors are optional. Set FND_MEDIA_IMAGE_MODEL for local image and video keyframe checks, or configure a detector endpoint for audio and video.",
+        "Detectors are optional. Set FND_MEDIA_IMAGE_MODEL for local image and video keyframe checks, "
+        "FND_MEDIA_AUDIO_MODEL for local audio checks, or configure a detector endpoint for any media type.",
     ]
     if media_type == "video":
         notes.append("Video results can include timestamp intervals when the detector returns them.")
     if media_type == "audio":
-        notes.append("Audio results can include timestamp intervals when the detector returns them.")
+        notes.append(
+            "Audio results can include timestamp intervals when the detector returns them; "
+            "the local audio adapter scans at most the first 120 seconds."
+        )
+    if reverse_lookup is not None:
+        notes.append(
+            "A reverse-image match means the image (or a very similar one) exists elsewhere; "
+            "it does not prove the image or its claim is true or false."
+        )
 
     return {
         "media_type": media_type,
@@ -543,6 +794,7 @@ def analyze_media(
         "label": label,
         "method": method,
         "manipulation": manipulation,
+        "reverse_lookup": reverse_lookup,
         "findings": findings,
         "notes": notes,
     }

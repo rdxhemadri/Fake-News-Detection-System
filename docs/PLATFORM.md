@@ -16,7 +16,7 @@ This guide covers the platform layer. The default install is free, open source a
 | System 1 content/stance gatekeeper | Local rule-based heuristic (`HeuristicSystemOne`) or local NLI (`cross-encoder/nli-deberta-v3-xsmall`) | Local open-source Laya/Kev, or hosted Jev/any HTTP endpoint |
 | Domain age / registration | RDAP (`rdap.org`, keyless, with external OSINT on) | `python-whois` optional fallback |
 | System 2 second opinion | Local open-source model with Ollama (`qwen3`, `llama3.1` and others) | Any OpenAI-compatible endpoint with `FND_AGENT_API_KEY` |
-| Image/video/audio ML detector | Local open-source Hugging Face image model, or a self-hosted detector | Any hosted detector endpoint with optional key |
+| Image/video/audio ML detector | Local open-source Hugging Face image and audio models, or a self-hosted detector | Any hosted detector endpoint with optional key |
 | Auth, cache, queue, audit store | API keys you generate, in-memory cache, SQLite | Redis, PostgreSQL (both open source, self-hosted) |
 | Notifications | Generic webhook to self-hosted Mattermost/Rocket.Chat, or any URL that accepts JSON | Slack/other hosted webhook URL |
 | Media provenance | `c2pa-python`, Pillow, FFmpeg/ffprobe (all open source) | None needed |
@@ -35,7 +35,7 @@ This guide covers the platform layer. The default install is free, open source a
 | Provenance / OSINT | `fnd/provenance.py` | SHA-256, EXIF/XMP, perceptual hash, C2PA, domain/TLS/WHOIS, keyless fact-check search, open reference lookups, Wayback |
 | Domain reputation | `fnd/reputation.py` | CRED-1 category and score for known domains; unknown is not reliable |
 | Local ClaimReview index | `fnd/factcheck_index.py` | Offline SQLite FTS5 search over the open ClaimReview feed |
-| Media analysis | `fnd/media.py` | Image, video and audio hashes, metadata, C2PA and optional open-source detector |
+| Media analysis | `fnd/media.py` | Image, video and audio hashes, metadata, C2PA, optional local image/video-keyframe/audio models, opt-in reverse-image hash lookup and remote detector contract |
 | Audit bundles | `fnd/audit.py` | Hash, optional HMAC signature, SQLite or PostgreSQL storage, JSON and Markdown export |
 | API protection | `fnd/security.py` | API keys and rate limiting, memory or Redis |
 | Browser extension | `extension/` | Manifest V3 popup that sends the current page text to `/api/predict` |
@@ -318,6 +318,31 @@ For **video**, install FFmpeg (`apt install ffmpeg` or `brew install ffmpeg`) an
 models, label mapping, observed smoke numbers and limits are in the
 [local media detector model card](../training/models/local-media-detector.md).
 
+### Local open-source audio model (audio deepfakes)
+
+For audio, install FFmpeg and set an audio-classification pipeline:
+
+```bash
+export FND_MEDIA_AUDIO_MODEL=MelodyMachine/Deepfake-audio-detection-V2  # Apache-2.0
+```
+
+This Wav2Vec2 model (~95M parameters, 378 MB download; verify the licence before
+deployment) is loaded lazily and cached per process. FFmpeg decodes at most the
+first 120 seconds into 16 kHz mono PCM; the adapter scores 4-second windows with
+a 2-second hop, capped at 30 evenly spaced windows, and reports the peak window
+score (0..100), `segments`, and `timestamps` for windows at or above 0.7. It
+needs `requirements-ml.txt` (torch, transformers, numpy) and FFmpeg. CPU
+inference works for occasional short clips; a GPU is faster for long clips, and
+plan for roughly 0.5–2 GB of process memory with PyTorch loaded (measure on
+your host). Without FFmpeg or the model, deterministic checks still run and the
+report explains why. The upstream card reports 0.9973 accuracy on its own
+split, but this project has no accuracy or calibration benchmark for the
+adapter, so treat it as a screen, not proof. Details:
+[audio detector model card](../training/models/local-audio-detector.md). Other
+models with different licences (for example
+`Sadanie/pellav2-audio-deepfake-detector`, check its Pella Community License
+revenue terms, or AASIST4) can run behind the detector endpoint below.
+
 ### Self-hosted open-source media detector
 
 Set an endpoint that accepts multipart `file` and returns JSON:
@@ -337,14 +362,24 @@ Set an endpoint that accepts multipart `file` and returns JSON:
 export FND_MEDIA_DETECTOR_ENDPOINT=http://127.0.0.1:8020/detect
 ```
 
-This is the path for open-source video and audio deepfake models. It avoids making OpenCV, FFmpeg or large model downloads mandatory. A `FND_MEDIA_DETECTOR_API_KEY` is optional and only needed if your self-hosted or hosted detector asks for one.
+This is the path for open-source video, tamper-localisation and alternative audio deepfake models. It avoids making OpenCV, FFmpeg or large model downloads mandatory. A `FND_MEDIA_DETECTOR_API_KEY` is optional and only needed if your self-hosted or hosted detector asks for one.
+
+### Optional reverse-image lookup (images only)
+
+Set `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT` (with optional
+`FND_MEDIA_REVERSE_LOOKUP_API_KEY` and `FND_MEDIA_REVERSE_LOOKUP_TIMEOUT`) to
+query a self-hosted similarity index. Only the 64-bit image `phash` is sent,
+never the image; no index is bundled and offline mode skips it. Matches show
+source, URL and similarity score, but a match only means the image (or a very
+similar one) was reposted elsewhere, not that it is true or false. Contract,
+self-hosting recipe and limits: [`REVERSE_IMAGE.md`](REVERSE_IMAGE.md).
 
 Where to find open models: benchmark lists such as `ant-research/Awesome-AIGC-Image-Video-Detection` (Community Forensics, AIGVDBench, GenVidBench, AGIDefect-4K, ActivityForensics). Check each model's license before use. Current free options checked December 2026: `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only) or `umm-maybe/AI-image-detector` (CC BY 4.0, permissive) for the local pipeline, `OwensLab/commfor-model-384` (MIT, needs its own loader), `Sadanie/pellav2-audio-deepfake-detector` (audio, custom Pella Community License: free under $5M revenue, commercial license above), `inclusionAI/DefakerOne2` (image and video, 2B) and `AASIST4` (audio). See [`MODELS.md`](MODELS.md) for the full table and training roadmap and [`MODEL_LICENSES.md`](../MODEL_LICENSES.md) for verified terms.
 
 What is not built in:
 
-- Region-level inpainting localisation and video/audio deepfake models. Self-host an open model behind the detector contract above.
-- Reverse-image search. Use an open or self-hosted service and add it as a detector field or a separate service.
+- Region-level inpainting localisation, full-video temporal models and models that are not Hugging Face image/audio-classification pipelines. Self-host them behind the detector contract above.
+- A bundled reverse-image index or third-party reverse search. The opt-in hash-only adapter is described in [`REVERSE_IMAGE.md`](REVERSE_IMAGE.md).
 - Exact "how much AI" percentages. Span coverage for text and region/timestamp lists for media come from the detector that produced them.
 
 ## Shared cache with Redis (open source, self-hosted)
@@ -637,8 +672,8 @@ The response keeps `label`, `confidence`, `reason`, `method`, `evidence`, `trail
 | --- | --- | --- |
 | Laya / Kev System 1 models | Large model files; the app keeps the offline demo light | Start the open-source Laya or Kev server locally and set `FND_DECISION_ENDPOINT` |
 | System 2 agent | Needs a model server and adds latency | Install Ollama, `ollama pull qwen3`, set `FND_ENABLE_AGENT=true` |
-| Video/audio deepfake model | Large dependencies and models | Install FFmpeg and set `FND_MEDIA_IMAGE_MODEL` for video keyframes; self-host an audio or video model behind `FND_MEDIA_DETECTOR_ENDPOINT` |
-| Reverse-image search | No free keyless API with stable terms | Use a self-hosted or open service and add it as a detector or service |
+| Video/audio deepfake model | Large dependencies and models | Install FFmpeg and set `FND_MEDIA_IMAGE_MODEL` for video keyframes or `FND_MEDIA_AUDIO_MODEL` for audio; self-host other models behind `FND_MEDIA_DETECTOR_ENDPOINT` |
+| Reverse-image lookup | No bundled index and no default network call | Run a small self-hosted index and set `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT`; see [`REVERSE_IMAGE.md`](REVERSE_IMAGE.md) |
 | WHOIS domain age | Optional package and registry rate limits | `pip install python-whois` |
 | C2PA signatures | Optional package | `pip install c2pa-python` |
 | Shared cache / multi-worker store | Needs a server | Self-host Redis or PostgreSQL with Docker |
@@ -659,10 +694,11 @@ This table lists the main open-source tools found in the current research. "Done
 | Open OSINT APIs | Done | GDELT, Wayback/CDX, OpenAlex, Crossref, Wikidata, Wikipedia, RDAP |
 | Domain reputation list | Done (CRED-1) | CRED-1 compact list (`fnd/reputation.py`, CC BY 4.0); Iffy.news Index is a possible extra source |
 | Image AI detector | Done via generic model setting | `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only), `umm-maybe/AI-image-detector` (CC BY 4.0, permissive), `wiltodelta/ai-image-detector` (Apache-2.0); `OwensLab/commfor-model-384` (MIT) needs a custom loader |
-| Audio deepfake detector | Next | AASIST / AASIST-L (`clovaai/aasist`, MIT, very small) |
+| Audio deepfake detector | Done (local optional pipeline) | `MelodyMachine/Deepfake-audio-detection-V2` (Apache-2.0, ~95M, 378 MB) via `FND_MEDIA_AUDIO_MODEL`; `Sadanie/pellav2-audio-deepfake-detector` (Pella license) or AASIST / AASIST-L (`clovaai/aasist`, MIT) behind the detector contract |
 | Video deepfake detector | Next | DeepfakeBench detectors (CC BY-NC 4.0, research only); AIGVDBench/GenVidBench are benchmarks |
 | Inpainting localisation | Next | FUSED (MIT) on GPU; IML-ViT (MIT) |
 | Perceptual hash | Done | Built-in dHash; PDQ (BSD) and `imagehash` (BSD) are stronger options |
+| Reverse-image lookup | Optional self-hosted adapter | Hash-only contract via `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT`; no bundled index; see [`REVERSE_IMAGE.md`](REVERSE_IMAGE.md) |
 | C2PA and metadata | Done | `c2pa-python`, Pillow, FFmpeg/ffprobe, ExifTool (GPL-3.0) |
 | Local System 1 model | Optional via HTTP | Laya (Apache-2.0), Kev (Apache-2.0), SemIf scoring harness (MIT code) |
 | Satire / parody gate | Done (trained classifier + fallback) | Local TF-IDF logistic regression (`fnd/satire.py`, open Onion/HuffPost headlines + curated set); held-out eval in `benchmark/SATIRE.md` |
@@ -680,7 +716,7 @@ Datasets and checkpoints have their own licenses. Check them before commercial u
 ## Known limits
 
 - **No built-in Laya/Kev/Jev model files.** Use the local open-source servers with the HTTP contract above.
-- **No production video/audio deepfake model.** Self-host an open model behind the detector contract (see `training/README.md` and `docs/FREE_MODELS.md`).
+- **Optional media models are screens, not production forensics.** The local audio model has no project benchmark and full-video/tamper-localisation models need a self-hosted detector endpoint (see `training/README.md` and `docs/FREE_MODELS.md`).
 - **Domain reputation is a negative-signal list.** A missing domain means unknown, not reliable.
 - **The ClaimReview index is a snapshot.** Rebuild it with `scripts/build_factcheck_db.py` to pick up new fact-checks; live search remains the default when no index is set.
 - **System 1 is still a model (or a heuristic).** It removes format errors, not factual mistakes. Calibrate and test on your own data.

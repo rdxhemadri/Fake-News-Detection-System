@@ -8,7 +8,7 @@ This guide answers three questions for every layer of the detector:
 
 Model names and licences change. The names below were checked on **2026-12-20**;
 license metadata for defaults and documented options was re-checked on
-**2026-12-31** in [`MODEL_LICENSES.md`](../MODEL_LICENSES.md) and
+**2026-12-31** (local audio model on **2027-01-01**) in [`MODEL_LICENSES.md`](../MODEL_LICENSES.md) and
 [`models/manifest.json`](../models/manifest.json). Always read the model card
 and licence before you deploy or fine-tune a checkpoint. A model that was not
 evaluated on this repository's sets is marked as an **option to test**, not as
@@ -23,6 +23,9 @@ use `umm-maybe/AI-image-detector` CC BY 4.0 for production); and
 (free only under $5M revenue, commercial license above), not MIT. The local
 image/video-keyframe adapter, its smoke observations and limits are documented
 in the [media detector model card](../training/models/local-media-detector.md).
+The optional local audio adapter uses `MelodyMachine/Deepfake-audio-detection-V2`
+(Apache-2.0, verified 2027-01-01; see the
+[audio detector model card](../training/models/local-audio-detector.md)).
 
 > **Rules for every model choice**
 > - Local and open-weight models are the default. Hosted APIs are optional and BYOK.
@@ -50,7 +53,7 @@ in the [media detector model card](../training/models/local-media-detector.md).
 | Auxiliary / judge model | Reuses main target | Second small local model | A **different model family** from the main answerer (for example Qwen answers, DeepSeek or Gemma judges) | `FND_AUX_PROVIDER`, `FND_AUX_MODEL` |
 | Image AI detector | None (hashes, metadata, C2PA only) | `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only) or `umm-maybe/AI-image-detector` (CC BY 4.0, permissive), both HF image-classification pipelines | `OwensLab/commfor-model-384` (MIT, custom loader), `inclusionAI/DefakerOne2` (2B, image + video + tamper/localisation, self-hosted behind the media contract) | `FND_MEDIA_IMAGE_MODEL` or `FND_MEDIA_DETECTOR_ENDPOINT` |
 | Video deepfake | None | Keyframe sampler + image detector | `DefakerOne2` or an open keyframe model behind the detector contract | `FND_MEDIA_DETECTOR_ENDPOINT` |
-| Audio deepfake | None | `Sadanie/pellav2-audio-deepfake-detector` (custom Pella Community License: free under $5M revenue, otherwise commercial license; strongest open-weights result in the Dec 2026 Podonos benchmark) | `AASIST4` (W2V-BERT 2.0 back-end, check licence) or `pellav2`, behind the detector contract | `FND_MEDIA_DETECTOR_ENDPOINT` |
+| Audio deepfake | None | Local `MelodyMachine/Deepfake-audio-detection-V2` (Wav2Vec2, Apache-2.0, ~95M params / 378 MB, needs FFmpeg + `requirements-ml.txt`; 4 s windows, first 120 s max), or `Sadanie/pellav2-audio-deepfake-detector` (custom Pella Community License: free under $5M revenue, otherwise commercial license; strongest open-weights result in the Dec 2026 Podonos benchmark) | `AASIST4` (W2V-BERT 2.0 back-end, check licence) or `pellav2`, behind the detector contract | `FND_MEDIA_AUDIO_MODEL` or `FND_MEDIA_DETECTOR_ENDPOINT` |
 
 Notes on the table:
 
@@ -61,6 +64,13 @@ Notes on the table:
   and more setup. They are roadmap targets, not bundled defaults.
 - The names in this table are current at the date above; verify the exact model
   id, licence and input format on Hugging Face before switching.
+- **Local audio adapter limits and hardware:** CPU inference is usable for
+  occasional short clips and a GPU speeds up long clips; loading PyTorch and the
+  378 MB model needs roughly 0.5–2 GB of process memory (measure on your host).
+  FFmpeg decodes at most the first 120 s to 16 kHz mono PCM; up to 30 windows of
+  4 s with a 2 s hop are scored and the peak window score is reported. There is
+  no project accuracy, calibration or robustness benchmark, and the score is an
+  uncalibrated screen, not proof. Details: [audio detector model card](../training/models/local-audio-detector.md).
 - **Language routing (phase 1, no model):** `fnd/language.py` uses a dependency-free
   Unicode script heuristic and records the result in the verdict trail and
   `decision.language`. For dominant non-Latin scripts (Hindi/Marathi Devanagari,
@@ -117,7 +127,7 @@ model if you use side tasks.
 | System 2 | `Qwen/Qwen3.8-27B` in 4-bit (or `qwen3:8b` if 12 GB) |
 | Judge / auxiliary | A different family, for example `google/gemma-4-31b` 4-bit or `deepseek-ai/DeepSeek-V4.1-Flash` via BYOK |
 | AI-text | Keep `Hello-SimpleAI/chatgpt-detector-roberta`; add `fakespot-ai/roberta-base-ai-text-detection-v1` as a second vote |
-| Media | `Organika/sdxl-detector` for evaluation images/video keyframes (non-commercial; `umm-maybe/AI-image-detector` is CC BY 4.0 for production), `Sadanie/pellav2-audio-deepfake-detector` (Pella Community License, check revenue terms) for audio |
+| Media | `Organika/sdxl-detector` for evaluation images/video keyframes (non-commercial; `umm-maybe/AI-image-detector` is CC BY 4.0 for production), `MelodyMachine/Deepfake-audio-detection-V2` (Apache-2.0) for local audio, `Sadanie/pellav2-audio-deepfake-detector` (Pella Community License, check revenue terms) as a stronger audio option |
 
 Pairing: System 1 returns typed choices with probabilities; System 2 receives
 those choices, the evidence and the claim list, and must return JSON with
@@ -201,7 +211,7 @@ the data, licence, seed and held-out score.
 | AI-text detector | `roberta-large` / `fakespot-ai/roberta-base-ai-text-detection-v1` fine-tune | M4, RAID, EditLens; keep OOD models out of train | F1 on unseen generators, calibration, false positives on human news | `FND_AI_MODEL=/path/to/model` | 8–24 GPU hours |
 | System 1 decision model | Fine-tune a small LLM/encoder with typed output, or serve GTE/DeBERTa zero-shot | Content-type, stance, check-worthiness labels | Macro F1, invalid-output rate, latency | HTTP contract + `FND_DECISION_ENDPOINT` | 1–2 weeks |
 | Image detector | `Organika/sdxl-detector` fine-tune, or a CommunityForensics-trained model exported as an image-classification pipeline | CommunityForensics + your news images | AUC on unseen generators, false positives on real photos | `FND_MEDIA_IMAGE_MODEL` | 1–2 weeks |
-| Audio detector | `Sadanie/pellav2-audio-deepfake-detector` or AASIST4 wrapper | ASVspoof-style data; evaluate on your recordings | EER, false positives | detector contract | 1 week |
+| Audio detector | `MelodyMachine/Deepfake-audio-detection-V2` fine-tune, or `Sadanie/pellav2-audio-deepfake-detector` / AASIST4 wrapper | ASVspoof-style data; evaluate on your recordings | EER, false positives | `FND_MEDIA_AUDIO_MODEL` or detector contract | 1 week |
 | System 2 LoRA | Qwen3.8-27B / Qwen3-8B / Gemma 4 31B with Unsloth or TRL | Verified claim → evidence → JSON verdict with citations | Citation faithfulness, JSON validity, calibration, cost | `FND_BRAIN_PROVIDER=ollama` / vLLM | 1–3 weeks |
 
 ### Phase 3 — multi-GPU / production research

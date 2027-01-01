@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-31",
+  "checked_at": "2027-01-01",
   "repository_license": "MIT",
-  "notes": "Inventory of models and datasets used by default, bundled, or documented as one-variable options. License metadata was checked on 2026-12-31; re-check upstream terms before commercial deployment. Unpinned Hugging Face models are fetched from the default branch at runtime.",
+  "notes": "Inventory of models and datasets used by default, bundled, or documented as one-variable options. License metadata was checked on 2026-12-31 and the local audio model on 2027-01-01; re-check upstream terms before commercial deployment. Unpinned Hugging Face models are fetched from the default branch at runtime.",
   "components": [
     {
       "id": "hamzab/roberta-fake-news-classification",
@@ -227,6 +227,31 @@
       "commercial_use": "allowed",
       "attribution": "Include the MIT copyright and permission notice when redistributing.",
       "notes": "Not directly loadable as a transformers image-classification pipeline; serve it or another detector behind FND_MEDIA_DETECTOR_ENDPOINT."
+    },
+    {
+      "id": "MelodyMachine/Deepfake-audio-detection-V2",
+      "name": "Deepfake audio detection V2",
+      "kind": "model",
+      "role": "Optional local audio deepfake detector (Wav2Vec2 audio-classification)",
+      "source_url": "https://huggingface.co/MelodyMachine/Deepfake-audio-detection-V2",
+      "revision": "unpinned (main; observed commit de3cde5a29c449bb5268814e421b46bf6ebdcd72 on 2027-01-01)",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "license_source": "Hugging Face model card metadata (license: apache-2.0), checked 2027-01-01; base model mo-thecreator/Deepfake-audio-detection also Apache-2.0",
+      "bundled": false,
+      "acquisition": "optional_download",
+      "default": false,
+      "used_by": [
+        "fnd/config.py (FND_MEDIA_AUDIO_MODEL)",
+        "fnd/media.py",
+        "docs/MODELS.md",
+        "docs/PLATFORM.md",
+        ".env.example",
+        "training/models/local-audio-detector.md"
+      ],
+      "commercial_use": "allowed",
+      "attribution": "Include the Apache-2.0 license and NOTICE information when redistributing the model or derivatives; credit MelodyMachine and the base checkpoint mo-thecreator/Deepfake-audio-detection.",
+      "notes": "About 95M parameters and a 378 MB safetensors download (16 kHz input). Upstream auto-generated card reports 0.9973 accuracy on its own audiofolder evaluation split; not independently verified here and not a held-out field result. No project benchmark; see training/models/local-audio-detector.md."
     },
     {
       "id": "ENTUM-AI/distilbert-clickbait-classifier",
