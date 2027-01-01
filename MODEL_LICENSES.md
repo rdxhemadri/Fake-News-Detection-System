@@ -28,7 +28,10 @@ deployment. This is an inventory, not legal advice.
 | Data Commons ClaimReview feed | Optional local ClaimReview index (`scripts/build_factcheck_db.py`) | **Unverified** | The feed contains no license field and aggregates third-party fact-checkers. Check Data Commons/Google and publisher terms before redistribution. |
 | `clmentbisaillon/fake-and-real-news-dataset` (ISOT) | Manual training input for the optional TF-IDF fallback (`train.py`) | **Unverified** | No license declared on the mirrors; check the original Kaggle terms. Artifacts are not bundled. |
 
-The local audio detector is documented in
+The local image and video-keyframe detector is documented in
+[`training/models/local-media-detector.md`](training/models/local-media-detector.md)
+(usage, label mapping, keyframe behavior, licence terms, smoke observations and
+known limits). The local audio detector is documented in
 [`training/models/local-audio-detector.md`](training/models/local-audio-detector.md)
 (windowing, label mapping, hardware, limitations and Apache-2.0 terms).
 

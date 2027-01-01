@@ -271,6 +271,48 @@ def test_reverse_image_docs_contract_and_env_example():
     assert "FND_MEDIA_REVERSE_LOOKUP_TIMEOUT" in env_example
 
 
+def test_local_media_detector_model_card_is_complete():
+    card_path = ROOT / "training" / "models" / "local-media-detector.md"
+    assert card_path.is_file()
+    card = card_path.read_text(encoding="utf-8")
+    for expected in (
+        "Organika/sdxl-detector",
+        "CC BY-NC 3.0",
+        "umm-maybe/AI-image-detector",
+        "CC BY 4.0",
+        "image-classification",
+        "six lossless PNG keyframes",
+        "not validation",
+        "Known failures and limitations",
+        "scripts/media_smoke.py",
+        "models/manifest.json",
+        "MODEL_LICENSES.md",
+        "audio",
+    ):
+        assert expected in card, expected
+    for path in ("MODEL_LICENSES.md", "docs/MODELS.md", "docs/PLATFORM.md", "ROADMAP.md"):
+        assert "local-media-detector.md" in (ROOT / path).read_text(encoding="utf-8"), path
+
+
+def test_quickstart_translations_exist_and_follow_the_honest_framing():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for code, phrase in (
+        ("es", "un veredicto es una pista"),
+        ("hi", "निर्णय एक संकेत है"),
+        ("mr", "निर्णय हा एक संकेत आहे"),
+    ):
+        path = ROOT / "docs" / "i18n" / f"README.{code}.md"
+        assert path.is_file()
+        text = path.read_text(encoding="utf-8")
+        assert "36/50" in text
+        assert "requirements-ml.txt" in text
+        assert "docker compose" in text
+        assert "python -m fnd check" in text
+        assert "README" in text and "MODEL_LICENSES.md" in text
+        assert phrase in text.lower()
+        assert f"docs/i18n/README.{code}.md" in readme
+
+
 def test_satire_model_card_records_provenance_metrics_and_limitations():
     card_path = ROOT / "training" / "models" / "satire-classifier.md"
     assert card_path.is_file()
