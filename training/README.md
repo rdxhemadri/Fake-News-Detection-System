@@ -84,8 +84,13 @@ your prompts, so do not send private newsroom text to free hosted APIs.
   --epochs 2 --batch-size 8
 ```
 
-5. Download the output folder, or keep it on the notebook and set
-   `FND_TRANSFORMER_MODEL=/kaggle/working/out/fake-news` in a demo Flask run.
+5. The saved model writes explicit `id2label`/`label2id` names inferred from
+   your raw labels (for example `REAL`/`FAKE`, `HUMAN`/`AI`,
+   `not_clickbait`/`clickbait`) instead of `LABEL_0`/`LABEL_1`. Override with
+   `--label-names NEGATIVE,POSITIVE` when needed.
+6. Download the output folder, or keep it on the notebook and set
+   `FND_TRANSFORMER_MODEL=/kaggle/working/out/fake-news` (fake/real),
+   `FND_AI_MODEL` (AI-text) or `FND_CLICKBAIT_MODEL` (clickbait) in a demo run.
 
 `training/colab_quickstart.ipynb` has these cells ready to open in Colab.
 
