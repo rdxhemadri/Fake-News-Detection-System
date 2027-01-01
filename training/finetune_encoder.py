@@ -15,11 +15,21 @@ Example (free Colab/Kaggle T4):
 
 The CSV needs a text column and a label column. Common labels such as
 fake/real, ai/human, clickbait/non-clickbait, 0/1 are mapped automatically.
+Label index 0 is the negative/real/human/not-clickbait class and index 1 is
+the positive/fake/ai/clickbait class. The saved model writes explicit
+``id2label``/``label2id`` names inferred from the raw labels (for example
+``REAL``/``FAKE``), so the Hugging Face pipeline returns the names the app's
+label maps expect instead of ambiguous ``LABEL_0``/``LABEL_1``. Override with
+``--label-names NEGATIVE,POSITIVE`` (for example ``--label-names REAL,FAKE``
+or ``--label-names not_clickbait,clickbait``).
+
 Then point the app at the saved folder (absolute path is safer):
 
     export FND_TRANSFORMER_MODEL=/full/path/to/training/out/fake-news
 
-See training/README.md for free GPU options, datasets and licenses.
+Use ``FND_AI_MODEL`` for AI-text models and ``FND_CLICKBAIT_MODEL`` for
+clickbait models. See training/README.md for free GPU options, datasets and
+licenses.
 """
 
 from __future__ import annotations
@@ -47,6 +57,14 @@ _POSITIVE = {"fake", "ai", "ai_generated", "ai-generated", "clickbait", "1", "tr
 _NEGATIVE = {"real", "human", "not_clickbait", "not-clickbait", "non_clickbait", "0", "false", "no"}
 
 
+_CLICKBAIT_TOKENS = {
+    "clickbait",
+    "not_clickbait",
+    "not-clickbait",
+    "non_clickbait",
+}
+
+
 def _to_label(raw: str) -> int:
     value = str(raw).strip().lower()
     if value in _POSITIVE:
@@ -54,6 +72,39 @@ def _to_label(raw: str) -> int:
     if value in _NEGATIVE:
         return 0
     raise ValueError(f"unknown label {raw!r}; map it to 0/1 in your CSV")
+
+
+def _label_maps(names: tuple[str, str]) -> tuple[dict[int, str], dict[str, int]]:
+    """Return ``(id2label, label2id)`` for the negative/positive class names."""
+    negative, positive = (str(name).strip() for name in names)
+    if not negative or not positive or negative == positive:
+        raise ValueError("label names must be two different non-empty strings")
+    id2label = {0: negative, 1: positive}
+    label2id = {negative: 0, positive: 1}
+    return id2label, label2id
+
+
+def _infer_label_names(raw_labels, override: str = "") -> tuple[str, str]:
+    """Infer negative/positive class names from the dataset's raw labels.
+
+    ``override`` is ``"NEGATIVE,POSITIVE"`` from ``--label-names``. Without an
+    override, recognised task vocabularies get the names the app's runtime
+    label maps expect; bare 0/1 labels default to ``REAL,FAKE`` because index
+    0 is the negative/real class and index 1 the positive/fake class.
+    """
+    if override.strip():
+        parts = [part.strip() for part in override.split(",")]
+        if len(parts) != 2 or not parts[0] or not parts[1] or parts[0] == parts[1]:
+            raise ValueError("--label-names needs exactly two different comma-separated names")
+        return parts[0], parts[1]
+    values = {str(raw).strip().lower() for raw in raw_labels}
+    if values & _CLICKBAIT_TOKENS:
+        return "not_clickbait", "clickbait"
+    if values & {"ai", "ai_generated", "ai-generated"}:
+        return "HUMAN", "AI"
+    if values & {"fake", "real"}:
+        return "REAL", "FAKE"
+    return "REAL", "FAKE"
 
 
 def main() -> int:
@@ -69,6 +120,12 @@ def main() -> int:
     parser.add_argument("--max-length", type=int, default=256)
     parser.add_argument("--max-samples", type=int, default=0, help="0 means all rows")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--label-names",
+        default="",
+        help="NEGATIVE,POSITIVE class names for id2label (e.g. REAL,FAKE); "
+        "inferred from the data when omitted",
+    )
     args = parser.parse_args()
 
     import torch  # noqa: PLC0415 - optional ML dependency
@@ -83,6 +140,7 @@ def main() -> int:
 
     rows = _read_rows(Path(args.data))
     examples = []
+    raw_labels = []
     for row in rows:
         text = str(row.get(args.text_column) or "").strip()
         raw_label = row.get(args.label_column)
@@ -93,8 +151,14 @@ def main() -> int:
         except ValueError:
             continue
         examples.append((text, label))
+        raw_labels.append(raw_label)
     if not examples:
         raise SystemExit("No usable rows. Check --text-column and --label-column.")
+    try:
+        label_names = _infer_label_names(raw_labels, args.label_names)
+        id2label, label2id = _label_maps(label_names)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     random.shuffle(examples)
     if args.max_samples and len(examples) > args.max_samples:
         examples = examples[: args.max_samples]
@@ -102,7 +166,12 @@ def main() -> int:
     train_rows, eval_rows = examples[:split], examples[split:] or examples[:1]
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
-    model = AutoModelForSequenceClassification.from_pretrained(args.model, num_labels=2)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        args.model,
+        num_labels=2,
+        id2label=id2label,
+        label2id=label2id,
+    )
 
     class Encoded(Dataset):
         def __init__(self, items):
@@ -167,7 +236,9 @@ def main() -> int:
                 "train_rows": len(train_rows),
                 "eval_rows": len(eval_rows),
                 "holdout_accuracy": round(accuracy, 4),
-                "labels": {"0": "negative/real/human", "1": "positive/fake/ai/clickbait"},
+                "labels": {str(index): name for index, name in id2label.items()},
+                "id2label": {str(index): name for index, name in id2label.items()},
+                "label2id": label2id,
             },
             indent=2,
         ),

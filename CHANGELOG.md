@@ -32,6 +32,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Models saved by `training/finetune_encoder.py` now carry explicit `id2label`/`label2id` names inferred from the dataset labels (`REAL`/`FAKE`, `HUMAN`/`AI`, `not_clickbait`/`clickbait`; override with `--label-names`). Previously a fake/real fine-tune saved `LABEL_0`/`LABEL_1` while the runtime map assumed index 0 = Fake, so a model trained with 0 = real, 1 = fake returned inverted Real/Fake verdicts (and clickbait scores) through `FND_TRANSFORMER_MODEL` / `FND_CLICKBAIT_MODEL`.
 - External link checking tolerates bot-blocked donation hosts (403/429) while still failing real errors (#147).
 - Resolved open CodeQL Python alerts: exact-host URL checks for Anthropic and local endpoints (`is_anthropic_url`, `is_local_url`), linear-time sentence splitting and span scoring in `fnd/ai_detect.py`, TLS 1.2 minimum for outbound TLS contexts, fixed temp-file suffixes for FFmpeg/ffprobe, sanitized user-facing error messages, and API-key rate-limit buckets that never hash the secret (#150).
 
