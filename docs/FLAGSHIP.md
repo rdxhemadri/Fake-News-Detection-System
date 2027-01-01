@@ -244,7 +244,7 @@ Good places for experienced contributors:
 - [x] Audio deepfake detector adapter (#37), local image/video-keyframe/audio model cards, and opt-in self-hosted reverse-image lookup (#41).
 - [x] Batch API (`POST /api/predict/batch`, #126).
 - [x] Durable webhook retry queue (#31, async delivery with retries in #157) and per-key usage counters/quotas (`/api/usage`, #144/#156).
-- [x] Language detection phase 1: script detection in the trail and honest non-Latin abstention (#171); multilingual model routing phase 2 stays open in #40.
+- [x] Language detection phase 1 (#171) and multilingual routing phase 2 (#194): script/Latin-script profiles, multilingual NLI stance, original-language claim search and an optional v0.1 multilingual Real/Fake encoder (`training/models/multilingual-verdict.md`); translated queries and broader language coverage stay open in #40.
 - [ ] Multilingual UI strings.
 - [ ] Chrome/Edge/Firefox extension listings and Firefox build (#177).
 

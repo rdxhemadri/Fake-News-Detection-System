@@ -54,16 +54,25 @@ All packages in `requirements-platform.txt` and `requirements.txt` are open sour
 no network call, using a small character-range heuristic. It reports the script,
 probable language name/code (for example Devanagari -> Hindi/Marathi, Tamil, Bengali,
 Gujarati, Telugu, Kannada, Malayalam, Odia, Arabic, Cyrillic, CJK, Japanese kana,
-Hangul), share of letters and whether a second script is mixed in. The verdict trail
-gets a `language` step and `decision.language` carries the structured report.
+Hangul), share of letters and whether a second script is mixed in. Compact stopword
+profiles identify 16 common Latin-script languages as a routing heuristic (not a
+statistical language ID). The verdict trail gets a `language` step and
+`decision.language` carries the structured report.
 
-Latin-script input keeps the existing English-oriented pipeline unchanged. For a
-dominant non-Latin script, the English-only stages (gatekeeper/claims, web claim
-matching, RoBERTa/TF-IDF classifiers, AI-text heuristic and clickbait) are skipped
-with explicit trail reasons and the result is an `Unknown` abstention that explains
-why. This avoids sending empty or degenerate text to English-only models. The
-heuristic cannot identify Latin-script languages other than English, and wiring a
-configured multilingual NLI/model into the route is tracked in #40.
+English input keeps the existing English-oriented pipeline unchanged. Non-English
+input skips the English-only stages (gatekeeper/claims, web claim matching,
+RoBERTa/TF-IDF classifiers, satire, AI-text heuristic and clickbait) with explicit
+trail reasons and takes the multilingual route when `FND_ENABLE_MULTILINGUAL=true`
+(the default): original-language claim search (when live web check is on),
+multilingual NLI stance (`MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`, when `[ml]` is
+installed) and an optional local multilingual verdict encoder
+(`FND_MULTILINGUAL_TRANSFORMER_MODEL`, see
+[`training/models/multilingual-verdict.md`](../training/models/multilingual-verdict.md)).
+When the route finds no evidence and no verdict encoder is configured it abstains
+with `Unknown` and an explicit reason instead of passing degenerate text to
+English-only models. Very short Latin-script text falls back to the English path
+with `language="und"` and low confidence. Translated search queries and broader
+language coverage remain open in #40.
 
 ## Fact-check lookup (free, keyless by default)
 
@@ -703,8 +712,9 @@ This table lists the main open-source tools found in the current research. "Done
 | Local System 1 model | Optional via HTTP | Laya (Apache-2.0), Kev (Apache-2.0), SemIf scoring harness (MIT code) |
 | Satire / parody gate | Done (trained classifier + fallback) | Local TF-IDF logistic regression (`fnd/satire.py`, open Onion/HuffPost headlines + curated set); held-out eval in `benchmark/SATIRE.md` |
 | Local System 2 model | Done | Ollama + Qwen3 (Apache-2.0) or Phi-4-mini (MIT) |
-| Language/script detection | Done (routing phase 1) | `fnd/language.py` Unicode script heuristic; skips English-only stages for non-Latin scripts (see #40 for multilingual model routing) |
-| Multilingual stance | Next | `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (MIT), `BAAI/bge-m3` zero-shot (MIT) |
+| Language/script detection | Done | `fnd/language.py` Unicode script heuristic plus Latin-script stopword profiles; non-English input skips English-only stages and takes the multilingual route or abstains |
+| Multilingual stance | Done (optional) | `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (MIT) when `[ml]` is installed; original-language claim search when web check is on |
+| Multilingual verdict (v0.1) | Optional local model, evaluated | `google-bert/bert-base-multilingual-cased` fine-tuned on LIAR2 + Fake.br/COVID19.BR + X-Fact train/dev (`training/models/multilingual-verdict.md`); weights via `FND_MULTILINGUAL_TRANSFORMER_MODEL`; supplementary benchmark run in `benchmark/external/` (English stays on RoBERTa) |
 | Clickbait/style flag | Done (heuristic + optional model) | `fnd/clickbait.py`; optional `ENTUM-AI/distilbert-clickbait-classifier` (Apache-2.0) |
 | Open fake-news datasets | Reference | X-FACT (MIT), FEVER (CC BY-SA 3.0), AVeriTeC (CC BY-NC 4.0) |
 | AI-text detectors | Done (separate flag) | Local classifier + heuristic; GLTR, Binoculars, Fast-DetectGPT are research tools |

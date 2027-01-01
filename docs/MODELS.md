@@ -86,12 +86,25 @@ Notes on the table:
   the multilingual route when `FND_ENABLE_MULTILINGUAL=true` (the default):
   multilingual NLI stance (`MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`, MIT),
   original-language claim search and an optional local multilingual verdict
-  encoder (`FND_MULTILINGUAL_TRANSFORMER_MODEL`, none bundled). When the route
-  finds neither evidence nor a configured verdict encoder, the pipeline abstains
-  with `Unknown` and an explicit reason. The stopword profile is a routing
-  heuristic, not a statistical language ID; very short Latin text keeps the
-  default English path with `language="und"` and low confidence. Translated
-  search queries and a benchmarked Indic verdict model remain open in #40.
+  encoder (`FND_MULTILINGUAL_TRANSFORMER_MODEL`). When the route finds neither
+  evidence nor a configured verdict encoder, the pipeline abstains with
+  `Unknown` and an explicit reason. The stopword profile is a routing heuristic,
+  not a statistical language ID; very short Latin text keeps the default English
+  path with `language="und"` and low confidence.
+- **Multilingual verdict encoder (optional, v0.1):** `google-bert/bert-base-multilingual-cased`
+  fine-tuned for binary `REAL`/`FAKE` on LIAR2 plus Portuguese Fake.br/COVID19.BR
+  and X-Fact train/dev rows (33,527 train / 4,195 validation rows; frozen test
+  splits and benchmark-overlapping rows removed). Weights are not bundled in git:
+  the repository ships the data builder (`training/build_multilingual_verdict_data.py`),
+  the fine-tune script (`training/finetune_multilingual_verdict.py`), the
+  [model card](../training/models/multilingual-verdict.md) and the evaluation run
+  in `benchmark/external/results/`. Point
+  `FND_MULTILINGUAL_TRANSFORMER_MODEL` at the downloaded/local model folder.
+  The external benchmark numbers are in
+  [`benchmark/external/README.md`](../benchmark/external/README.md); Portuguese,
+  Hindi and Tamil are in-distribution with training and Bengali is the only
+  unseen training language, so read the caveats before quoting them. Translated
+  search queries and broader language coverage remain open in #40.
 
 ## 2. Recommended complete combinations
 
@@ -182,7 +195,7 @@ Use only if you have a key and accept data leaving your server:
 | AI-text + verdict | Report AI-text and clickbait beside the verdict | Letting AI-text change Real/Fake; polished human text and edited AI text both fool it |
 | Verdict + calibration | Fit temperature/isotonic on validation, report ECE on held-out | Showing raw sigmoid or fixed 100% confidence as a probability |
 | Media + provenance | Hashes/C2PA/metadata + detector contract with regions/timestamps | Treating "no C2PA manifest" as proof of manipulation |
-| Multilingual | Detect script → skip English-only stages and abstain (current phase 1, `fnd/language.py`); later multilingual NLI + model + translated queries | English regex cues on Hindi/Tamil/Bengali text |
+| Multilingual | Detect script/Latin-script language → skip English-only stages → multilingual NLI + original-language claim search + optional v0.1 multilingual verdict encoder (`training/models/multilingual-verdict.md`); abstain when no route answers | English regex cues on Hindi/Tamil/Bengali text; translated search queries; uncalibrated encoder confidence |
 
 ## 4. Training and fine-tuning roadmap
 
@@ -220,7 +233,7 @@ the data, licence, seed and held-out score.
 | Task | Base model | Data | Eval | Plug-in | Effort |
 | --- | --- | --- | --- | --- | --- |
 | Real/Fake encoder | `answerdotai/ModernBERT-base`, `microsoft/deberta-v3-base`, `distilroberta-base` | FEVER + LIAR + ISOT + Indian news + your labelled data; deduplicate near-duplicates | Fresh held-out news, style-shift test, calibration, per-class precision | `FND_TRANSFORMER_MODEL=/path/to/model` | 4–12 GPU hours |
-| Multilingual verdict/stance | `microsoft/mdeberta-v3-base`, `xlm-roberta-base` | English + Hindi + Indic data (translate/augment carefully) | Per-language F1 and false-positive rate | `FND_NLI_MODEL`, `FND_TRANSFORMER_MODEL` | Days |
+| Multilingual verdict/stance | v0.1 shipped: `google-bert/bert-base-multilingual-cased` (`training/models/multilingual-verdict.md`); next: `microsoft/mdeberta-v3-base`, `xlm-roberta-base` | LIAR2 + Portuguese Fake.br/COVID19.BR + X-Fact train/dev (see model card); add new languages and independent publishers | Per-language F1 and false-positive rate on unseen datasets | `FND_MULTILINGUAL_TRANSFORMER_MODEL`, `FND_NLI_MODEL` | Days |
 | AI-text detector | `roberta-large` / `fakespot-ai/roberta-base-ai-text-detection-v1` fine-tune | M4, RAID, EditLens; keep OOD models out of train | F1 on unseen generators, calibration, false positives on human news | `FND_AI_MODEL=/path/to/model` | 8–24 GPU hours |
 | System 1 decision model | Fine-tune a small LLM/encoder with typed output, or serve GTE/DeBERTa zero-shot | Content-type, stance, check-worthiness labels | Macro F1, invalid-output rate, latency | HTTP contract + `FND_DECISION_ENDPOINT` | 1–2 weeks |
 | Image detector | `Organika/sdxl-detector` fine-tune, or a CommunityForensics-trained model exported as an image-classification pipeline | CommunityForensics + your news images | AUC on unseen generators, false positives on real photos | `FND_MEDIA_IMAGE_MODEL` | 1–2 weeks |
