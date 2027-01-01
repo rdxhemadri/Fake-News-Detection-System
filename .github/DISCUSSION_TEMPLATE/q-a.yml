@@ -1,0 +1,41 @@
+title: "[Q&A] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask how to use, set up, deploy or evaluate the project. No question is too basic.
+
+        **Check first:** [README](https://github.com/rdxhemadri/Fake-News-Detection-System#readme) · [SUPPORT.md](https://github.com/rdxhemadri/Fake-News-Detection-System/blob/main/SUPPORT.md) · [existing Q&A threads](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions?discussions_q=label%3Aquestion) · [FAQ in the maintainer thread](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/184).
+
+        Remove private text, URLs, tokens and API keys before posting logs. For a reproducible bug, a [bug report issue](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/new?template=bug_report.yml) is better. Security problems go through [SECURITY.md](https://github.com/rdxhemadri/Fake-News-Detection-System/blob/main/SECURITY.md) privately.
+  - type: textarea
+    id: question
+    attributes:
+      label: What do you need help with?
+      description: Include what you expected and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running it?
+      options:
+        - Not installed yet
+        - Local Python install (base)
+        - Local Python install with [ml]
+        - Docker / Docker Compose
+        - GitHub Pages browser demo (AI-text heuristic only)
+        - Google Colab
+        - Other
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "v0.3.0 or the commit hash"
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Commands, configuration (no secrets), error messages or screenshots.
+      render: shell

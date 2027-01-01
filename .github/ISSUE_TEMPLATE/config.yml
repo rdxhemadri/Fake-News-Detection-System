@@ -1,8 +1,17 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question or start a discussion
+    url: https://github.com/rdxhemadri/Fake-News-Detection-System/discussions
+    about: Setup help, usage questions, ideas, roadmap votes and show-and-tell belong in Discussions, not issues.
+  - name: Ask a maintainer (Q&A)
+    url: https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/184
+    about: Quick answers about evaluation, licences, deployment and contributing.
+  - name: Report a bad verdict, result or failure
+    url: https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/185
+    about: Share a real result or a miss with the input, expected result and stage trail.
   - name: Try the browser demo
     url: https://rdxhemadri.github.io/Fake-News-Detection-System/
-    about: Check the free browser demo before you open an issue.
+    about: Check the free browser demo (offline AI-text heuristic only) before you open an issue.
   - name: Report a security vulnerability
     url: https://github.com/rdxhemadri/Fake-News-Detection-System/security/advisories/new
     about: Report vulnerabilities privately. Do not open a public issue.

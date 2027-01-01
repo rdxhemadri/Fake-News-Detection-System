@@ -35,8 +35,11 @@ You do not need PyTorch to work on the web layer, the pipeline or the tests: the
 
 ## Where to start
 
-- Pick an idea from [ROADMAP.md](ROADMAP.md#good-first-issues-small-scoped-no-gpu-needed). Most of them need no GPU and no API key.
-- Data and benchmark PRs are welcome: add labelled items to `benchmark/dataset.jsonl` with a source URL, a license note and the expected label.
+- Say hello in [Introduce yourself](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/182), ask setup or design questions in [Q&A](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/184) or the pinned [community hub](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/57), and read the [community map](docs/COMMUNITY.md) and [7 ways to contribute](https://gist.github.com/rdxhemadri/24030014a1eb2ba7f86c47f15719f42f) guide.
+- Pick an idea from [ROADMAP.md](ROADMAP.md#good-first-issues-small-scoped-no-gpu-needed) or the [contributor hub #77](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/77). Most of them need no GPU and no API key.
+- Help shape priorities: vote in the [v0.4 newsroom beta thread](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/183), propose a design in [Ideas](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/new?category=ideas), or share a real result or failure in [Show and tell](https://github.com/rdxhemadri/Fake-News-Detection-System/discussions/185).
+- Data and benchmark PRs are welcome: add labelled items to `benchmark/dataset.jsonl` with a source URL, a license note and the expected label, or post one row in the monthly benchmark issue ([#179](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/179)).
+- For a first PR, read [docs/COMMUNITY.md](docs/COMMUNITY.md#ways-to-contribute) and the [7 ways guide](https://gist.github.com/rdxhemadri/24030014a1eb2ba7f86c47f15719f42f): one logical change, a test with fakes, and never tune on benchmark or held-out data.
 - Docs fixes, translations and new free fact-check sources are valuable too.
 - Pull requests get area labels automatically (`.github/labeler.yml`).
 - Good first issues are created from `ROADMAP.md`; maintainers run
