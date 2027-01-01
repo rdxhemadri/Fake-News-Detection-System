@@ -410,8 +410,12 @@ def test_link_checker_accepts_documented_bot_blocked_hosts():
     assert script._acceptable("https://www.buymeacoffee.com", 403)
     assert script._acceptable("https://www.patreon.com", 429)
     assert script._acceptable("https://datacommons.org", 403)
+    # Hugging Face returns 401 to unauthenticated datacenter clients on account pages.
+    assert script._acceptable("https://huggingface.co/new-space", 401)
+    assert script._acceptable("https://huggingface.co/settings/tokens", 401)
     # Real errors and unknown hosts still fail.
     assert not script._acceptable("https://liberapay.com", 404)
+    assert not script._acceptable("https://huggingface.co/missing-model", 404)
     assert not script._acceptable("https://example.org", 403)
     assert not script._acceptable("https://example.org", None)
 
