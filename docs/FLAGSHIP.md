@@ -211,7 +211,10 @@ Maintainer checklist:
 8. Label a second and third reviewer from regular contributors (see
    `GOVERNANCE.md`). **Not done yet** — CODEOWNERS still lists only the
    maintainer. Invite the most consistent contributors (`CraftCamp1`, `sws168`,
-   `Siddardha-CH`, `AbuSufian777`) after a short private message.
+   `Siddardha-CH`, `AbuSufian777`) after a short private message. The
+   bus-factor/continuity handover table is now in `GOVERNANCE.md`; a second
+   maintainer with release and account access is still required before the bus
+   factor is actually below 1.
 
 Good places for experienced contributors:
 

@@ -100,7 +100,7 @@ Active milestones:
 
 ## Next: open research and contribution
 
-- [ ] **Grow reviewers and maintainers.** Follow [GOVERNANCE.md](GOVERNANCE.md) and invite regular contributors to review one area.
+- [ ] **Grow reviewers and maintainers.** Follow [GOVERNANCE.md](GOVERNANCE.md) and its continuity checklist, and invite regular contributors to review one area (CODEOWNERS still lists one maintainer; a second reviewer/owner is still needed).
 - [ ] **Monthly community benchmark run.** Post one real run, one labelled row or one failure case each month (#179, see also #4).
 - [ ] **Evaluation set as data.** Accept PRs that add labelled items to `benchmark/dataset.jsonl` with source URLs and a license note.
 - [ ] **Model card folder.** Add cards for every fine-tuned model under `training/models/` with data, license and held-out scores.
