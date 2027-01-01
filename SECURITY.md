@@ -11,7 +11,7 @@ Security fixes are released on the latest `0.x` line. Upgrade to the newest rele
 
 ## Reporting a vulnerability
 
-Do not open a public issue. Send a private report through GitHub Security Advisories on this repository, or contact the maintainer through the profile page. Include the version, the steps to reproduce and the impact. You get an answer within seven days.
+Do not open a public issue. Send a private report through [GitHub Security Advisories](https://github.com/rdxhemadri/Fake-News-Detection-System/security/advisories/new), or contact the [maintainer](https://github.com/rdxhemadri) through the profile page. Include the version, the steps to reproduce and the impact. You get an answer within 7 days.
 
 ## Risks this app already handles
 
