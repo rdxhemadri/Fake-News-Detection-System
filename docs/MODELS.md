@@ -42,7 +42,7 @@ The optional local audio adapter uses `MelodyMachine/Deepfake-audio-detection-V2
 | --- | --- | --- | --- | --- |
 | Real/Fake text verdict | `hamzab/roberta-fake-news-classification` | Enable local NLI stance + claim search; keep RoBERTa | Fine-tuned `answerdotai/ModernBERT-base` or `microsoft/deberta-v3-base`, or ensemble with `Daxlia/Verite` / `roe-ai/difraud-deception-ensemble` | `FND_TRANSFORMER_MODEL` |
 | TF-IDF fallback | Local TF-IDF trained on 6k rows | Retrain on more deduplicated data | Replace with the encoder once it is available | `train.py`, model files |
-| Evidence stance (NLI) | Heuristic rules | `cross-encoder/nli-deberta-v3-xsmall` (70M, Apache-2.0) | `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (English) or `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (multilingual); test `dleemiller/finecat-nli-ultra-l` or `Horizon-Labs/hallucination-guard-base` | `FND_ENABLE_NLI=true`, `FND_NLI_MODEL` |
+| Evidence stance (NLI) | `cross-encoder/nli-deberta-v3-xsmall` when `[ml]` is installed (lazy load), heuristic rules otherwise | Same model; enable `[ml]` and keep `FND_ENABLE_NLI=true` (default) | English: `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`; multilingual: `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`; test `dleemiller/finecat-nli-ultra-l` or `Horizon-Labs/hallucination-guard-base` | `FND_ENABLE_NLI`, `FND_NLI_MODEL`, `FND_MULTILINGUAL_NLI_MODEL` |
 | Claim evidence retrieval | Keyless `ddgs` search + local ClaimReview index | Add local ClaimReview index | Add multilingual embeddings (`BAAI/bge-m3` or `ibm-granite/granite-embedding-278m-multilingual`) and a cross-encoder reranker (`BAAI/bge-reranker-v2-m3`) | retrieval modules (roadmap) |
 | Satire / parody gate | Trained TF-IDF logistic regression (`models/satire_model.json.gz`) + generic cues | Same model (pure Python, no ML runtime) | Fine-tune `microsoft/mdeberta-v3-base` or `FacebookAI/xlm-roberta-base` on multilingual satire; pair with CRED-1 satire domains | `FND_SATIRE_MODEL_PATH`, `FND_ENABLE_SATIRE_CLASSIFIER` |
 | Clickbait style signal | Offline heuristic | `ENTUM-AI/distilbert-clickbait-classifier` (Apache-2.0) | Fine-tune `distilbert-base-uncased` or `mDeBERTa-v3-base` on clickbait data | `FND_CLICKBAIT_MODEL` |
@@ -71,14 +71,27 @@ Notes on the table:
   4 s with a 2 s hop are scored and the peak window score is reported. There is
   no project accuracy, calibration or robustness benchmark, and the score is an
   uncalibrated screen, not proof. Details: [audio detector model card](../training/models/local-audio-detector.md).
-- **Language routing (phase 1, no model):** `fnd/language.py` uses a dependency-free
-  Unicode script heuristic and records the result in the verdict trail and
-  `decision.language`. For dominant non-Latin scripts (Hindi/Marathi Devanagari,
-  Tamil, Bengali and others) the English-only stages are skipped with explicit trail
-  reasons and the pipeline abstains with `Unknown` instead of sending empty text to
-  English-only models. Latin-script non-English languages are not distinguished yet;
-  a multilingual NLI/model route (for example `mDeBERTa-v3-base-mnli-xnli`) is a
-  follow-up in #40.
+- **NLI stance and reranking (default when `[ml]` is installed):** the gatekeeper
+  scores each evidence passage as the NLI premise and the claim as the hypothesis
+  (`cross-encoder/nli-deberta-v3-xsmall` for English). Label names are read from
+  `config.id2label`, so models with different label orders (for example
+  `mDeBERTa-v3-base-mnli-xnli`) work. Evidence is sorted by stance confidence before
+  the top-5 cap. With `torch`/`transformers` missing or the model unavailable, the
+  gatekeeper status reports `heuristic` and the rule-based stance is used.
+- **Language routing:** `fnd/language.py` uses a dependency-free Unicode script
+  heuristic plus compact stopword profiles for 16 Latin-script languages. The
+  result is stored in the trail and `decision.language` (`script`, `language`,
+  `route`, `confidence`, `method`). Non-English input skips English-only stages
+  (RoBERTa/TF-IDF, satire, AI-text, clickbait, English claim extractor) and takes
+  the multilingual route when `FND_ENABLE_MULTILINGUAL=true` (the default):
+  multilingual NLI stance (`MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`, MIT),
+  original-language claim search and an optional local multilingual verdict
+  encoder (`FND_MULTILINGUAL_TRANSFORMER_MODEL`, none bundled). When the route
+  finds neither evidence nor a configured verdict encoder, the pipeline abstains
+  with `Unknown` and an explicit reason. The stopword profile is a routing
+  heuristic, not a statistical language ID; very short Latin text keeps the
+  default English path with `language="und"` and low confidence. Translated
+  search queries and a benchmarked Indic verdict model remain open in #40.
 
 ## 2. Recommended complete combinations
 

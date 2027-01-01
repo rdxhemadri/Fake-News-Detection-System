@@ -377,3 +377,157 @@ def test_generic_webhook_works_without_slack(monkeypatch):
     assert webhooks.notify_verdict(settings, {"label": "Real", "confidence": 90.0}) is True
     assert sent["url"].startswith("http://127.0.0.1:8065")
     assert sent["json"]["text"] == sent["json"]["content"]
+
+
+def test_nli_label_and_score_mapping_are_model_order_independent():
+    from fnd.nli import LocalNLI, map_stance_label, stance_from_scores
+
+    assert map_stance_label("ENTAILMENT") == "supports"
+    assert map_stance_label("contradiction") == "refutes_debunks"
+    assert map_stance_label("neutral") == "unrelated"
+    assert map_stance_label("LABEL_0") is None
+    # cross-encoder/nli-deberta-v3-xsmall order: contradiction, entailment, neutral.
+    assert stance_from_scores(
+        ["contradiction", "entailment", "neutral"], [0.1, 0.8, 0.1]
+    ) == ("supports", 0.8)
+    # mDeBERTa order: entailment, neutral, contradiction.
+    assert stance_from_scores(
+        ["entailment", "neutral", "contradiction"], [0.05, 0.05, 0.9]
+    ) == ("refutes_debunks", 0.9)
+    assert stance_from_scores(["LABEL_0", "LABEL_1"], [0.9, 0.1]) is None
+    assert LocalNLI("missing").name == "Local NLI (missing)"
+
+
+def test_local_nli_scores_claim_as_hypothesis_for_passage(monkeypatch):
+    import math
+    from types import SimpleNamespace
+
+    from fnd.nli import LocalNLI
+
+    class FakeTensor:
+        def __init__(self, data):
+            self.data = data
+
+        def to(self, _device):
+            return self
+
+        def detach(self):
+            return self
+
+        def cpu(self):
+            return self
+
+        def tolist(self):
+            return self.data
+
+    class FakeTorch:
+        @staticmethod
+        def no_grad():
+            class Context:
+                def __enter__(self):
+                    return None
+
+                def __exit__(self, *_args):
+                    return False
+
+            return Context()
+
+        @staticmethod
+        def softmax(values, dim=-1):
+            total = sum(math.exp(v) for v in values)
+            return FakeTensor([math.exp(v) / total for v in values])
+
+    captured = {}
+
+    def tokenizer(passage, claim, **kwargs):
+        captured["passage"] = passage
+        captured["claim"] = claim
+        captured["kwargs"] = kwargs
+        return {"input_ids": FakeTensor([1, 2])}
+
+    class FakeModel:
+        config = SimpleNamespace(
+            id2label={0: "contradiction", 1: "entailment", 2: "neutral"}
+        )
+
+        def to(self, _device):
+            return self
+
+        def eval(self):
+            return self
+
+        def __call__(self, **encoded):
+            assert encoded["input_ids"].data == [1, 2]
+            return SimpleNamespace(logits=[[0.1, 2.0, 0.2]])
+
+    nli = LocalNLI("fake-nli")
+    nli._pipeline = (tokenizer, FakeModel(), FakeTorch, "cpu")
+    result = nli.stance("The vaccine is safe.", "Officials confirmed the vaccine is safe.")
+    assert result is not None
+    stance, confidence = result
+    assert stance == "supports"
+    assert confidence > 0.75
+    assert captured["passage"] == "Officials confirmed the vaccine is safe."
+    assert captured["claim"] == "The vaccine is safe."
+    assert captured["kwargs"]["truncation"] is True
+
+
+def test_gatekeeper_routes_non_english_stance_to_multilingual_nli():
+    class RecordingNLI:
+        def __init__(self, name, result):
+            self.name = name
+            self.result = result
+            self.calls = []
+
+        def stance(self, claim, passage):
+            self.calls.append((claim, passage))
+            return self.result
+
+    english = RecordingNLI("English NLI", ("supports", 0.9))
+    multilingual = RecordingNLI("Multilingual NLI", ("refutes_debunks", 0.88))
+    gatekeeper = SystemOneGatekeeper(
+        Settings(enable_nli=False, enable_multilingual=True),
+        nli=english,
+        multilingual_nli=multilingual,
+    )
+    spanish_claim = (
+        "El gobierno anunció hoy una nueva medida para los ciudadanos. "
+        "La medida incluye más fondos para la salud y la educación."
+    )
+    decision = gatekeeper.evidence_stance(
+        spanish_claim, "La medida fue calificada como falsa por los verificadores."
+    )
+    assert decision.stance == "refutes_debunks"
+    assert decision.method == "Multilingual NLI"
+    assert multilingual.calls
+    assert english.calls == []
+
+    gatekeeper.evidence_stance("The council approved the budget.", "The council approved the budget today.")
+    assert english.calls
+    assert gatekeeper.status() == "nli"
+
+
+def test_nli_and_multilingual_defaults_and_env_flags(monkeypatch):
+    for key in (
+        "FND_ENABLE_NLI",
+        "FND_ENABLE_MULTILINGUAL",
+        "FND_MULTILINGUAL_NLI_MODEL",
+        "FND_MULTILINGUAL_TRANSFORMER_MODEL",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    defaults = Settings()
+    assert defaults.enable_nli is True
+    assert defaults.nli_model == "cross-encoder/nli-deberta-v3-xsmall"
+    assert defaults.enable_multilingual is True
+    assert defaults.multilingual_nli_model == "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+    assert defaults.multilingual_transformer_model == ""
+
+    monkeypatch.setenv("FND_ENABLE_NLI", "false")
+    monkeypatch.setenv("FND_ENABLE_MULTILINGUAL", "0")
+    monkeypatch.setenv("FND_MULTILINGUAL_NLI_MODEL", "local/model")
+    monkeypatch.setenv("FND_MULTILINGUAL_TRANSFORMER_MODEL", "local/verdict")
+    configured = Settings.from_env()
+    assert configured.enable_nli is False
+    assert configured.enable_multilingual is False
+    assert configured.multilingual_nli_model == "local/model"
+    assert configured.multilingual_transformer_model == "local/verdict"

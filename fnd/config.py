@@ -194,9 +194,16 @@ class Settings:
     decision_model: str = ""
     decision_api_key: str = ""
     decision_timeout: float = 10.0
-    # Free local NLI stance model (needs transformers, no API key).
-    enable_nli: bool = False
+    # Free local NLI stance model (needs [ml] extras, no API key). On by
+    # default: when torch/transformers or the model are unavailable the
+    # gatekeeper falls back to the heuristic rules without failing a check.
+    enable_nli: bool = True
     nli_model: str = "cross-encoder/nli-deberta-v3-xsmall"
+    # Non-English inputs route through multilingual NLI stance, optional
+    # multilingual claim search and an optional multilingual verdict encoder.
+    enable_multilingual: bool = True
+    multilingual_nli_model: str = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+    multilingual_transformer_model: str = ""
 
     # Deterministic provenance and OSINT layer.
     enable_provenance: bool = True
@@ -322,8 +329,16 @@ class Settings:
             decision_model=_env_str("FND_DECISION_MODEL", ""),
             decision_api_key=_env_str("FND_DECISION_API_KEY", ""),
             decision_timeout=_env_float("FND_DECISION_TIMEOUT", 10.0, minimum=0.5),
-            enable_nli=_env_bool("FND_ENABLE_NLI", False),
+            enable_nli=_env_bool("FND_ENABLE_NLI", True),
             nli_model=_env_str("FND_NLI_MODEL", "cross-encoder/nli-deberta-v3-xsmall"),
+            enable_multilingual=_env_bool("FND_ENABLE_MULTILINGUAL", True),
+            multilingual_nli_model=_env_str(
+                "FND_MULTILINGUAL_NLI_MODEL",
+                "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+            ),
+            multilingual_transformer_model=_env_str(
+                "FND_MULTILINGUAL_TRANSFORMER_MODEL", ""
+            ),
             enable_provenance=_env_bool("FND_ENABLE_PROVENANCE", True),
             enable_c2pa=_env_bool("FND_ENABLE_C2PA", True),
             enable_fact_check_api=_env_bool("FND_ENABLE_FACT_CHECK_API", True),
