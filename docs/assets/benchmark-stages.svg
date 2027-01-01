@@ -1,68 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="chart-title chart-desc">
-<title id="chart-title">Benchmark hits by stage and category</title>
-<desc id="chart-desc">Fresh 50-item benchmark results for web check, RoBERTa, TF-IDF fallback and full pipeline.</desc>
-<rect width="960" height="560" rx="20" fill="#f8fafc"/>
-<text x="32" y="42" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="22" font-weight="800" fill="#0b1220">Fresh 50-item benchmark</text>
-<text x="32" y="66" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" fill="#5b6678">2026-12-20 16:59 UTC · web check enabled · live search results vary by day</text>
-<circle cx="32" cy="92" r="6" fill="#2563eb"/>
-<text x="44" y="96" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" fill="#334155">Live web check</text>
-<circle cx="164" cy="92" r="6" fill="#7c3aed"/>
-<text x="176" y="96" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" fill="#334155">RoBERTa</text>
-<circle cx="246" cy="92" r="6" fill="#0f766e"/>
-<text x="258" y="96" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" fill="#334155">TF-IDF fallback</text>
-<circle cx="386" cy="92" r="6" fill="#0b1220"/>
-<text x="398" y="96" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" fill="#334155">Full pipeline</text>
-<line x1="150.0" y1="118" x2="150.0" y2="496" stroke="#e2e8f0" stroke-width="1"/>
-<text x="150.0" y="518" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">0%</text>
-<line x1="324.5" y1="118" x2="324.5" y2="496" stroke="#e2e8f0" stroke-width="1"/>
-<text x="324.5" y="518" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">25%</text>
-<line x1="499.0" y1="118" x2="499.0" y2="496" stroke="#e2e8f0" stroke-width="1"/>
-<text x="499.0" y="518" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">50%</text>
-<line x1="673.5" y1="118" x2="673.5" y2="496" stroke="#e2e8f0" stroke-width="1"/>
-<text x="673.5" y="518" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">75%</text>
-<line x1="848.0" y1="118" x2="848.0" y2="496" stroke="#e2e8f0" stroke-width="1"/>
-<text x="848.0" y="518" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">100%</text>
-<text x="136" y="190" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="14" font-weight="700" fill="#0b1220">Real news</text>
-<text x="136" y="208" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">n = 20</text>
-<rect x="150" y="128" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="128" width="209.4" height="15" rx="4" fill="#2563eb"/>
-<text x="367.4" y="140" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">6/20 (30%)</text>
-<rect x="150" y="149" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="149" width="593.3" height="15" rx="4" fill="#7c3aed"/>
-<text x="751.3" y="161" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">17/20 (85%)</text>
-<rect x="150" y="170" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="170" width="244.3" height="15" rx="4" fill="#0f766e"/>
-<text x="402.3" y="182" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">7/20 (35%)</text>
-<rect x="150" y="191" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="191" width="558.4" height="15" rx="4" fill="#0b1220"/>
-<text x="716.4" y="203" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">16/20 (80%)</text>
-<text x="136" y="322" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="14" font-weight="700" fill="#0b1220">Hoax</text>
-<text x="136" y="340" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">n = 20</text>
-<rect x="150" y="260" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="260" width="69.8" height="15" rx="4" fill="#2563eb"/>
-<text x="227.8" y="272" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">2/20 (10%)</text>
-<rect x="150" y="281" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="281" width="349.0" height="15" rx="4" fill="#7c3aed"/>
-<text x="507.0" y="293" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">10/20 (50%)</text>
-<rect x="150" y="302" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="302" width="2.0" height="15" rx="4" fill="#0f766e"/>
-<text x="160.0" y="314" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">0/20 (0%)</text>
-<rect x="150" y="323" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="323" width="383.9" height="15" rx="4" fill="#0b1220"/>
-<text x="541.9" y="335" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">11/20 (55%)</text>
-<text x="136" y="454" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="14" font-weight="700" fill="#0b1220">Satire (not Fake)</text>
-<text x="136" y="472" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">n = 10</text>
-<rect x="150" y="392" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="392" width="69.8" height="15" rx="4" fill="#2563eb"/>
-<text x="227.8" y="404" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">1/10 (10%)</text>
-<rect x="150" y="413" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="413" width="698.0" height="15" rx="4" fill="#7c3aed"/>
-<text x="856.0" y="425" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">10/10 (100%)</text>
-<rect x="150" y="434" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="434" width="558.4" height="15" rx="4" fill="#0f766e"/>
-<text x="716.4" y="446" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">8/10 (80%)</text>
-<rect x="150" y="455" width="698" height="15" rx="4" fill="#eef2f7"/>
-<rect x="150" y="455" width="628.2" height="15" rx="4" fill="#0b1220"/>
-<text x="786.2" y="467" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="700" fill="#334155">9/10 (90%)</text>
-<text x="32" y="538" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">Scoring: Real hit = Real; Hoax hit = Fake; Satire hit = not Fake. Full pipeline uses the System 1 satire gate before truth search.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">50-item benchmark by stage and category</title>
+<desc id="chart-desc">Full pipeline: 16/20 real news, 11/20 hoaxes, 9/10 satire not flagged Fake, 36/50 overall. Compares live web check, RoBERTa, TF-IDF fallback and the full pipeline. Full per-item results are in benchmark/REPORT.md.</desc>
+<rect width="1100" height="650" rx="24" fill="#f8fafc"/>
+<text x="40" y="50" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="24" font-weight="800" fill="#0b1220" text-anchor="start">50-item benchmark: every miss included</text>
+<text x="40" y="77" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.8" font-weight="400" fill="#5b6678" text-anchor="start">2026-12-20 16:59 UTC · web check enabled · live search results vary by day</text>
+<rect x="40" y="100" width="243" height="102" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="40" y="114" width="4" height="74" rx="2" fill="#0b1220"/>
+<text x="60" y="123" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1.1">OVERALL</text>
+<text x="60" y="153" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="25" font-weight="800" fill="#0b1220" text-anchor="start">36/50</text>
+<text x="60" y="178" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#475569" text-anchor="start">Full pipeline · 72% of all items</text>
+<rect x="299" y="100" width="243" height="102" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="299" y="114" width="4" height="74" rx="2" fill="#2563eb"/>
+<text x="319" y="123" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1.1">REAL NEWS</text>
+<text x="319" y="153" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="25" font-weight="800" fill="#0b1220" text-anchor="start">16/20</text>
+<text x="319" y="178" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#475569" text-anchor="start">Full pipeline · 80% called Real</text>
+<rect x="558" y="100" width="243" height="102" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="558" y="114" width="4" height="74" rx="2" fill="#b45309"/>
+<text x="578" y="123" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1.1">HOAXES</text>
+<text x="578" y="153" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="25" font-weight="800" fill="#0b1220" text-anchor="start">11/20</text>
+<text x="578" y="178" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#475569" text-anchor="start">Full pipeline · 55% called Fake</text>
+<rect x="817" y="100" width="243" height="102" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="817" y="114" width="4" height="74" rx="2" fill="#7c3aed"/>
+<text x="837" y="123" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1.1">SATIRE</text>
+<text x="837" y="153" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="25" font-weight="800" fill="#0b1220" text-anchor="start">9/10</text>
+<text x="837" y="178" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#475569" text-anchor="start">Full pipeline · 90% not flagged Fake</text>
+<text x="40" y="238" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1.1">HITS BY STAGE</text>
+<rect x="40" y="251" width="11" height="11" rx="3" fill="#2563eb"/>
+<text x="57" y="261" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">Live web check</text>
+<rect x="210" y="251" width="11" height="11" rx="3" fill="#7c3aed"/>
+<text x="227" y="261" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">RoBERTa</text>
+<rect x="380" y="251" width="11" height="11" rx="3" fill="#0f766e"/>
+<text x="397" y="261" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">TF-IDF fallback</text>
+<rect x="550" y="251" width="11" height="11" rx="3" fill="#0b1220"/>
+<text x="567" y="261" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" font-weight="600" fill="#334155" text-anchor="start">Full pipeline</text>
+<line x1="172.0" y1="272" x2="172.0" y2="566" stroke="#e2e8f0" stroke-width="1"/>
+<text x="172.0" y="588" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">0%</text>
+<line x1="376.0" y1="272" x2="376.0" y2="566" stroke="#e2e8f0" stroke-width="1"/>
+<text x="376.0" y="588" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">25%</text>
+<line x1="580.0" y1="272" x2="580.0" y2="566" stroke="#e2e8f0" stroke-width="1"/>
+<text x="580.0" y="588" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">50%</text>
+<line x1="784.0" y1="272" x2="784.0" y2="566" stroke="#e2e8f0" stroke-width="1"/>
+<text x="784.0" y="588" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">75%</text>
+<line x1="988.0" y1="272" x2="988.0" y2="566" stroke="#e2e8f0" stroke-width="1"/>
+<text x="988.0" y="588" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">100%</text>
+<text x="154" y="317" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.2" font-weight="800" fill="#0b1220" text-anchor="end">Real news</text>
+<text x="154" y="335" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="end">n = 20</text>
+<rect x="172" y="284" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="284" width="244.8" height="14" rx="4" fill="#2563eb"/>
+<text x="425.8" y="295.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">6/20 · 30%</text>
+<rect x="172" y="303" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="303" width="693.6" height="14" rx="4" fill="#7c3aed"/>
+<text x="874.6" y="314.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">17/20 · 85%</text>
+<rect x="172" y="322" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="322" width="285.6" height="14" rx="4" fill="#0f766e"/>
+<text x="466.6" y="333.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">7/20 · 35%</text>
+<rect x="172" y="341" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="341" width="652.8" height="14" rx="4" fill="#0b1220"/>
+<text x="833.8" y="352.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">16/20 · 80%</text>
+<text x="154" y="415" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.2" font-weight="800" fill="#0b1220" text-anchor="end">Hoax</text>
+<text x="154" y="433" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="end">n = 20</text>
+<rect x="172" y="382" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="382" width="81.6" height="14" rx="4" fill="#2563eb"/>
+<text x="262.6" y="393.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">2/20 · 10%</text>
+<rect x="172" y="401" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="401" width="408.0" height="14" rx="4" fill="#7c3aed"/>
+<text x="589.0" y="412.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">10/20 · 50%</text>
+<rect x="172" y="420" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="420" width="2.0" height="14" rx="4" fill="#0f766e"/>
+<text x="183.0" y="431.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">0/20 · 0%</text>
+<rect x="172" y="439" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="439" width="448.8" height="14" rx="4" fill="#0b1220"/>
+<text x="629.8" y="450.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">11/20 · 55%</text>
+<text x="154" y="513" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.2" font-weight="800" fill="#0b1220" text-anchor="end">Satire (not Fake)</text>
+<text x="154" y="531" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="end">n = 10</text>
+<rect x="172" y="480" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="480" width="81.6" height="14" rx="4" fill="#2563eb"/>
+<text x="262.6" y="491.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">1/10 · 10%</text>
+<rect x="172" y="499" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="499" width="816.0" height="14" rx="4" fill="#7c3aed"/>
+<text x="997.0" y="510.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">10/10 · 100%</text>
+<rect x="172" y="518" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="518" width="652.8" height="14" rx="4" fill="#0f766e"/>
+<text x="833.8" y="529.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">8/10 · 80%</text>
+<rect x="172" y="537" width="816" height="14" rx="4" fill="#e9eef5"/>
+<rect x="172" y="537" width="734.4" height="14" rx="4" fill="#0b1220"/>
+<text x="915.4" y="548.3" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="700" fill="#334155" text-anchor="start">9/10 · 90%</text>
+<text x="40" y="623" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#5b6678" text-anchor="start">Scoring: Real hit = Real · Hoax hit = Fake · Satire hit = not Fake. Full pipeline uses the System 1 satire gate before evidence search.</text>
 </svg>

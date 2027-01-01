@@ -1,38 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-labelledby="sat-title sat-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 520" role="img" aria-labelledby="sat-title sat-desc">
 <title id="sat-title">Satire classifier evaluation</title>
-<desc id="sat-desc">Precision, recall and F1 on the 24-item held-out set and the 2,862-item Onion/HuffPost headline test split.</desc>
-<rect width="900" height="430" rx="20" fill="#f8fafc"/>
-<text x="32" y="42" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="22" font-weight="800" fill="#0b1220">Satire gate: precision-first trade-off</text>
-<text x="32" y="66" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" fill="#5b6678">TF-IDF logistic regression · threshold 0.510 chosen on validation only · held-out set never used in training</text>
-<rect x="32" y="82" width="12" height="12" rx="3" fill="#1d4ed8"/>
-<text x="50" y="93" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" fill="#334155">Held-out in-domain (24 items)</text>
-<rect x="268" y="82" width="12" height="12" rx="3" fill="#0f766e"/>
-<text x="286" y="93" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" fill="#334155">Onion/HuffPost headline test (2,862 items)</text>
-<line x1="92" y1="318.0" x2="840" y2="318.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="80" y="322.0" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">0.00</text>
-<line x1="92" y1="270.5" x2="840" y2="270.5" stroke="#e2e8f0" stroke-width="1"/>
-<text x="80" y="274.5" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">0.25</text>
-<line x1="92" y1="223.0" x2="840" y2="223.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="80" y="227.0" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">0.50</text>
-<line x1="92" y1="175.5" x2="840" y2="175.5" stroke="#e2e8f0" stroke-width="1"/>
-<text x="80" y="179.5" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">0.75</text>
-<line x1="92" y1="128.0" x2="840" y2="128.0" stroke="#e2e8f0" stroke-width="1"/>
-<text x="80" y="132.0" text-anchor="end" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">1.00</text>
-<rect x="122.7" y="128.0" width="90" height="190.0" rx="7" fill="#1d4ed8"/>
-<text x="167.7" y="120.0" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="800" fill="#0b1220">1.000</text>
-<rect x="220.7" y="157.1" width="90" height="160.9" rx="7" fill="#0f766e"/>
-<text x="265.7" y="149.1" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="800" fill="#0b1220">0.847</text>
-<text x="216.7" y="344" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#334155">Precision</text>
-<rect x="372.0" y="143.8" width="90" height="174.2" rx="7" fill="#1d4ed8"/>
-<text x="417.0" y="135.8" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="800" fill="#0b1220">0.917</text>
-<rect x="470.0" y="159.5" width="90" height="158.5" rx="7" fill="#0f766e"/>
-<text x="515.0" y="151.5" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="800" fill="#0b1220">0.834</text>
-<text x="466.0" y="344" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#334155">Recall</text>
-<rect x="621.3" y="136.3" width="90" height="181.7" rx="7" fill="#1d4ed8"/>
-<text x="666.3" y="128.3" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="800" fill="#0b1220">0.957</text>
-<rect x="719.3" y="158.3" width="90" height="159.7" rx="7" fill="#0f766e"/>
-<text x="764.3" y="150.3" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="800" fill="#0b1220">0.841</text>
-<text x="715.3" y="344" text-anchor="middle" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13" font-weight="700" fill="#334155">F1</text>
-<text x="32" y="396" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">Generic cues alone scored 0.000 F1 on held-out. Held-out confusion: TP 11 · FP 0 · TN 12 · FN 1. High precision keeps real news out of the satire label.</text>
-<text x="32" y="414" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.5" fill="#5b6678">Small sets and a single training run: treat these as sanity checks, not general accuracy claims.</text>
+<desc id="sat-desc">Precision, recall and F1 on the 24-item held-out set and the 2,862-item Onion/HuffPost headline test split. Held-out confusion matrix: 11 true positives, 0 false positives, 12 true negatives, 1 false negative.</desc>
+<rect width="1080" height="520" rx="24" fill="#f8fafc"/>
+<text x="40" y="50" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="24" font-weight="800" fill="#0b1220" text-anchor="start">Satire gate: precision first</text>
+<text x="40" y="77" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.8" font-weight="400" fill="#5b6678" text-anchor="start">TF-IDF logistic regression · threshold 0.510 chosen on validation only · held-out set never used in training</text>
+<rect x="40" y="104" width="640" height="330" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<rect x="64" y="126" width="11" height="11" rx="3" fill="#2563eb"/>
+<text x="81" y="136" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Held-out in-domain (24 items)</text>
+<rect x="330" y="126" width="11" height="11" rx="3" fill="#0f766e"/>
+<text x="347" y="136" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Onion/HuffPost headline test (2,862 items)</text>
+<line x1="104" y1="366.0" x2="604" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="370.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="end">0.00</text>
+<line x1="104" y1="318.5" x2="604" y2="318.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="322.5" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="end">0.25</text>
+<line x1="104" y1="271.0" x2="604" y2="271.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="275.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="end">0.50</text>
+<line x1="104" y1="223.5" x2="604" y2="223.5" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="227.5" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="end">0.75</text>
+<line x1="104" y1="176.0" x2="604" y2="176.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="180.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#64748b" text-anchor="end">1.00</text>
+<rect x="121.3" y="176.0" width="62" height="190.0" rx="7" fill="#2563eb"/>
+<text x="152.33333333333331" y="168.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="800" fill="#0b1220" text-anchor="middle">1.000</text>
+<rect x="191.3" y="205.1" width="62" height="160.9" rx="7" fill="#0f766e"/>
+<text x="222.33333333333331" y="197.127" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="800" fill="#0b1220" text-anchor="middle">0.847</text>
+<text x="187.33333333333331" y="395" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle">Precision</text>
+<rect x="288.0" y="191.8" width="62" height="174.2" rx="7" fill="#2563eb"/>
+<text x="319.0" y="183.827" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="800" fill="#0b1220" text-anchor="middle">0.917</text>
+<rect x="358.0" y="207.5" width="62" height="158.5" rx="7" fill="#0f766e"/>
+<text x="389.0" y="199.483" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="800" fill="#0b1220" text-anchor="middle">0.834</text>
+<text x="354.0" y="395" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle">Recall</text>
+<rect x="454.7" y="184.3" width="62" height="181.7" rx="7" fill="#2563eb"/>
+<text x="485.66666666666663" y="176.265" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="800" fill="#0b1220" text-anchor="middle">0.957</text>
+<rect x="524.7" y="206.3" width="62" height="159.7" rx="7" fill="#0f766e"/>
+<text x="555.6666666666666" y="198.305" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="800" fill="#0b1220" text-anchor="middle">0.841</text>
+<text x="520.6666666666666" y="395" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.5" font-weight="700" fill="#334155" text-anchor="middle">F1</text>
+<rect x="700" y="104" width="340" height="330" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="720" y="136" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="14.5" font-weight="800" fill="#0b1220" text-anchor="start">Held-out confusion</text>
+<text x="720" y="155" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.3" font-weight="400" fill="#64748b" text-anchor="start">24 items · row = actual · column = predicted</text>
+<text x="839.5" y="180" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.3" font-weight="700" fill="#475569" text-anchor="middle">Pred. satire</text>
+<text x="962.5" y="180" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.3" font-weight="700" fill="#475569" text-anchor="middle">Pred. not satire</text>
+<text x="720" y="236" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="700" fill="#475569" text-anchor="start">Satire</text>
+<rect x="782" y="192" width="115" height="74" rx="10" fill="#eef7f3"/>
+<text x="839.5" y="219" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#0f766e" text-anchor="middle" letter-spacing="0.8">TP</text>
+<text x="839.5" y="247" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="23" font-weight="800" fill="#0b1220" text-anchor="middle">11</text>
+<rect x="905" y="192" width="115" height="74" rx="10" fill="#fff7ed"/>
+<text x="962.5" y="219" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#b45309" text-anchor="middle" letter-spacing="0.8">FN</text>
+<text x="962.5" y="247" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="23" font-weight="800" fill="#0b1220" text-anchor="middle">1</text>
+<text x="720" y="318" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="700" fill="#475569" text-anchor="start">Other</text>
+<rect x="782" y="274" width="115" height="74" rx="10" fill="#fff7ed"/>
+<text x="839.5" y="301" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#b45309" text-anchor="middle" letter-spacing="0.8">FP</text>
+<text x="839.5" y="329" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="23" font-weight="800" fill="#0b1220" text-anchor="middle">0</text>
+<rect x="905" y="274" width="115" height="74" rx="10" fill="#eef7f3"/>
+<text x="962.5" y="301" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#0f766e" text-anchor="middle" letter-spacing="0.8">TN</text>
+<text x="962.5" y="329" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="23" font-weight="800" fill="#0b1220" text-anchor="middle">12</text>
+<text x="720" y="391" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.3" font-weight="400" fill="#475569" text-anchor="start">Accuracy 0.958 · 11/12 satire caught · 0 false positives</text>
+<text x="720" y="411" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.3" font-weight="400" fill="#64748b" text-anchor="start">Headline test ROC AUC 0.929</text>
+<text x="40" y="476" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#5b6678" text-anchor="start">Generic cues alone scored 0.000 F1 on held-out. High precision keeps real news out of the satire label.</text>
+<text x="40" y="498" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#5b6678" text-anchor="start">Small held-out set (24 items) and one training run: treat these as sanity checks, not a general accuracy claim.</text>
 </svg>
