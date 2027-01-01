@@ -138,6 +138,32 @@ code.hash {
   border-bottom: 1px solid rgba(226, 232, 240, 0.9);
 }
 
+.demo-banner {
+  background: var(--satire-bg);
+  color: #5c3a00;
+  border-bottom: 1px solid #f0d39a;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.demo-banner-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 9px 24px;
+}
+
+.demo-banner a {
+  color: #7a4a00;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .demo-banner-inner {
+    padding: 8px 16px;
+  }
+}
+
 .header-inner {
   max-width: 1080px;
   margin: 0 auto;

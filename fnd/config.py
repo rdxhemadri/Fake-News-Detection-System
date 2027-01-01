@@ -180,6 +180,12 @@ class Settings:
     security_headers: bool = True
     request_logging: bool = True
 
+    # Public research-demo guardrails: banner, memory-only audits, safe rate
+    # limit defaults and bounded concurrent analyses (0 = unlimited).
+    demo_mode: bool = False
+    max_concurrent_analyses: int = 0
+    analysis_queue_timeout: float = 20.0
+
     trusted_sources: tuple[str, ...] = field(default=DEFAULT_TRUSTED_SOURCES)
     fact_checkers: tuple[str, ...] = field(default=DEFAULT_FACT_CHECKERS)
 
@@ -288,6 +294,7 @@ class Settings:
     def from_env(cls) -> Settings:
         """Build settings from ``FND_*`` environment variables and ``.env``."""
         load_dotenv()
+        demo_mode = _env_bool("FND_DEMO_MODE", False)
         return cls(
             transformer_model=_env_str(
                 "FND_TRANSFORMER_MODEL", "hamzab/roberta-fake-news-classification"
@@ -317,6 +324,13 @@ class Settings:
             debug=_env_bool("FND_DEBUG", False),
             security_headers=_env_bool("FND_SECURITY_HEADERS", True),
             request_logging=_env_bool("FND_REQUEST_LOGGING", True),
+            demo_mode=demo_mode,
+            max_concurrent_analyses=_env_int(
+                "FND_MAX_CONCURRENT_ANALYSES", 2 if demo_mode else 0, minimum=0
+            ),
+            analysis_queue_timeout=_env_float(
+                "FND_ANALYSIS_QUEUE_TIMEOUT", 20.0, minimum=0.0
+            ),
             trusted_sources=_env_list("FND_TRUSTED_SOURCES", DEFAULT_TRUSTED_SOURCES),
             fact_checkers=_env_list("FND_FACT_CHECKERS", DEFAULT_FACT_CHECKERS),
             enable_claims=_env_bool("FND_ENABLE_CLAIMS", True),
@@ -384,7 +398,9 @@ class Settings:
             aux_model=_env_str("FND_AUX_MODEL", ""),
             api_keys=_env_secret_list("FND_API_KEYS"),
             api_key_quotas=_env_str("FND_API_KEY_QUOTAS", ""),
-            rate_limit_per_minute=_env_int("FND_RATE_LIMIT_PER_MINUTE", 60, minimum=0),
+            rate_limit_per_minute=_env_int(
+                "FND_RATE_LIMIT_PER_MINUTE", 10 if demo_mode else 60, minimum=0
+            ),
             trust_proxy=_env_bool("FND_TRUST_PROXY", False),
             redis_url=_env_str("FND_REDIS_URL", ""),
             usage_sqlite_path=_env_str("FND_USAGE_SQLITE_PATH", ""),

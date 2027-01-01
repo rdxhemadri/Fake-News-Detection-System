@@ -106,6 +106,9 @@ Copy `.env.example` and review at least these values:
 | `FND_API_KEY_QUOTAS` | Optional per-key limits, e.g. `key-one=500/day,key:1=2000/month`; unlimited by default |
 | `FND_USAGE_SQLITE_PATH` | Optional SQLite file for per-key usage counters when Redis is not used |
 | `FND_RATE_LIMIT_PER_MINUTE` | 30–120 per key/IP; shared with Redis |
+| `FND_DEMO_MODE` | `true` only for a public research demo: banner, memory-only audits/snapshots and safe demo defaults (see §10) |
+| `FND_MAX_CONCURRENT_ANALYSES` | Simultaneous analysis slots; `0` = unlimited, demo mode defaults to `2` |
+| `FND_ANALYSIS_QUEUE_TIMEOUT` | Seconds a queued request waits for a slot before 503 + `Retry-After` (default `20`) |
 | `FND_REDIS_URL` | `redis://redis:6379/0` with Compose, or your managed Redis |
 | `FND_AUDIT_SECRET` | 32+ random bytes; changing it breaks old signatures |
 | `FND_AUDIT_SQLITE_PATH` | `/app/audit/audits.db` on a persistent volume |
@@ -218,3 +221,78 @@ re-check upstream model cards before upgrades.
   set. More model options and training steps are in `docs/MODELS.md`.
 - The app is not a substitute for professional fact-checking or legal advice.
   Keep a human review path for high-impact decisions.
+
+## 10. Hosted research demo (Hugging Face Space)
+
+A public, rate-limited demo can run the real local pipeline on a **free Hugging
+Face Space** (Docker SDK, CPU Basic: 0 USD/month). Nothing is deployed
+automatically: the maintainer creates the Space once, then the **Deploy Hugging
+Face Space demo** workflow pushes each build.
+
+### What demo mode changes (`FND_DEMO_MODE=true`)
+
+| Guardrail | Behaviour |
+| --- | --- |
+| Banner | Every page, including error pages, shows "Research demo" with measured error rates, "do not paste private or sensitive text", and a link to the published results |
+| Storage | Audits and evidence snapshots are memory-only; `FND_AUDIT_DIR`, SQLite/PostgreSQL audit stores and local snapshot paths are ignored |
+| Rate limit | Default 10 requests/min per client IP; 429 with `Retry-After` |
+| Concurrency | Default 2 simultaneous analyses; extra requests wait up to 20 s in a bounded queue, then get 503 with `Retry-After: 5` |
+| Batch API | `POST /api/predict/batch` is capped at 3 items |
+| Exposure | SSRF guard stays on (`FND_ALLOW_PRIVATE_URLS=false`); no API keys or secrets are sent to the browser |
+
+Non-demo deployments are unchanged: `FND_DEMO_MODE` defaults to `false`, the
+concurrency gate is off (`0`) and the rate limit default stays 60/min.
+`GET /health` reports `platform.demo_mode` and `platform.analysis_gate`.
+
+### Stage and deploy
+
+`scripts/deploy_hf_space.py` stages a minimal Space repository: runtime files
+only (`Dockerfile`, `app.py`, `requirements-container.lock`, `.dockerignore`,
+`fnd/`, `templates/`, `static/`, `models/`) plus a Space README with the
+required `sdk: docker`, `app_port: 5000`, MIT license front matter, honest
+limits and API example, and the Dockerfile with the demo env block:
+
+```bash
+python scripts/deploy_hf_space.py --output /tmp/fnd-space
+```
+
+Owner checklist (one-time):
+
+1. Create a public Space at <https://huggingface.co/new-space>: **Docker**,
+   blank template, CPU Basic (free). Note its id, e.g.
+   `rdxhemadri/fake-news-detection-demo`.
+2. Create a Hugging Face **write** token at
+   <https://huggingface.co/settings/tokens> and add it as the GitHub repository
+   secret `HF_TOKEN` (`gh secret set HF_TOKEN`).
+3. Add the repository variable `HF_SPACE_ID` with the Space id
+   (`gh variable set HF_SPACE_ID --body rdxhemadri/fake-news-detection-demo`).
+4. Run **Actions → Deploy Hugging Face Space demo → Run workflow** (or
+   `gh workflow run deploy-hf-space.yml`). Manual alternative: push the staged
+   directory as described at the top of `scripts/deploy_hf_space.py`.
+5. After the Space builds, check the public URL:
+   - `/` returns 200 and shows the research-demo banner;
+   - one text check returns a verdict, and a second rapid request returns 429
+     with `Retry-After`;
+   - an oversized body returns 413;
+   - `/health` reports `"demo_mode": true` and the analysis gate limit.
+6. Add the public URL to `README.md`, `docs/LAUNCH.md` and the link checker
+   (`scripts/check_links.py`), then close #143.
+
+### Cost cap
+
+- Target footprint is the **free CPU Basic** Space: 0 USD/month. Free Spaces
+  sleep after inactivity, so the first request can take tens of seconds while
+  the container and models start.
+- Do not attach paid hardware or a paid inference endpoint to the demo. If you
+  ever do, use a fixed small hardware tier and set a monthly spending limit in
+  the Hugging Face billing settings. The guardrails above bound one request's
+  work (10/min, 2 concurrent, 3-item batches, 2 MB text and 50 MB media caps),
+  not the monthly total.
+
+### Teardown
+
+- Pause, make private or delete the Space in its Hugging Face settings.
+- Delete the GitHub secret and variable (`gh secret delete HF_TOKEN`,
+  `gh variable delete HF_SPACE_ID`). The deploy workflow is manual-only and
+  exits without both.
+- Remove the demo URL from `README.md`, `docs/LAUNCH.md` and the link checker.

@@ -172,6 +172,66 @@ class RateLimiter:
             self._hits.clear()
 
 
+class ConcurrencyGate:
+    """Bounded slots for slow analysis work, with a bounded wait queue.
+
+    Requests beyond the limit wait up to ``timeout`` seconds (the queue). If a
+    slot is still unavailable they are rejected so a public demo cannot pile up
+    unbounded model or media work. A limit of ``0`` disables the gate.
+    """
+
+    def __init__(self, limit: int, *, timeout: float = 20.0) -> None:
+        self.limit = max(0, int(limit))
+        self.timeout = max(0.0, float(timeout))
+        self._semaphore = (
+            threading.BoundedSemaphore(self.limit) if self.limit > 0 else None
+        )
+        self._lock = threading.Lock()
+        self._active = 0
+        self._waiting = 0
+
+    @property
+    def enabled(self) -> bool:
+        return self._semaphore is not None
+
+    def acquire(self) -> tuple[bool, float]:
+        """Return ``(acquired, waited_seconds)``; call ``release`` when done."""
+        if self._semaphore is None:
+            return True, 0.0
+        started = time.monotonic()
+        with self._lock:
+            self._waiting += 1
+        try:
+            if self.timeout <= 0:
+                acquired = self._semaphore.acquire(blocking=False)
+            else:
+                acquired = self._semaphore.acquire(timeout=self.timeout)
+        finally:
+            with self._lock:
+                self._waiting = max(0, self._waiting - 1)
+        waited = time.monotonic() - started
+        if acquired:
+            with self._lock:
+                self._active += 1
+        return bool(acquired), waited
+
+    def release(self) -> None:
+        if self._semaphore is None:
+            return
+        with self._lock:
+            self._active = max(0, self._active - 1)
+        self._semaphore.release()
+
+    def snapshot(self) -> dict[str, int | float]:
+        with self._lock:
+            return {
+                "limit": self.limit,
+                "active": self._active,
+                "waiting": self._waiting,
+                "queue_timeout_seconds": self.timeout,
+            }
+
+
 _QUOTA_PERIODS = ("day", "month")
 
 _USAGE_LUA = """

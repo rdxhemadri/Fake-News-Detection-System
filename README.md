@@ -112,6 +112,7 @@ More ways to try it:
 
 - **Browser demo (static, offline AI-text heuristic only):** <https://rdxhemadri.github.io/Fake-News-Detection-System/> runs only the stylometric AI-text check in your browser. It does not check claims, search evidence, run the verdict model or provenance, or produce a Real/Fake verdict; use Colab or the local quick start for the full pipeline. Text stays in the browser.
 - **Colab (full local pipeline, free CPU):** [docs/demo.ipynb](docs/demo.ipynb).
+- **Hosted full-pipeline demo:** a rate-limited public instance can run the real pipeline on a free Hugging Face Space with `FND_DEMO_MODE=true`; stage and deploy it with [`scripts/deploy_hf_space.py`](scripts/deploy_hf_space.py) and the manual `deploy-hf-space.yml` workflow (owner checklist, 0 USD cost cap and teardown in [docs/DEPLOYMENT.md §10](docs/DEPLOYMENT.md#10-hosted-research-demo-hugging-face-space)).
 - The static demo is served from [`docs/index.html`](docs/index.html) and [`docs/demo.js`](docs/demo.js) by the **Deploy GitHub Pages** workflow on pushes that change `docs/`. On a fork, enable **Settings → Pages → GitHub Actions**.
 
 ## Benchmark and evaluation
@@ -353,7 +354,7 @@ See [ROADMAP.md](ROADMAP.md) for the full plan, ownership map and good first iss
 - [ ] Independent 500+ item held-out set and calibration on it (#138, see [docs/EVALUATION_GATE.md](docs/EVALUATION_GATE.md))
 - [x] Cross-encoder/NLI re-ranking of search evidence enabled by default (lazy load, heuristic fallback)
 - [ ] Brain skills, MCP evidence servers and a chat slash-command integration (#174, #175, #178)
-- [ ] Hosted full-pipeline demo (#143)
+- [ ] Hosted full-pipeline demo (#143; free Hugging Face Space deploy kit ready in [docs/DEPLOYMENT.md §10](docs/DEPLOYMENT.md#10-hosted-research-demo-hugging-face-space))
 
 ## Community
 

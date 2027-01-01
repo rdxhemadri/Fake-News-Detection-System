@@ -1,0 +1,48 @@
+name: Deploy Hugging Face Space demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      space_id:
+        description: "Hugging Face Space id (owner/name). Defaults to the HF_SPACE_ID repository variable."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hf-space-demo
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Stage and push demo Space
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Stage Space
+        run: python3 scripts/deploy_hf_space.py --output "$RUNNER_TEMP/space"
+
+      - name: Push to Hugging Face Spaces
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ inputs.space_id || vars.HF_SPACE_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HF_TOKEN:-}" ]; then
+            echo "::error::Add a repository secret HF_TOKEN with write access to Hugging Face."
+            exit 1
+          fi
+          if [ -z "${HF_SPACE_ID:-}" ]; then
+            echo "::error::Set repository variable HF_SPACE_ID=owner/space-name or pass the space_id input."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP/space"
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy demo from ${GITHUB_SHA}"
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE_ID}" main
