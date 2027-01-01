@@ -426,11 +426,19 @@ class SystemOneGatekeeper:
         if satire_classifier is not None:
             self.satire_classifier = satire_classifier
         elif getattr(settings, "enable_satire_classifier", True):
-            from .satire import SatireClassifier  # noqa: PLC0415 - optional model
+            transformer_model = getattr(settings, "satire_transformer_model", "")
+            if transformer_model:
+                from .satire import (  # noqa: PLC0415 - optional model
+                    TransformerSatireClassifier,
+                )
 
-            self.satire_classifier = SatireClassifier(
-                getattr(settings, "satire_model_path", "") or None
-            )
+                self.satire_classifier = TransformerSatireClassifier(transformer_model)
+            else:
+                from .satire import SatireClassifier  # noqa: PLC0415 - optional model
+
+                self.satire_classifier = SatireClassifier(
+                    getattr(settings, "satire_model_path", "") or None
+                )
         else:
             self.satire_classifier = None
         self.heuristic = HeuristicSystemOne(classifier=self.satire_classifier)

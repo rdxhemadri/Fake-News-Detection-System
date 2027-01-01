@@ -195,6 +195,10 @@ class Settings:
     enable_decision: bool = True
     enable_satire_classifier: bool = True
     satire_model_path: str = ""
+    # Optional transformer satire classifier trained with claim hard negatives.
+    # Recommended when the ML extras are installed: the compact TF-IDF model
+    # marks a noticeable share of short fact-checked claims as satire.
+    satire_transformer_model: str = ""
     decision_provider: str = "heuristic"  # heuristic | laya | kev | jev | http
     decision_endpoint: str = ""
     decision_model: str = ""
@@ -210,6 +214,13 @@ class Settings:
     enable_multilingual: bool = True
     multilingual_nli_model: str = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
     multilingual_transformer_model: str = ""
+    # Route English verdicts through the multilingual encoder too. Off by
+    # default: the encoder is trained on claim-style text and short articles,
+    # while the default RoBERTa model covers English article-style text.
+    multilingual_transformer_english: bool = False
+    # Temperature-scaling factor for the multilingual encoder confidence.
+    # 0 means auto: read calibration.json from a local model folder, else 1.0.
+    multilingual_transformer_temperature: float = 0.0
 
     # Deterministic provenance and OSINT layer.
     enable_provenance: bool = True
@@ -338,6 +349,7 @@ class Settings:
             enable_decision=_env_bool("FND_ENABLE_DECISION", True),
             enable_satire_classifier=_env_bool("FND_ENABLE_SATIRE_CLASSIFIER", True),
             satire_model_path=_env_str("FND_SATIRE_MODEL_PATH", ""),
+            satire_transformer_model=_env_str("FND_SATIRE_TRANSFORMER_MODEL", ""),
             decision_provider=_env_str("FND_DECISION_PROVIDER", "heuristic").lower(),
             decision_endpoint=_env_str("FND_DECISION_ENDPOINT", ""),
             decision_model=_env_str("FND_DECISION_MODEL", ""),
@@ -352,6 +364,12 @@ class Settings:
             ),
             multilingual_transformer_model=_env_str(
                 "FND_MULTILINGUAL_TRANSFORMER_MODEL", ""
+            ),
+            multilingual_transformer_english=_env_bool(
+                "FND_MULTILINGUAL_TRANSFORMER_ENGLISH", False
+            ),
+            multilingual_transformer_temperature=_env_float(
+                "FND_MULTILINGUAL_TRANSFORMER_TEMPERATURE", 0.0, minimum=0.0
             ),
             enable_provenance=_env_bool("FND_ENABLE_PROVENANCE", True),
             enable_c2pa=_env_bool("FND_ENABLE_C2PA", True),

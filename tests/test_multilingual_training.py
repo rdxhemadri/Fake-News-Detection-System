@@ -23,6 +23,8 @@ def test_multilingual_training_scripts_compile():
     for relative in (
         "training/build_multilingual_verdict_data.py",
         "training/finetune_multilingual_verdict.py",
+        "training/calibrate_multilingual_verdict.py",
+        "training/finetune_satire_transformer.py",
     ):
         py_compile.compile(str(ROOT / relative), doraise=True)
 

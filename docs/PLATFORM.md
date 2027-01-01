@@ -719,11 +719,11 @@ This table lists the main open-source tools found in the current research. "Done
 | Reverse-image lookup | Optional self-hosted adapter | Hash-only contract via `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT`; no bundled index; see [`REVERSE_IMAGE.md`](REVERSE_IMAGE.md) |
 | C2PA and metadata | Done | `c2pa-python`, Pillow, FFmpeg/ffprobe, ExifTool (GPL-3.0) |
 | Local System 1 model | Optional via HTTP | Laya (Apache-2.0), Kev (Apache-2.0), SemIf scoring harness (MIT code) |
-| Satire / parody gate | Done (trained classifier + fallback) | Local TF-IDF logistic regression (`fnd/satire.py`, open Onion/HuffPost headlines + curated set); held-out eval in `benchmark/SATIRE.md` |
+| Satire / parody gate | Done (trained classifier + optional claim-safe transformer + fallback) | Local TF-IDF logistic regression (`fnd/satire.py`, open Onion/HuffPost headlines + curated set); held-out eval in `benchmark/SATIRE.md`; optional DistilBERT claim-hard-negative transformer (`FND_SATIRE_TRANSFORMER_MODEL`, `training/models/satire-transformer.md`) |
 | Local System 2 model | Done | Ollama + Qwen3 (Apache-2.0) or Phi-4-mini (MIT) |
 | Language/script detection | Done | `fnd/language.py` Unicode script heuristic plus Latin-script stopword profiles; non-English input skips English-only stages and takes the multilingual route or abstains |
 | Multilingual stance | Done (optional) | `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (MIT) when `[ml]` is installed; original-language claim search when web check is on |
-| Multilingual verdict (v0.1) | Optional local model, evaluated | `google-bert/bert-base-multilingual-cased` fine-tuned on LIAR2 + Fake.br/COVID19.BR + X-Fact train/dev (`training/models/multilingual-verdict.md`); weights via `FND_MULTILINGUAL_TRANSFORMER_MODEL`; supplementary benchmark run in `benchmark/external/` (English stays on RoBERTa) |
+| Multilingual verdict (v0.1) | Optional local model, evaluated | `google-bert/bert-base-multilingual-cased` fine-tuned on LIAR2 + Fake.br/COVID19.BR + X-Fact train/dev (`training/models/multilingual-verdict.md`); weights via `FND_MULTILINGUAL_TRANSFORMER_MODEL`; validation-fitted temperature calibration (`calibration.json`); opt-in English route (`FND_MULTILINGUAL_TRANSFORMER_ENGLISH`); supplementary benchmark runs in `benchmark/external/` (English stays on RoBERTa by default) |
 | Clickbait/style flag | Done (heuristic + optional model) | `fnd/clickbait.py`; optional `ENTUM-AI/distilbert-clickbait-classifier` (Apache-2.0) |
 | Open fake-news datasets | Reference | X-FACT (MIT), FEVER (CC BY-SA 3.0), AVeriTeC (CC BY-NC 4.0) |
 | AI-text detectors | Done (separate flag) | Local classifier + heuristic; GLTR, Binoculars, Fast-DetectGPT are research tools |

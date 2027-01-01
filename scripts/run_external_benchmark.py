@@ -142,6 +142,10 @@ def build_runner_settings(args: argparse.Namespace) -> Settings:
     }
     if getattr(args, "multilingual_model", ""):
         changes["multilingual_transformer_model"] = args.multilingual_model
+    if getattr(args, "multilingual_english", False):
+        changes["multilingual_transformer_english"] = True
+    if getattr(args, "satire_model", ""):
+        changes["satire_transformer_model"] = args.satire_model
     if getattr(args, "nli_model", ""):
         changes["nli_model"] = args.nli_model
     if getattr(args, "multilingual_nli_model", ""):
@@ -174,6 +178,14 @@ def run_detector(
         ),
         "multilingual_nli_model": settings.multilingual_nli_model,
         "multilingual_transformer_model": settings.multilingual_transformer_model
+        or "none",
+        "multilingual_transformer_english": bool(
+            getattr(settings, "multilingual_transformer_english", False)
+        ),
+        "multilingual_transformer_temperature": float(
+            getattr(settings, "multilingual_transformer_temperature", 0.0) or 0.0
+        ),
+        "satire_transformer_model": getattr(settings, "satire_transformer_model", "")
         or "none",
         "web_check": bool(settings.web_enabled),
         "offline": bool(settings.offline),
@@ -568,6 +580,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--multilingual-model",
         default="",
         help="Optional local multilingual fake/real verdict model",
+    )
+    parser.add_argument(
+        "--multilingual-english",
+        action="store_true",
+        help="Route English verdicts through the multilingual model as well",
+    )
+    parser.add_argument(
+        "--satire-model",
+        default="",
+        help="Optional local transformer satire classifier directory",
     )
     parser.add_argument("--json", action="store_true", help="Print summary as JSON")
     return parser
