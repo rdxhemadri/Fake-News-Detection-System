@@ -74,7 +74,7 @@ checking that the brain, tools and fallback chain work.
 | Fake/real news articles | ISOT `Fake.csv` / `True.csv` | Widely used; deduplicate near-duplicates |
 | AI-generated text | [M4](https://github.com/mbzuai-nlp/M4), [RAID](https://github.com/liamdugan/raid) | Use RAID for robustness evaluation |
 | AI-generated images | [CommunityForensics](https://huggingface.co/datasets/OwensLab/CommunityForensics) | Check dataset card before commercial use |
-| Audio deepfake | `Sadanie/pellav2-audio-deepfake-detector` (custom Pella Community License: free under $5M/year company revenue, commercial license above, gated access) — top open-weights result in the Dec 2026 Podonos benchmark; `AASIST4` (check licence); old `AASIST` (MIT) weights trained on ASVspoof2019 | A weak signal, not proof |
+| Audio deepfake | `MelodyMachine/Deepfake-audio-detection-V2` (Apache-2.0, Wav2Vec2, ~95M params / 378 MB, local pipeline via `FND_MEDIA_AUDIO_MODEL`); `Sadanie/pellav2-audio-deepfake-detector` (custom Pella Community License: free under $5M/year company revenue, commercial license above, gated access) — top open-weights result in the Dec 2026 Podonos benchmark; `AASIST4` (check licence); old `AASIST` (MIT) weights trained on ASVspoof2019 | A weak signal, not proof; the local model has no project benchmark |
 | Video / image forensics | `inclusionAI/DefakerOne2` (2B, image + video + tamper localisation; check licence) | Needs GPU; use behind the media detector contract |
 | AI text classifier | `Hello-SimpleAI/chatgpt-detector-roberta` (license unverified), `fakespot-ai/roberta-base-ai-text-detection-v1` (Apache-2.0, verified permissive option), `yaful/MAGE`, `sloptotal/multilingual-fast-ai-detector` (MIT) | Check model card; verify terms before commercial use |
 | Image AI detector | `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only), `umm-maybe/AI-image-detector` (CC BY 4.0, permissive), `wiltodelta/ai-image-detector` (Apache-2.0); `OwensLab/commfor-model-384` (MIT) needs its own loader | Check each model card; `Organika` is non-commercial |
@@ -102,6 +102,8 @@ AVeriTeC, DeepfakeBench and some Bespoke weights are non-commercial.
 | Local NLI stance | `FND_ENABLE_NLI=true`, `FND_NLI_MODEL=MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` |
 | Local System 1 server | `python training/systemone_server.py` then `FND_DECISION_PROVIDER=custom`, `FND_DECISION_ENDPOINT=http://127.0.0.1:8010/v1/systemone`; for a larger model use the HTTP contract |
 | Local image AI detector | `FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector` (CC BY 4.0; `Organika/sdxl-detector` is CC BY-NC 3.0 evaluation-only) |
+| Local audio deepfake detector | `FND_MEDIA_AUDIO_MODEL=MelodyMachine/Deepfake-audio-detection-V2` (Apache-2.0; needs FFmpeg and `requirements-ml.txt`) |
+| Reverse-image lookup | Self-host a hash index (for example SQLite + dHash) and set `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT`; see [`REVERSE_IMAGE.md`](REVERSE_IMAGE.md) |
 | Local ClaimReview index | `python scripts/build_factcheck_db.py --download --db data/factcheck.db`, then `FND_FACTCHECK_INDEX=./data/factcheck.db` |
 
 Recommended combinations (free CPU, one consumer GPU, multi-GPU) and the

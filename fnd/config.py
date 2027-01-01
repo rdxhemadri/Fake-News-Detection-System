@@ -213,8 +213,12 @@ class Settings:
     osint_timeout: float = 5.0
     enable_media_check: bool = True
     media_image_model: str = ""
+    media_audio_model: str = ""
     media_detector_endpoint: str = ""
     media_detector_api_key: str = ""
+    media_reverse_lookup_endpoint: str = ""
+    media_reverse_lookup_api_key: str = ""
+    media_reverse_lookup_timeout: float = 3.0
 
     # Optional System 2 agent, used only when confidence is uncertain.
     enable_agent: bool = False
@@ -334,8 +338,18 @@ class Settings:
             osint_timeout=_env_float("FND_OSINT_TIMEOUT", 5.0, minimum=0.5),
             enable_media_check=_env_bool("FND_ENABLE_MEDIA_CHECK", True),
             media_image_model=_env_str("FND_MEDIA_IMAGE_MODEL", ""),
+            media_audio_model=_env_str("FND_MEDIA_AUDIO_MODEL", ""),
             media_detector_endpoint=_env_str("FND_MEDIA_DETECTOR_ENDPOINT", ""),
             media_detector_api_key=_env_str("FND_MEDIA_DETECTOR_API_KEY", ""),
+            media_reverse_lookup_endpoint=_env_str(
+                "FND_MEDIA_REVERSE_LOOKUP_ENDPOINT", ""
+            ),
+            media_reverse_lookup_api_key=_env_str(
+                "FND_MEDIA_REVERSE_LOOKUP_API_KEY", ""
+            ),
+            media_reverse_lookup_timeout=_env_float(
+                "FND_MEDIA_REVERSE_LOOKUP_TIMEOUT", 3.0, minimum=0.1
+            ),
             enable_agent=_env_bool("FND_ENABLE_AGENT", False),
             agent_endpoint=_env_str("FND_AGENT_ENDPOINT", ""),
             agent_model=_env_str("FND_AGENT_MODEL", ""),

@@ -35,8 +35,11 @@ def test_label_matching_is_token_aware():
     assert media._label_is_ai("synthetic image") is True
     assert media._label_is_ai("portrait") is False
     assert media._label_is_ai("photograph") is False
+    assert media._label_is_ai("spoofed") is True
     assert media._label_is_real("Real") is True
     assert media._label_is_real("human photo") is True
+    assert media._label_is_real("bonafide") is True
+    assert media._label_is_real("genuine speech") is True
 
 
 def test_local_image_detector_maps_score_and_labels(monkeypatch):

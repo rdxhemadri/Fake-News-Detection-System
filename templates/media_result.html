@@ -50,6 +50,27 @@
             </div>
         {% endif %}
 
+        {% if result.reverse_lookup %}
+            <div class="info-panel full">
+                <div class="panel-title">{{ icon('search', 'icon icon-sm') }} Reverse-image lookup</div>
+                {% if result.reverse_lookup.matches %}
+                    <ul class="signal-list">
+                        {% for match in result.reverse_lookup.matches %}
+                            <li>
+                                <a href="{{ match.url }}" target="_blank" rel="noopener noreferrer">{{ match.title or match.source or match.url }}</a>
+                                <span class="panel-desc"> — {{ match.source }} · similarity {{ match.score }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <p class="panel-desc">A match means the image (or a very similar one) appears elsewhere; it does not prove the image or its claim is true or false.</p>
+                {% elif result.reverse_lookup.available %}
+                    <p class="panel-desc">No matching image was found in the configured index.</p>
+                {% else %}
+                    <p class="panel-desc">Lookup unavailable: {{ result.reverse_lookup.reason }}.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+
         <div class="info-panel full">
             <div class="panel-title">{{ icon('list-check', 'icon icon-sm') }} Findings</div>
             <ul class="signal-list">

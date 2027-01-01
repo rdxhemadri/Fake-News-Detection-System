@@ -157,7 +157,7 @@ checker](scripts/check_links.py) runs on docs changes and weekly to catch broken
 | Provenance (`fnd/provenance.py`) | SHA-256, EXIF/XMP, perceptual hash, C2PA, RDAP, keyless fact-check search, open OSINT, Wayback | On |
 | Domain reputation (`fnd/reputation.py`) | Free keyless CRED-1 lookup: fake, unreliable, mixed, conspiracy, satire, rumor | On (does not block checks) |
 | Local ClaimReview index (`fnd/factcheck_index.py`) | Offline SQLite FTS5 search over the open ClaimReview feed | Optional path |
-| Media analysis (`fnd/media.py`) | Hashes, metadata, C2PA, local image model and video keyframe scoring, or remote detector regions/timestamps for image, video and audio | On; ML detector optional |
+| Media analysis (`fnd/media.py`) | Hashes, metadata, C2PA, local image model and video keyframe scoring, optional local audio model, opt-in reverse-image hash lookup, or remote detector regions/timestamps for image, video and audio | On; ML detector optional |
 | Audit bundles (`fnd/audit.py`) | Hash + optional HMAC signature, SQLite or PostgreSQL storage, JSON/Markdown export | On |
 | Evidence snapshots (`fnd/evidence.py`) | Bounded, redacted snapshots of retrieved evidence (URL, source, time, HTTP metadata, SHA-256, excerpt, optional archive link), inline or local/S3/Postgres storage with retention | On; page fetching off by default |
 | API protection (`fnd/security.py`) | API keys and fixed-window rate limits in memory or Redis | Open by default |
@@ -225,6 +225,7 @@ For a local checkout, `pip install .` still installs the same `fnd` command.
   for commercial use set `FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector` (CC BY 4.0).
   Custom models such as `OwensLab/commfor-model-384` need `FND_MEDIA_DETECTOR_ENDPOINT`.
   See the [model and dataset license inventory](MODEL_LICENSES.md).
+- To score audio locally, set `FND_MEDIA_AUDIO_MODEL=MelodyMachine/Deepfake-audio-detection-V2` (Apache-2.0; needs FFmpeg and `requirements-ml.txt`; decodes at most the first 120 seconds into 4-second windows with 2-second hops, capped at 30 windows). See the [audio detector model card](training/models/local-audio-detector.md) for hardware and limits. An opt-in self-hosted reverse-image index can be enabled with `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT`; only the image pHash is sent ([contract and self-hosting](docs/REVERSE_IMAGE.md)).
 - No token or cloud account is needed for the full local default path.
 
 Useful checks:
@@ -412,7 +413,8 @@ ignore the file. Common settings:
 | `FND_ENABLE_DOMAIN_REPUTATION` | `true` | Free keyless CRED-1 lookup |
 | `FND_ENABLE_EXTERNAL_OSINT` / `FND_OSINT_TIMEOUT` | `false` / `5` | Opt-in RDAP/WHOIS and reference lookups, bounded timeout |
 | `FND_FACTCHECK_INDEX` | empty | Offline SQLite ClaimReview index |
-| `FND_MEDIA_IMAGE_MODEL` / `FND_MEDIA_DETECTOR_ENDPOINT` | empty | Local image model (also scores video keyframes) or external media detector |
+| `FND_MEDIA_IMAGE_MODEL` / `FND_MEDIA_AUDIO_MODEL` / `FND_MEDIA_DETECTOR_ENDPOINT` | empty | Local image model (also video keyframes), local audio model, or external media detector |
+| `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT` / `FND_MEDIA_REVERSE_LOOKUP_API_KEY` | empty | Opt-in self-hosted pHash lookup (hash only, skipped offline) |
 | `FND_MAX_CONTENT_CHARS` / `FND_MAX_MODEL_CHARS` | `20000` / `1500` | Input and model text limits |
 | `FND_MAX_UPLOAD_BYTES` / `FND_MAX_MEDIA_BYTES` | `2000000` / `50000000` | Request and media limits |
 | `FND_API_KEYS` | empty (open API) | Comma-separated API keys for `/api/*` |
@@ -441,7 +443,7 @@ The complete table with provider and model-brain variables is in the repository'
   fine-tuning roadmap in [`docs/MODELS.md`](docs/MODELS.md).
 - **System 2 agent:** optional second opinion only when confidence is uncertain or sources
   conflict. Off by default; use a local model through the brain.
-- **Media checks:** hashes, metadata, C2PA, an optional local image model that also scores video keyframes when FFmpeg is installed, and a remote detector contract. Audio deepfake models are not bundled.
+- **Media checks:** hashes, metadata, C2PA, an optional local image model that also scores video keyframes when FFmpeg is installed, an optional local audio model, an opt-in reverse-image hash lookup, and a remote detector contract. No media model is bundled.
 - **Browser extension:** Manifest V3 popup in [`extension/`](extension/); load unpacked.
 - **Free models and GPUs:** [`docs/FREE_MODELS.md`](docs/FREE_MODELS.md) lists free
   training and model options. [`training/README.md`](training/README.md) has recipes for
@@ -463,7 +465,7 @@ in [`docs/MODELS.md`](docs/MODELS.md).
 | AI-text check | `Hello-SimpleAI/chatgpt-detector-roberta` + heuristic | Same model + span coverage | Apollo RoBERTa + MAGE + local perplexity detector |
 | System 1 decisions | Local heuristic | Small local NLI zero-shot server | `Perplexity Decider v1.3` / `mammoth-1` / `Decision Hard` (typed choices) |
 | System 2 verifier | Off; local Ollama `qwen3` when on | `qwen3:8b` local | `Qwen3.8-27B` (1 GPU), `gpt-oss-120b` or `DeepSeek V4.1 Flash` (multi-GPU) |
-| Media detectors | Hashes, metadata, C2PA | `Organika/sdxl-detector` (image + video keyframes), `pellav2` (audio) | `DefakerOne2` (image + video), `AASIST4` (audio) |
+| Media detectors | Hashes, metadata, C2PA | `umm-maybe/AI-image-detector` (CC BY 4.0; image + video keyframes), `MelodyMachine/Deepfake-audio-detection-V2` (Apache-2.0; audio), self-hosted pHash index | `DefakerOne2` (image + video), `AASIST4` (audio) |
 
 How to pair them:
 
@@ -609,8 +611,10 @@ See [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md) for the locked requ
   missing C2PA manifest is common and is not proof of manipulation. CRED-1 is a
   negative-signal list: not listed means unknown, not reliable.
 - **Media ML detection needs a model choice.** Deterministic hashes, metadata and C2PA ship
-  by default. A local Hugging Face image model can score images and video keyframes;
-  audio deepfake models and region localisation need a self-hosted detector endpoint. See
+  by default. A local Hugging Face image model can score images and video keyframes,
+  a local audio model can score audio clips, and an opt-in reverse-image lookup matches
+  image hashes against a self-hosted index. Finer-grained deepfake models and region
+  localisation need a self-hosted detector endpoint. See
   [`docs/PLATFORM.md`](docs/PLATFORM.md) and [`training/README.md`](training/README.md).
 - **AI-text detection is a weak signal.** Classifiers and heuristics make false-positive
   and false-negative mistakes; polished human writing can look generated. The label never
@@ -637,7 +641,7 @@ Priorities now:
 - [x] Show clickbait and AI-span signals in the HTML result page
 - [ ] More in-domain and multilingual satire/evidence data (expand the held-out set)
 - [ ] Cross-encoder/NLI re-ranking of search evidence enabled by default
-- [ ] Audio/video deepfake wrappers and a self-hosted reverse-image hash index
+- [x] Optional local audio deepfake adapter and opt-in self-hosted reverse-image lookup (full video models remain self-hosted)
 - [x] Batch API (`POST /api/predict/batch`, 1–50 articles as JSON, JSONL or CSV)
 - [ ] Durable webhook retries and chat/slash-command integrations
 - [ ] Confidence calibration (reliability diagrams / ECE) on a frozen held-out set (see [docs/EVALUATION_GATE.md](docs/EVALUATION_GATE.md))
