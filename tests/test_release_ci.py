@@ -59,6 +59,16 @@ def test_ci_tests_python_313_314_and_coverage_floor():
     assert "pytest --cov=fnd --cov-report=term-missing" in ci
 
 
+def test_ci_has_windows_and_macos_smoke_jobs():
+    ci = _read(".github/workflows/ci.yml")
+    assert "cross-platform-smoke:" in ci
+    assert "os: [windows-latest, macos-latest]" in ci
+    assert "python -m pip install -r requirements-dev.txt" in ci
+    assert "python -m pip install --no-deps ." in ci
+    assert "python -m fnd check" in ci
+    assert "tests/test_media_paths.py" in ci
+
+
 def test_ci_builds_wheel_and_installs_in_clean_venv_with_compose_smoke():
     ci = _read(".github/workflows/ci.yml")
     for expected in (
