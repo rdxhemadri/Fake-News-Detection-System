@@ -20,7 +20,9 @@ a verified result.
 permissive option; `Organika/sdxl-detector` is CC BY-NC 3.0 (evaluation only,
 use `umm-maybe/AI-image-detector` CC BY 4.0 for production); and
 `Sadanie/pellav2-audio-deepfake-detector` is a custom Pella Community License
-(free only under $5M revenue, commercial license above), not MIT.
+(free only under $5M revenue, commercial license above), not MIT. The local
+image/video-keyframe adapter, its smoke observations and limits are documented
+in the [media detector model card](../training/models/local-media-detector.md).
 
 > **Rules for every model choice**
 > - Local and open-weight models are the default. Hosted APIs are optional and BYOK.

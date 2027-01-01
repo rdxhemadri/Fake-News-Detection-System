@@ -6,6 +6,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- Spanish, Hindi and Marathi quick-start guides in `docs/i18n/` with measured results, local/PyPI/Docker setup, CLI examples and limitations (#139).
+- Model card for the local image/video-keyframe detector documenting the tested `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only) and `umm-maybe/AI-image-detector` (CC BY 4.0) pipelines, label mapping, lossless keyframe behavior, smoke-only numbers and limits (#154).
 - Calibration diagnostic for the saved 50-item benchmark run: `benchmark/calibrate.py` computes top-label ECE, Brier score and reliability bins per stage and category, and `benchmark/CALIBRATION.md` publishes the numbers with explicit small-sample and non-held-out caveats (#39).
 - Offline unit tests for `fnd/transformer.py` covering label mapping, rounding, pipeline reuse, truncation and failure modes (contributed by @0xDemigod in #149).
 
