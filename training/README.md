@@ -18,7 +18,7 @@ permissive defaults. This page is the short path.
 | AI-text classifier | `Hello-SimpleAI/chatgpt-detector-roberta` (license unverified) | `fakespot-ai/roberta-base-ai-text-detection-v1` (Apache-2.0), `yaful/MAGE` | Apollo + MAGE + local perplexity detector; evaluate on M4/RAID/EditLens | `FND_AI_MODEL=/path/to/saved-model` |
 | Clickbait / style classifier | Heuristic | `ENTUM-AI/distilbert-clickbait-classifier` | Fine-tuned `distilbert-base-uncased` or `mDeBERTa-v3-base` | `FND_CLICKBAIT_MODEL=/path/to/saved-model` |
 | Evidence stance (NLI) | Heuristic rules | `cross-encoder/nli-deberta-v3-xsmall` | `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli` (English), `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (multilingual); test `dleemiller/finecat-nli-ultra-l` or `Horizon-Labs/hallucination-guard-base` | `FND_NLI_MODEL=...` and `FND_ENABLE_NLI=true` |
-| Satire gate | Trained TF-IDF logistic regression + generic cues | Fine-tuned `mDeBERTa-v3-base` / `xlm-roberta-base` | Multilingual satire encoder + CRED-1 satire domains | `FND_SATIRE_MODEL_PATH` / `fnd/satire.py` |
+| Satire gate | Trained TF-IDF logistic regression + generic cues | Optional claim-safe DistilBERT transformer with claim hard negatives (`training/models/satire-transformer.md`) | Multilingual satire encoder + CRED-1 satire domains | `FND_SATIRE_MODEL_PATH`, `FND_SATIRE_TRANSFORMER_MODEL` / `fnd/satire.py` |
 | System 1 decision server | Local heuristic | Zero-shot NLI via `training/systemone_server.py` | `pplx-decider-v1.3` Flash (4B), `elephant-1` (9B), `mammoth-1` / `Decision Hard` (27–31B) | `FND_DECISION_ENDPOINT=http://127.0.0.1:8010/v1/systemone` |
 | System 2 LLM | Off; local Ollama `qwen3` when on | `qwen3:8b` or small local model | `Qwen/Qwen3.8-27B` (1 GPU), `gpt-oss-120b` or `DeepSeek-V4.1-Flash` (multi-GPU); judge from a different family | `FND_BRAIN_PROVIDER=...` and `FND_BRAIN_MODEL=...` |
 | Image AI detector | None (hashes/metadata/C2PA) | `umm-maybe/AI-image-detector` (CC BY 4.0, permissive), `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only) (HF image-classification pipelines) | `DefakerOne2` behind the media detector contract; `OwensLab/commfor-model-384` with its own loader | `FND_MEDIA_IMAGE_MODEL=...` |
@@ -149,10 +149,15 @@ python training/finetune_multilingual_verdict.py \
   --model google-bert/bert-base-multilingual-cased \
   --output .cache/multilingual-verdict \
   --epochs 3 --batch-size 16 --max-length 192 --class-weights
+python training/calibrate_multilingual_verdict.py \
+  --model .cache/multilingual-verdict \
+  --val .cache/multilingual-verdict-data/val.csv
 export FND_MULTILINGUAL_TRANSFORMER_MODEL=$PWD/.cache/multilingual-verdict
 HF_HUB_OFFLINE=1 python scripts/run_external_benchmark.py \
   --multilingual-model "$FND_MULTILINGUAL_TRANSFORMER_MODEL" \
-  --name multilingual-verdict
+  --multilingual-english \
+  --satire-model "$PWD/.cache/satire-transformer" \
+  --name calibrated-claim-safe
 ```
 
 - `build_multilingual_verdict_data.py` downloads LIAR2 train/valid (Apache-2.0),
@@ -165,10 +170,38 @@ HF_HUB_OFFLINE=1 python scripts/run_external_benchmark.py \
   class-weighted loss and validation macro F1 for checkpoint selection, and
   saves explicit `REAL`/`FAKE` `id2label` names. On an RTX 4050 Laptop (6 GB)
   the full run takes about 17 minutes.
+- `calibrate_multilingual_verdict.py` fits a single temperature factor on the
+  validation split only (never the external benchmark or any gate set) by
+  minimising NLL and writes `calibration.json` next to the model folder
+  (`T = 1.555`: validation ECE 0.057 → 0.007, accuracy unchanged).
 - The [model card](models/multilingual-verdict.md) records the data counts,
-  validation scores, the supplementary external-benchmark run and its honesty
-  caveats (Portuguese/Hindi/Tamil are in-distribution with training; Bengali is
-  the only unseen training language; confidence is uncalibrated).
+  validation scores, calibration, the supplementary external-benchmark runs
+  and their honesty caveats (Portuguese/Hindi/Tamil are in-distribution with
+  training; Bengali is the only unseen training language; calibrated scores
+  are still not probabilities of truth).
+
+## Path 6: train the claim-safe satire transformer
+
+The bundled TF-IDF satire classifier stays the zero-dependency default, but it
+misroutes 45 of 250 English claims in the frozen external set as `Satire`. The
+optional DistilBERT model
+adds English LIAR2 claims as non-satire hard negatives and selects its
+threshold on validation data only:
+
+```bash
+python training/finetune_satire_transformer.py \
+  --claims-train .cache/multilingual-verdict-data/train.csv \
+  --claims-val .cache/multilingual-verdict-data/val.csv \
+  --output .cache/satire-transformer
+export FND_SATIRE_TRANSFORMER_MODEL=$PWD/.cache/satire-transformer
+```
+
+The script downloads the CC BY 4.0 News Headlines Dataset for Sarcasm
+Detection (cache with `--headline-cache`), upsamples
+`data/satire_train_extra.jsonl`, filters LIAR2 to English rows, selects a
+threshold under precision/FPR floors and evaluates `benchmark/heldout.jsonl`
+and `benchmark/dataset.jsonl` once after training. Details, metrics and limits:
+[`models/satire-transformer.md`](models/satire-transformer.md).
 
 ## Open datasets (check each license)
 

@@ -19,6 +19,8 @@ deployment. This is an inventory, not legal advice.
 | Bundled satire classifier (`models/satire_model.json.gz`) | Satire signal (`fnd/satire.py`) | MIT (project weights) | Bundled. Trained on CC BY 4.0 data plus project-curated examples; attribution is in the [model card](training/models/satire-classifier.md). |
 | News Headlines Dataset for Sarcasm Detection | Training data for the bundled satire classifier | CC BY 4.0 | Verified. Raw headlines are not bundled; cite Misra & Arora (2023) and indicate changes. |
 | `data/satire_train_extra.jsonl` | Curated training/validation examples for the satire classifier | MIT | Bundled in this repository. |
+| FND claim-safe satire transformer v0.1 (`FND_SATIRE_TRANSFORMER_MODEL`) | Optional claim-safe transformer satire classifier with claim hard negatives | Apache-2.0 (project-trained weights, matching base model) | Verified base model `distilbert/distilbert-base-uncased` (Apache-2.0); weights are not bundled. Trained on the CC BY 4.0 News Headlines Dataset for Sarcasm Detection, project-curated examples and English LIAR2 train/valid claims as non-satire hard negatives; see the [satire transformer model card](training/models/satire-transformer.md) for data, threshold selection, metrics and caveats. |
+| `distilbert/distilbert-base-uncased` | Base model for the optional claim-safe satire transformer v0.1 | Apache-2.0 | Verified. Pretrained checkpoint downloaded during training only; the fine-tuned model card records attribution. |
 | FND multilingual verdict encoder v0.1 (`FND_MULTILINGUAL_TRANSFORMER_MODEL`) | Optional local non-English Real/Fake verdict encoder (`fnd/detector.py`) | Apache-2.0 (project-trained weights, matching base model) | Verified base model `google-bert/bert-base-multilingual-cased` (Apache-2.0); weights are not bundled. Trained on LIAR2, Portuguese fact-checking and X-Fact train/dev rows; see the [multilingual verdict model card](training/models/multilingual-verdict.md) for data, metrics and caveats. |
 | `chengxuphd/liar2` | English train/valid statements for the multilingual verdict encoder; frozen external benchmark `en_claims` stratum | Apache-2.0 | Verified. Raw rows are not bundled. Cite Xu & Kechadi (2024), include the license notice and indicate changes; the training builder never reads the frozen test split. |
 | `ju-resplande/portuguese-fact-checking` (Fake.br, COVID19.BR) | Portuguese train/valid articles for the multilingual verdict encoder; frozen external benchmark `pt_news` stratum | MIT | Verified. Raw rows are not bundled. Cite Gomes et al. (2025), include the license notice and indicate changes; Portuguese benchmark scores are in-distribution with training. |
@@ -35,8 +37,12 @@ deployment. This is an inventory, not legal advice.
 
 The multilingual verdict encoder v0.1 is documented in
 [`training/models/multilingual-verdict.md`](training/models/multilingual-verdict.md)
-(base model, training data, validation scores, supplementary external-benchmark
-results and known limits). The local image and video-keyframe detector is documented in
+(base model, training data, validation scores, temperature calibration,
+supplementary external-benchmark results and known limits). The optional
+claim-safe satire transformer v0.1 is documented in
+[`training/models/satire-transformer.md`](training/models/satire-transformer.md)
+(base model, headline and claim data, validation-selected threshold, held-out
+metrics and known limits). The local image and video-keyframe detector is documented in
 [`training/models/local-media-detector.md`](training/models/local-media-detector.md)
 (usage, label mapping, keyframe behavior, licence terms, smoke observations and
 known limits). The local audio detector is documented in

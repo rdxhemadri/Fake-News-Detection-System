@@ -1,9 +1,12 @@
 # Model card: multilingual Real/Fake verdict encoder (v0.1)
 
 This card documents the optional local multilingual verdict encoder loaded
-through `FND_MULTILINGUAL_TRANSFORMER_MODEL`. It is used only on the
-non-English route (`fnd/detector.py`); English input keeps the default
-`hamzab/roberta-fake-news-classification` model. The machine-readable license
+through `FND_MULTILINGUAL_TRANSFORMER_MODEL`. By default it is used only on
+the non-English route (`fnd/detector.py`); English input keeps the default
+`hamzab/roberta-fake-news-classification` model. Setting
+`FND_MULTILINGUAL_TRANSFORMER_ENGLISH=true` opts English verdicts into this
+encoder as well (the gatekeeper, web, AI and clickbait stages still run). The
+machine-readable license
 inventory is [`models/manifest.json`](../../models/manifest.json); the human
 summary is [`MODEL_LICENSES.md`](../../MODEL_LICENSES.md).
 
@@ -25,27 +28,34 @@ summary is [`MODEL_LICENSES.md`](../../MODEL_LICENSES.md).
   non-English text when live evidence and multilingual NLI cannot answer. It is
   one signal in the pipeline, never a truth oracle, and never a replacement for
   evidence, human review or the v1.0 evaluation gate.
-- **Out of scope:** English verdicts (the English route does not call this
-  model), satire detection, claim-level verification, high-stakes moderation or
-  legal decisions, and languages or domains not covered by the training data.
+- **Out of scope:** Satire detection, claim-level verification, high-stakes
+  moderation or legal decisions, and languages or domains not covered by the
+  training data. English is optional and off by default because the encoder is
+  trained on claim-style text, while the default English RoBERTa covers
+  article-style text.
 
 ## How the app uses the model
 
 - **Loading:** `fnd/detector.py` constructs
   `TransformerClassifier(settings.multilingual_transformer_model,
   max_chars=settings.max_model_chars)` when the variable is set. The
-  `transformers` pipeline loads lazily on the first non-English request; stage
-  errors are logged, recorded in the trail and turn into an abstention instead
-  of crashing the request.
+  `transformers` pipeline loads lazily on the first request that needs it;
+  stage errors are logged, recorded in the trail and turn into an abstention
+  instead of crashing the request.
 - **Routing:** non-English input skips the English-only stages and runs web
-  evidence first (when enabled), then this model. For a non-English item the
-  verdict method is `Multilingual transformer` and the trail records a
-  `multilingual_model` step.
+  evidence first (when enabled), then this model. Setting
+  `FND_MULTILINGUAL_TRANSFORMER_ENGLISH=true` makes English try this encoder
+  before the English RoBERTa/TF-IDF models (still after the gatekeeper and web
+  stages). The verdict method is `Multilingual transformer` and the trail
+  records a `multilingual_model` step.
 - **Label and confidence mapping:** the pipeline returns `REAL` or `FAKE` with
   a softmax score. `fnd/transformer.py` maps `REAL` → `Real` and `FAKE` →
-  `Fake`; the reported confidence is the top-class probability × 100, rounded
-  to one decimal. It is an uncalibrated model score, not a probability that the
-  claim is true (see ECE below).
+  `Fake`. When a `calibration.json` file sits next to a local model folder,
+  the top-class probability is rescaled with its fitted temperature factor
+  before it is reported × 100 and rounded to one decimal
+  (`FND_MULTILINGUAL_TRANSFORMER_TEMPERATURE` overrides it; `0` = auto). The
+  factor never changes the predicted label. The reported confidence is a
+  calibrated model score, not a probability that the claim is true.
 - **Truncation:** text is truncated to `FND_MAX_MODEL_CHARS` characters (1500
   by default) before tokenization and to 512 tokens by the runtime pipeline.
   Training used a 192-token maximum, so long articles see more tokens at
@@ -157,6 +167,30 @@ Re-scoring the same validation set at the app's runtime limits (1500
 characters, 512 tokens) gives accuracy 0.7869 and macro F1 0.7827 (ECE 0.0578),
 practically unchanged from the 192-token validation above.
 
+### Validation temperature calibration
+
+The raw softmax scores are overconfident. `training/calibrate_multilingual_verdict.py`
+fits a single temperature factor on the validation split only (never on the
+external benchmark or any gate set) by minimising negative log-likelihood, and
+writes `calibration.json` next to the local model folder:
+
+```bash
+python training/calibrate_multilingual_verdict.py \
+  --model .cache/multilingual-verdict \
+  --val .cache/multilingual-verdict-data/val.csv
+```
+
+| Metric on validation (n=4,195) | Raw softmax | Temperature scaled (T=1.555) |
+| --- | ---: | ---: |
+| Accuracy (unchanged by design) | 0.7871 | 0.7871 |
+| Macro F1 (unchanged by design) | 0.7829 | 0.7829 |
+| ECE (10 bins, top-label) | 0.0572 | **0.0072** |
+| Brier | 0.1483 | **0.1437** |
+| Negative log-likelihood | 0.4599 | **0.4349** |
+
+The fit is in-distribution validation calibration; it does not make the score a
+probability of truth and may be less calibrated on new publishers or domains.
+
 ### Supplementary external benchmark (frozen, 550 items)
 
 Configuration: `2027-01-01-multilingual-verdict`, cached local models, live web
@@ -226,13 +260,75 @@ satire-guard labels (all wrong; the set has no satire) and 6 input-check errors.
   scores them (1 correct, 1 wrong). That moves English from 114/250 to 115/250
   (0.456 to 0.460) and answered from 248 to 250; it is a language-routing false
   positive, not an improvement in English detection.
-- **Confidence is uncalibrated.** Overall ECE 0.238 is dominated by English
-  RoBERTa (ECE 0.468); the multilingual rows have lower ECE here because they
-  are in-distribution, but scores are raw softmax, not probabilities of truth.
+- **Confidence is uncalibrated in this run.** Overall ECE 0.238 is dominated by
+  English RoBERTa (ECE 0.468); the multilingual rows have lower ECE here because
+  they are in-distribution, but scores are raw softmax, not probabilities of
+  truth. (The next run adds validation-fitted temperature scaling.)
 - **Serving truncation:** training used 192 tokens; the app allows 512 tokens
   (1500 characters by default). On validation, scoring at 1500 characters /
   512 tokens changed accuracy by -0.0002 (0.7871 → 0.7869), so truncation is
   not driving these numbers.
+
+### Calibrated English route and claim-safe satire gate (`2027-01-01-calibrated-claim-safe`)
+
+Configuration: `2027-01-01-calibrated-claim-safe`, cached local models, live web
+check off, the v0.1 multilingual encoder with `calibration.json`
+(`T = 1.555`, fitted on `val.csv` only), `--multilingual-english` (opt into the
+encoder for English claims) and the optional claim-safe satire transformer
+trained by [`training/finetune_satire_transformer.py`](../finetune_satire_transformer.py)
+([model card](satire-transformer.md)). Raw predictions, metrics and report:
+[`results/2027-01-01-calibrated-claim-safe-report.md`](../../benchmark/external/results/2027-01-01-calibrated-claim-safe-report.md),
+[`results/2027-01-01-calibrated-claim-safe-metrics.json`](../../benchmark/external/results/2027-01-01-calibrated-claim-safe-metrics.json),
+[`results/2027-01-01-calibrated-claim-safe-predictions.jsonl`](../../benchmark/external/results/2027-01-01-calibrated-claim-safe-predictions.jsonl).
+
+| Metric | First run (`local-cached`) | v0.1 encoder (`multilingual-verdict`) | Calibrated English + claim-safe satire (`calibrated-claim-safe`) | 95% CI (new run) |
+| --- | ---: | ---: | ---: | --- |
+| Items | 550 | 550 | 550 | |
+| Accuracy (abstentions count as misses) | 0.2073 | 0.6836 | **0.8345** | 0.802 – 0.866 |
+| Answered accuracy | 0.4597 | 0.6912 | **0.8438** | n/a |
+| Coverage | 0.4509 | 0.9891 | 0.9891 | 0.976 – 0.995 |
+| Abstention rate | 0.5491 | 0.0109 | 0.0109 | 0.005 – 0.024 |
+| Binary macro F1 (Real/Fake) | 0.3076 | 0.7031 | **0.8337** | 0.801 – 0.863 |
+| ECE (top-label, answered only) | 0.4678 | 0.238 | **0.0162** | 0.013 – 0.052 |
+| Brier (top-label, answered only) | 0.4453 | 0.250 | **0.114** | 0.098 – 0.131 |
+
+By language in the new run:
+
+| Language | N | Answered | Accuracy | Answered accuracy | ECE | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `en` (LIAR2 claims) | 250 | 250 | 0.792 | 0.792 | 0.027 | 0.154 |
+| `pt` (Fake.br/COVID19.BR) | 150 | 150 | 0.880 | 0.880 | 0.046 | 0.075 |
+| `hi` (X-Fact) | 60 | 60 | 1.000 | 1.000 | 0.021 | 0.000 |
+| `ta` (X-Fact) | 55 | 52 | 0.691 | 0.731 | 0.097 | 0.199 |
+| `bn` (X-Fact, unseen) | 35 | 32 | 0.886 | 0.969 | 0.147 | 0.056 |
+
+What changed and what it means:
+
+- **English claims:** all 250 English items now go through the optional
+  multilingual encoder (`--multilingual-english`) instead of English RoBERTa,
+  lifting English accuracy from 0.460 to 0.792 and removing the 45 wrong
+  `Satire` labels. `FND_MULTILINGUAL_TRANSFORMER_ENGLISH` stays off by default
+  because the encoder is trained on claim-style text while RoBERTa covers
+  article-style English text.
+- **Satire gate:** the claim-safe transformer satire classifier raises no false
+  `Satire` labels on this 250-item English claim stratum; the bundled TF-IDF
+  classifier produced 45. See [`satire-transformer.md`](satire-transformer.md)
+  for the held-out satire tradeoff (recall 1.000 with 1 false positive).
+- **Calibration:** validation-fitted temperature scaling cuts overall ECE from
+  0.238 to 0.0162 and Brier from 0.250 to 0.114 on the answered items. English
+  ECE drops 0.468 → 0.027, Portuguese 0.077 → 0.046, Tamil 0.148 → 0.097; Hindi
+  rises slightly 0.003 → 0.021 and the small unseen Bengali stratum rises
+  0.088 → 0.147 (n=32 answered). The factor was fitted on validation data, not
+  on this benchmark, and a single global temperature does not calibrate every
+  language equally.
+- **Prediction paths:** 544 multilingual encoder answers, 0 satire-guard
+  labels, 6 input-check errors (3 Tamil, 3 Bengali items under 40 characters).
+- **Same honesty caveats apply:** this is a supplementary diagnostic, not the
+  v1.0 gate; Portuguese/Hindi/Tamil remain in-distribution by dataset; Bengali
+  has only Fake items; Hindi has only Fake items; the 6 short items still count
+  as unanswered; and the calibration and satire thresholds were selected on
+  validation data, not on this external set.
+
 
 ## Known failures and limitations
 
@@ -256,10 +352,17 @@ satire-guard labels (all wrong; the set has no satire) and 6 input-check errors.
   classify very short English claims containing abbreviations (for example
   `U.S.` and `v.`) as Czech and send them to this encoder instead of the
   English route (2 of 250 English benchmark items).
-- **Uncalibrated scores:** confidence is raw softmax; ECE on the external
-  benchmark is reported above. Do not treat it as a probability of truth.
-- **English and satire:** the model is not used for English input and does not
-  detect satire; non-English satire has no dedicated classifier in this route.
+- **Calibration is validation-fitted, not a guarantee:** temperature scaling
+  improves ECE/Brier on validation (0.057 → 0.007) and on the supplementary
+  external run, but a single global factor does not calibrate every language
+  equally (the small unseen Bengali stratum got worse). It is still not a
+  probability of truth on new domains or publishers.
+- **English opt-in and satire:** English stays on RoBERTa by default; the
+  opt-in `FND_MULTILINGUAL_TRANSFORMER_ENGLISH` route is tuned for claim-style
+  text. This encoder does not detect satire; the optional claim-safe
+  transformer satire gate is documented separately in
+  [`satire-transformer.md`](satire-transformer.md), and non-English satire has
+  no dedicated classifier in this route.
 - **Licensing:** model weights follow the base model's Apache-2.0 license;
   training data licenses are Apache-2.0 (LIAR2) and MIT (Portuguese
   fact-checking, X-Fact). Preserve attribution and license notices listed in
@@ -277,11 +380,25 @@ python training/finetune_multilingual_verdict.py \
   --model google-bert/bert-base-multilingual-cased \
   --output .cache/multilingual-verdict \
   --epochs 3 --batch-size 16 --max-length 192 --class-weights
+python training/calibrate_multilingual_verdict.py \
+  --model .cache/multilingual-verdict \
+  --val .cache/multilingual-verdict-data/val.csv
 export FND_MULTILINGUAL_TRANSFORMER_MODEL=$PWD/.cache/multilingual-verdict
 HF_HUB_OFFLINE=1 python scripts/run_external_benchmark.py \
   --multilingual-model "$FND_MULTILINGUAL_TRANSFORMER_MODEL" \
-  --name multilingual-verdict
+  --multilingual-english \
+  --satire-model "$PWD/.cache/satire-transformer" \
+  --name calibrated-claim-safe
 ```
+
+Build the optional claim-safe satire transformer with
+`training/finetune_satire_transformer.py` (see
+[`satire-transformer.md`](satire-transformer.md)); without `--satire-model`
+the bundled TF-IDF satire classifier runs instead. `calibration.json` is read
+automatically from a local model folder; set
+`FND_MULTILINGUAL_TRANSFORMER_TEMPERATURE` to override the factor or `0` for
+auto. The calibration step is fitted on validation data only and never on the
+external benchmark or any gate set.
 
 Offline tests (`tests/test_multilingual_training.py`) do not download models,
 data or require PyTorch; they check the scripts' label mapping, metric helpers,

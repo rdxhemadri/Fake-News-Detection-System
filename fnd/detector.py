@@ -126,9 +126,13 @@ class Detector:
         if multilingual_transformer is not None:
             self.multilingual_transformer = multilingual_transformer
         elif getattr(settings, "multilingual_transformer_model", ""):
+            temperature = (
+                getattr(settings, "multilingual_transformer_temperature", 0.0) or None
+            )
             self.multilingual_transformer = TransformerClassifier(
                 settings.multilingual_transformer_model,
                 max_chars=settings.max_model_chars,
+                temperature=temperature,
             )
         else:
             self.multilingual_transformer = None
@@ -289,6 +293,17 @@ class Detector:
         multilingual_route = (not english) and bool(
             getattr(self.settings, "enable_multilingual", True)
         )
+        # Optional opt-in: use the multilingual verdict encoder for English
+        # too (the encoder is trained on claim-style text; English keeps its
+        # gatekeeper, web check, AI and clickbait stages either way).
+        english_multilingual = (
+            english
+            and bool(getattr(self.settings, "enable_multilingual", True))
+            and bool(
+                getattr(self.settings, "multilingual_transformer_english", False)
+            )
+            and getattr(self, "multilingual_transformer", None) is not None
+        )
 
         content_decision, decision_info, claims = self._run_decision(
             content, trail, language=language
@@ -330,7 +345,11 @@ class Detector:
             return self._maybe_escalate(verdict, content, trail, meta)
 
         model = self._run_model(
-            content, trail, language=language, multilingual=multilingual_route
+            content,
+            trail,
+            language=language,
+            multilingual=multilingual_route,
+            english_multilingual=english_multilingual,
         )
         if model is not None:
             verdict = self._make_verdict(model, trail, truncated, ai, meta)
@@ -571,6 +590,50 @@ class Detector:
             conflict=getattr(result, "conflict", False),
         )
 
+    def _run_multilingual_model(
+        self, text: str, trail: list[TrailStep]
+    ) -> Verdict | None:
+        """Run the optional multilingual verdict encoder, if configured."""
+        backend = getattr(self, "multilingual_transformer", None)
+        if backend is None:
+            trail.append(
+                TrailStep(
+                    "multilingual_model",
+                    "skipped",
+                    "no multilingual verdict model configured "
+                    "(FND_MULTILINGUAL_TRANSFORMER_MODEL)",
+                )
+            )
+            return None
+        try:
+            predicted, confidence = backend.predict(text)
+        except Exception as exc:  # noqa: BLE001 - try the next stage
+            logger.info("multilingual transformer stage unavailable: %s", exc)
+            trail.append(
+                TrailStep("multilingual_model", "error", "multilingual model stage failed")
+            )
+            return None
+        trail.append(
+            TrailStep(
+                "multilingual_model",
+                "hit",
+                f"{predicted} at {confidence}%",
+            )
+        )
+        reason = (
+            "The multilingual language model found wording and structure that are "
+            "typical of misinformation."
+            if predicted == "Fake"
+            else "The multilingual language model found wording and structure that "
+            "are typical of factual reporting."
+        )
+        return Verdict(
+            label=predicted,
+            confidence=confidence,
+            reason=reason,
+            method="Multilingual transformer",
+        )
+
     def _run_model(
         self,
         text: str,
@@ -578,6 +641,7 @@ class Detector:
         *,
         language: dict | None = None,
         multilingual: bool = False,
+        english_multilingual: bool = False,
     ) -> Verdict | None:
         if language is not None and not is_english(language):
             language_label = self._language_label(language)
@@ -591,45 +655,11 @@ class Detector:
                 )
             if not multilingual:
                 return None
-            backend = getattr(self, "multilingual_transformer", None)
-            if backend is None:
-                trail.append(
-                    TrailStep(
-                        "multilingual_model",
-                        "skipped",
-                        "no multilingual verdict model configured "
-                        "(FND_MULTILINGUAL_TRANSFORMER_MODEL)",
-                    )
-                )
-                return None
-            try:
-                predicted, confidence = backend.predict(text)
-            except Exception as exc:  # noqa: BLE001 - try the next stage
-                logger.info("multilingual transformer stage unavailable: %s", exc)
-                trail.append(
-                    TrailStep("multilingual_model", "error", "multilingual model stage failed")
-                )
-                return None
-            trail.append(
-                TrailStep(
-                    "multilingual_model",
-                    "hit",
-                    f"{predicted} at {confidence}%",
-                )
-            )
-            reason = (
-                "The multilingual language model found wording and structure that are "
-                "typical of misinformation."
-                if predicted == "Fake"
-                else "The multilingual language model found wording and structure that "
-                "are typical of factual reporting."
-            )
-            return Verdict(
-                label=predicted,
-                confidence=confidence,
-                reason=reason,
-                method="Multilingual transformer",
-            )
+            return self._run_multilingual_model(text, trail)
+        if english_multilingual:
+            verdict = self._run_multilingual_model(text, trail)
+            if verdict is not None:
+                return verdict
         for name, backend in (
             ("transformer", self.transformer),
             ("legacy", self.legacy),

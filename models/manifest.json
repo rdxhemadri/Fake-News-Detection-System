@@ -385,14 +385,16 @@
       "default": false,
       "used_by": [
         "fnd/detector.py",
-        "fnd/config.py (FND_MULTILINGUAL_TRANSFORMER_MODEL)",
+        "fnd/transformer.py",
+        "fnd/config.py (FND_MULTILINGUAL_TRANSFORMER_MODEL, FND_MULTILINGUAL_TRANSFORMER_ENGLISH, FND_MULTILINGUAL_TRANSFORMER_TEMPERATURE)",
         "training/build_multilingual_verdict_data.py",
         "training/finetune_multilingual_verdict.py",
+        "training/calibrate_multilingual_verdict.py",
         "training/models/multilingual-verdict.md"
       ],
       "commercial_use": "allowed",
       "attribution": "Apache-2.0. Credit Google Research for google-bert/bert-base-multilingual-cased; training data attribution (LIAR2, Portuguese fact-checking, X-Fact) is recorded in training/models/multilingual-verdict.md.",
-      "notes": "Weights are not bundled; train locally with the repository scripts or point FND_MULTILINGUAL_TRANSFORMER_MODEL at a compatible checkpoint. Supplementary external-benchmark scores and honesty caveats are in training/models/multilingual-verdict.md; this is not the v1.0 evaluation gate."
+      "notes": "Weights are not bundled; train locally with the repository scripts or point FND_MULTILINGUAL_TRANSFORMER_MODEL at a compatible checkpoint. A temperature factor fitted on validation data by training/calibrate_multilingual_verdict.py is read from calibration.json next to a local model folder. Supplementary external-benchmark scores and honesty caveats are in training/models/multilingual-verdict.md; this is not the v1.0 evaluation gate."
     },
     {
       "id": "google-bert/bert-base-multilingual-cased",
@@ -414,6 +416,51 @@
       "commercial_use": "allowed",
       "attribution": "Include the Apache-2.0 license notice and cite Devlin et al. (2019) when redistributing the base model or derivatives.",
       "notes": "Downloaded only when training or fine-tuning the multilingual verdict encoder; not loaded by the default English pipeline."
+    },
+    {
+      "id": "distilbert/distilbert-base-uncased",
+      "name": "DistilBERT base uncased",
+      "kind": "model",
+      "role": "Base model for the optional claim-safe satire transformer v0.1",
+      "source_url": "https://huggingface.co/distilbert/distilbert-base-uncased",
+      "revision": "12040accade4e8a0f71eabdb258fecc2e7e948be (observed 2027-01-01)",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "license_source": "Hugging Face model card metadata (license: apache-2.0)",
+      "bundled": false,
+      "acquisition": "downloaded_on_first_use",
+      "default": false,
+      "used_by": [
+        "training/finetune_satire_transformer.py",
+        "training/models/satire-transformer.md"
+      ],
+      "commercial_use": "allowed",
+      "attribution": "Apache-2.0. Credit Sanh, Debut, Chaumond and Wolf (DistilBERT, 2019) and Hugging Face for the pretrained checkpoint.",
+      "notes": "Base checkpoint for the optional claim-safe satire transformer; downloaded during training only, never at runtime unless the fine-tuned checkpoint references it."
+    },
+    {
+      "id": "fnd-satire-transformer-v0.1",
+      "name": "FND claim-safe satire transformer v0.1",
+      "kind": "model",
+      "role": "Optional claim-safe transformer satire classifier (FND_SATIRE_TRANSFORMER_MODEL) trained with claim hard negatives",
+      "source_url": "https://github.com/rdxhemadri/Fake-News-Detection-System/blob/main/training/models/satire-transformer.md",
+      "revision": "v0.1; fine-tuned from distilbert/distilbert-base-uncased revision 12040accade4e8a0f71eabdb258fecc2e7e948be (observed 2027-01-01)",
+      "license": "Apache-2.0",
+      "license_verified": true,
+      "license_source": "Project-trained weights released under the base model license (Apache-2.0, Hugging Face model card metadata); training data licenses in this manifest",
+      "bundled": false,
+      "acquisition": "manual_training",
+      "default": false,
+      "used_by": [
+        "fnd/satire.py",
+        "fnd/decision.py",
+        "fnd/config.py (FND_SATIRE_TRANSFORMER_MODEL)",
+        "training/finetune_satire_transformer.py",
+        "training/models/satire-transformer.md"
+      ],
+      "commercial_use": "allowed",
+      "attribution": "Apache-2.0. Credit the DistilBERT authors for the base checkpoint; cite Misra and Arora (2023) for the CC-BY-4.0 News Headlines Dataset for Sarcasm Detection and Xu and Kechadi (2024) for LIAR2 claim hard negatives; see training/models/satire-transformer.md.",
+      "notes": "Weights are not bundled; train locally with training/finetune_satire_transformer.py or point FND_SATIRE_TRANSFORMER_MODEL at a compatible checkpoint. Uses English LIAR2 train/valid claims only as non-satire hard negatives (never the frozen test split), selects its threshold on validation data, and evaluates on the frozen held-out satire set once. It is a satire signal, never a Real/Fake or truth verdict."
     },
     {
       "id": "chengxuphd/liar2",

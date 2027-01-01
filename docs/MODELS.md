@@ -44,7 +44,7 @@ The optional local audio adapter uses `MelodyMachine/Deepfake-audio-detection-V2
 | TF-IDF fallback | Local TF-IDF trained on 6k rows | Retrain on more deduplicated data | Replace with the encoder once it is available | `train.py`, model files |
 | Evidence stance (NLI) | `cross-encoder/nli-deberta-v3-xsmall` when `[ml]` is installed (lazy load), heuristic rules otherwise | Same model; enable `[ml]` and keep `FND_ENABLE_NLI=true` (default) | English: `MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`; multilingual: `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli`; test `dleemiller/finecat-nli-ultra-l` or `Horizon-Labs/hallucination-guard-base` | `FND_ENABLE_NLI`, `FND_NLI_MODEL`, `FND_MULTILINGUAL_NLI_MODEL` |
 | Claim evidence retrieval | Keyless `ddgs` search + local ClaimReview index | Add local ClaimReview index | Add multilingual embeddings (`BAAI/bge-m3` or `ibm-granite/granite-embedding-278m-multilingual`) and a cross-encoder reranker (`BAAI/bge-reranker-v2-m3`) | retrieval modules (roadmap) |
-| Satire / parody gate | Trained TF-IDF logistic regression (`models/satire_model.json.gz`) + generic cues | Same model (pure Python, no ML runtime) | Fine-tune `microsoft/mdeberta-v3-base` or `FacebookAI/xlm-roberta-base` on multilingual satire; pair with CRED-1 satire domains | `FND_SATIRE_MODEL_PATH`, `FND_ENABLE_SATIRE_CLASSIFIER` |
+| Satire / parody gate | Trained TF-IDF logistic regression (`models/satire_model.json.gz`) + generic cues | Optional claim-safe DistilBERT satire transformer (`training/models/satire-transformer.md`, `FND_SATIRE_TRANSFORMER_MODEL`; claim hard negatives, weights not bundled) | Fine-tune `microsoft/mdeberta-v3-base` or `FacebookAI/xlm-roberta-base` on multilingual satire; pair with CRED-1 satire domains | `FND_SATIRE_MODEL_PATH`, `FND_SATIRE_TRANSFORMER_MODEL`, `FND_ENABLE_SATIRE_CLASSIFIER` |
 | Clickbait style signal | Offline heuristic | `ENTUM-AI/distilbert-clickbait-classifier` (Apache-2.0) | Fine-tune `distilbert-base-uncased` or `mDeBERTa-v3-base` on clickbait data | `FND_CLICKBAIT_MODEL` |
 | AI-text check | `Hello-SimpleAI/chatgpt-detector-roberta` (license unverified) + heuristic | `fakespot-ai/roberta-base-ai-text-detection-v1` (Apache-2.0) + span coverage | Ensemble `fakespot-ai` (Apache-2.0), `yaful/MAGE`, and a local perplexity detector (Binoculars/GLTR on the System 2 model); evaluate on M4/RAID/EditLens | `FND_AI_MODEL` |
 | System 1 typed decisions | Local heuristic + satire model | `cross-encoder/nli-deberta-v3-xsmall` zero-shot via `training/systemone_server.py` | `perplexity-ai/pplx-decider-v1.3` (27B, Apache-2.0), `baselabs/mammoth-1` (27B, MIT base), or `minimodels-ai/decision-hard-candy-gold` (31B Gemma 4, Apache-2.0, self-host) | `FND_DECISION_PROVIDER`, `FND_DECISION_ENDPOINT`, `FND_DECISION_MODEL` |
@@ -103,8 +103,20 @@ Notes on the table:
   The external benchmark numbers are in
   [`benchmark/external/README.md`](../benchmark/external/README.md); Portuguese,
   Hindi and Tamil are in-distribution with training and Bengali is the only
-  unseen training language, so read the caveats before quoting them. Translated
-  search queries and broader language coverage remain open in #40.
+  unseen training language, so read the caveats before quoting them. A
+  temperature factor fitted on validation data (`training/calibrate_multilingual_verdict.py`,
+  `calibration.json`, `T = 1.555`) is applied automatically for local model
+  folders, and `FND_MULTILINGUAL_TRANSFORMER_ENGLISH=true` opts English into the
+  encoder (off by default; tuned for claim-style text). Translated search
+  queries and broader language coverage remain open in #40.
+- **Claim-safe satire transformer (optional, v0.1):** a two-class DistilBERT
+  model (`training/models/satire-transformer.md`) trained with English LIAR2
+  claims as non-satire hard negatives so short claims are not misrouted to
+  `Satire`. Validation-selected threshold 0.34; held-out domain test catches
+  12/12 satire with 1 false positive (bundled TF-IDF: 11/12, 0 false positives);
+  on 250 frozen English claims the full gate raises 0 false `Satire` labels vs
+  45 for TF-IDF. English only, weights not bundled, never a Real/Fake truth
+  verdict.
 
 ## 2. Recommended complete combinations
 

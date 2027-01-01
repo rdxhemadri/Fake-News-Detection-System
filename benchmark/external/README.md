@@ -19,6 +19,7 @@ is still being collected.
 | `manifest.json` | Sources, licenses, selection rules, counts, sha256 and honest limits |
 | `results/2027-01-01-local-cached-*` | Raw predictions, metrics JSON and report for the first run (no multilingual verdict encoder) |
 | `results/2027-01-01-multilingual-verdict-*` | Raw predictions, metrics JSON and report for the run with the optional v0.1 multilingual verdict encoder |
+| `results/2027-01-01-calibrated-claim-safe-*` | Raw predictions, metrics JSON and report for the calibrated English route and optional claim-safe satire transformer |
 
 ### Composition
 
@@ -87,6 +88,14 @@ python scripts/run_external_benchmark.py \
 # training/finetune_multilingual_verdict.py; see training/models/multilingual-verdict.md):
 python scripts/run_external_benchmark.py \
   --multilingual-model /path/to/local/model --name with-multilingual-model
+
+# Optional calibrated English route and claim-safe satire transformer
+# (training/finetune_satire_transformer.py; see training/models/satire-transformer.md):
+python scripts/run_external_benchmark.py \
+  --multilingual-model .cache/multilingual-verdict \
+  --multilingual-english \
+  --satire-model .cache/satire-transformer \
+  --name calibrated-claim-safe
 ```
 
 The runner verifies `items.jsonl` against the manifest sha256 before scoring,
@@ -195,6 +204,65 @@ What this shows honestly:
   Multilingual scores are raw softmax and uncalibrated; the lower ECE on
   Portuguese/Hindi/Tamil reflects in-distribution data, not a truth
   probability.
+
+## Results: 2027-01-01 calibrated English + claim-safe satire run
+
+Configuration: `2027-01-01-calibrated-claim-safe`, same cached local models and
+web-off setup, plus `calibration.json` next to the v0.1 multilingual encoder
+(temperature `T = 1.555`, fitted on validation data only by
+`training/calibrate_multilingual_verdict.py`), `--multilingual-english` (English
+claims opt into the multilingual encoder instead of English RoBERTa) and the
+optional claim-safe satire transformer trained by
+`training/finetune_satire_transformer.py` (threshold `0.34`, selected on
+validation only; see [`training/models/satire-transformer.md`](../../training/models/satire-transformer.md)).
+Raw predictions and full report:
+[`results/2027-01-01-calibrated-claim-safe-report.md`](results/2027-01-01-calibrated-claim-safe-report.md),
+[`results/2027-01-01-calibrated-claim-safe-metrics.json`](results/2027-01-01-calibrated-claim-safe-metrics.json),
+[`results/2027-01-01-calibrated-claim-safe-predictions.jsonl`](results/2027-01-01-calibrated-claim-safe-predictions.jsonl).
+
+| Metric | Value | 95% CI |
+| --- | ---: | --- |
+| Items | 550 | |
+| Accuracy (abstentions count as misses) | 0.8345 | 0.802 – 0.866 |
+| Answered accuracy | 0.8438 | n/a |
+| Coverage | 0.9891 | 0.976 – 0.995 |
+| Abstention rate | 0.0109 | 0.005 – 0.024 |
+| Binary macro F1 (Real/Fake) | 0.8337 | 0.801 – 0.863 |
+| ECE (top-label, answered only) | 0.0162 | 0.013 – 0.052 |
+| Brier (top-label, answered only) | 0.114 | 0.098 – 0.131 |
+
+By language:
+
+| Language | N | Answered | Accuracy | Answered accuracy | ECE | Brier |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `en` (LIAR2 claims) | 250 | 250 | 0.792 | 0.792 | 0.027 | 0.154 |
+| `pt` (Fake.br/COVID19.BR) | 150 | 150 | 0.880 | 0.880 | 0.046 | 0.075 |
+| `hi` (X-Fact) | 60 | 60 | 1.000 | 1.000 | 0.021 | 0.000 |
+| `ta` (X-Fact) | 55 | 52 | 0.691 | 0.731 | 0.097 | 0.199 |
+| `bn` (X-Fact, unseen) | 35 | 32 | 0.886 | 0.969 | 0.147 | 0.056 |
+
+What this shows honestly:
+
+- The optional English route lifts English accuracy from 0.460 to 0.792 and
+  removes the 45 wrong `Satire` labels: all 250 English items now go through
+  the multilingual encoder, and the claim-safe satire transformer raises no
+  false `Satire` labels on this stratum (the bundled TF-IDF classifier raised
+  45). `FND_MULTILINGUAL_TRANSFORMER_ENGLISH` stays off by default because the
+  encoder is trained on claim-style text while the default English RoBERTa
+  covers article-style text.
+- Validation-fitted temperature scaling cuts overall answered-item ECE from
+  0.238 to 0.016 and Brier from 0.250 to 0.114. The factor was fitted on
+  validation data only, never on this benchmark; one global temperature does
+  not calibrate every language equally (the small already-in-distribution
+  English and Hindi strata moved slightly up, the small unseen Bengali stratum
+  moved from 0.088 to 0.147, n=32 answered). Confidence is a calibrated model
+  score, still not a probability that a claim is true.
+- **Same caveats as above still apply:** Portuguese, Hindi and Tamil are
+  in-distribution with the encoder's training data; Bengali is the only unseen
+  training language; Hindi and Bengali contain only Fake items; six short
+  Indian-language items still return `Error` and count as unanswered; there is
+  still no satire stratum, no domain quotas and no double annotation. This is a
+  supplementary diagnostic, not the v1.0 gate.
 
 ## Limits and open owner steps
 
