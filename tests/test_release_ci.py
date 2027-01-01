@@ -141,13 +141,16 @@ def test_release_workflow_builds_signs_attests_and_publishes_sbom():
         "ref: ${{ inputs.tag || github.ref }}",
         "persist-credentials: false",
         "Verify tag matches package version",
+        "actions: write",
+        "gh workflow run publish-pypi.yml",
+        "RELEASE_TAG: ${{ inputs.tag || github.ref_name }}",
     ):
         assert expected in release, expected
     assert "target_commitish: ${{ github.sha }}" not in release
 
 
 
-def test_publish_pypi_workflow_uses_trusted_publishing():
+def test_publish_pypi_workflow_uses_trusted_publishing_and_release_assets():
     publish = _read(".github/workflows/publish-pypi.yml")
     tools_lock = _read("requirements-tools.lock")
     for expected in (
@@ -157,17 +160,38 @@ def test_publish_pypi_workflow_uses_trusted_publishing():
         "contents: read",
         "name: pypi",
         "persist-credentials: false",
+        "ref: refs/tags/${{ steps.tag.outputs.tag }}",
         "Verify tag matches package version",
+        "Download the GitHub Release artifacts (no rebuild)",
+        'gh release download "$RELEASE_TAG"',
+        "--pattern '*.whl' --pattern '*.tar.gz'",
+        "Verify downloaded wheel and sdist match the tag",
+        "sha256sum dist/*",
         "pip install --require-hashes -r requirements-tools.lock",
+        "twine check dist/*",
         "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1",
         "packages-dir: dist/",
+        "Verify PyPI digests match the GitHub Release artifacts",
+        'uploaded.get(path.name)',
     ):
         assert expected in publish, expected
+    # Keep the privileged publish workflow out of workflow_run (untrusted refs)
+    # and never rebuild artifacts; only trusted tags queue it.
+    assert "workflow_run" not in publish
+    assert "python -m build" not in publish
+    assert "build==" not in publish
     assert "build==1.6.1" in tools_lock
     assert "twine==7.0.0" in tools_lock
     assert "password:" not in publish
     assert "PYPI_API_TOKEN" not in publish
     assert "twine upload" not in publish
+
+
+def test_docker_publish_checks_tag_matches_package_version():
+    docker = _read(".github/workflows/docker-publish.yml")
+    assert "if: startsWith(github.ref, 'refs/tags/v')" in docker
+    assert "Verify tag matches package version" in docker
+    assert 'tag != f"v{version}"' in docker
 
 def test_dependency_policy_and_release_docs_cover_gates():
     policy = _read("docs/DEPENDENCY_POLICY.md")
