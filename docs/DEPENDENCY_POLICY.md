@@ -47,6 +47,10 @@ digest deliberately when Dependabot or a maintainer opens a base-image update.
 
 - **Full tests:** Python 3.11 and 3.12 on the locked core requirements.
 - **Smoke tests:** Python 3.13 and 3.14 (CLI + core route/config/batch/security tests).
+- **Cross-platform smoke:** Windows and macOS on Python 3.12 install
+  `requirements-dev.txt` and the package without using the Linux hash lock,
+  then run the CLI, an import smoke check and a stable test subset (routes,
+  batch, config, text utils, CLI and media paths).
 - **Coverage floor:** `[tool.coverage.report] fail_under = 75` in
   `pyproject.toml`. The current baseline is about 76%. Raise the floor as tests
   are added to the weak spots (`provenance.py`, `transformer.py`,
