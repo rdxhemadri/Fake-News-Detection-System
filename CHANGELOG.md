@@ -23,6 +23,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- `GOVERNANCE.md` now documents the bus-factor continuity checklist: where each external system (GitHub, PyPI Trusted Publishing, GHCR, optional Hugging Face Space, browser stores) lives, how a co-maintainer takes over, and what is already reproducible from the repository.
 - Flagship README rewrite: real-screenshot hero and curated badges, architecture and results sections built around charts from repo data, deep configuration/model tables trimmed with links to `docs/PLATFORM.md`, `docs/MODELS.md` and `benchmark/REPORT.md`, and an updated roadmap/contributing section pointing at the new `v0.4.0 — Newsroom beta` issues (#174–#179). `ROADMAP.md` and `docs/FLAGSHIP.md` were refreshed to close out the shipped audio, reverse-image, language-phase-1, webhook-retry and usage-quota work.
 - Tests hide optional host binaries (`ffmpeg`, `ffprobe`, `node`) by default in `tests/conftest.py`, so the suite takes the same code path on every runner and tests that need a tool must stub it explicitly. This prevents host-dependent CI failures like the ffprobe fallback test fixed in #172.
 - CI now runs a Windows and macOS smoke job on Python 3.12 (CLI, package import and a stable cross-platform test subset) so path, encoding and temp-file assumptions are caught on pull requests (#142).
