@@ -1,10 +1,10 @@
 # Language model and fallback trainer.
 # Python 3.11+ is required; Python 3.11 - 3.12 is the smoothest range for PyTorch wheels.
 -r requirements.txt
-torch>=2.2
-transformers>=4.40,<6
-scikit-learn>=1.3
-pandas>=2.0
-numpy>=1.24
+torch>=2.16.0
+transformers>=5.27.1,<6
+scikit-learn>=1.10.0
+pandas>=3.1.2
+numpy>=2.6.0
 # Image metadata, perceptual hash and the local image/video-keyframe detector
-Pillow>=10.0
+Pillow>=13.0.0
