@@ -69,7 +69,7 @@ source projects, out-of-the-box steps and contributor growth plan, read
 - [ ] **Expand the benchmark and split it.** Add at least 100 new items across English and Indian languages, with a dev set and a frozen held-out test set. Never tune on the held-out set. The first held-out satire set (24 items) is in `benchmark/heldout.jsonl`.
 - [ ] **Cross-encoder re-ranking of evidence by default.** Rerank search snippets with a local DeBERTa/NLI model or a System 1 server before stance scoring.
 - [ ] **Check more claims per article.** `WebChecker` currently checks at most 2 claims. Benchmark 3-5 claims with a rate-limit budget.
-- [ ] **Language detection and multilingual routing.** Detect Hindi, Marathi, Tamil, Bengali and other scripts; use a multilingual NLI model and translate queries for search.
+- [ ] **Language detection and multilingual routing.** The dependency-free script detector (`fnd/language.py`) reports the script in the trail/decision and skips English-only stages for non-Latin scripts (Hindi/Marathi, Tamil, Bengali and others). Wiring a multilingual NLI/model and translated search queries is the remaining step (#40).
 - [ ] **Audio deepfake detector wrapper.** Add a script that runs AASIST / AASIST-L on 16 kHz audio and returns the detector contract fields (`segments`, `timestamps`).
 - [x] **Video keyframe sampler.** Sample lossless PNG frames with FFmpeg, score each with the local image model, and report suspicious timestamp intervals.
 - [ ] **Reverse-image lookup adapter.** Define a self-hostable contract for perceptual-hash (pHash/PDQ) matching against an open index.

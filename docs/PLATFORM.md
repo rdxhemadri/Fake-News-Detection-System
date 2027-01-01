@@ -26,6 +26,7 @@ This guide covers the platform layer. The default install is free, open source a
 
 | Layer | Module | What it does |
 | --- | --- | --- |
+| Language routing | `fnd/language.py` | Dependency-free Unicode script heuristic; records script/language in trail and decision and skips English-only stages for non-Latin scripts |
 | Claim extraction | `fnd/claims.py` | Splits text into sentences, scores check-worthiness, builds one search query per claim |
 | System 1 gatekeeper | `fnd/decision.py`, `fnd/nli.py` | Content type (news, satire, opinion, rumour, press release), check-worthiness and evidence stance |
 | Claim-level web check | `fnd/web_check.py` | Searches top claims with `ddgs`; debunks count as contradiction, not support |
@@ -46,6 +47,23 @@ pip install -r requirements-platform.txt
 ```
 
 All packages in `requirements-platform.txt` and `requirements.txt` are open source. None of them needs a paid account.
+
+## Language detection and script routing (free, dependency-free)
+
+`fnd/language.py` classifies the input by Unicode script with no model download and
+no network call, using a small character-range heuristic. It reports the script,
+probable language name/code (for example Devanagari -> Hindi/Marathi, Tamil, Bengali,
+Gujarati, Telugu, Kannada, Malayalam, Odia, Arabic, Cyrillic, CJK, Japanese kana,
+Hangul), share of letters and whether a second script is mixed in. The verdict trail
+gets a `language` step and `decision.language` carries the structured report.
+
+Latin-script input keeps the existing English-oriented pipeline unchanged. For a
+dominant non-Latin script, the English-only stages (gatekeeper/claims, web claim
+matching, RoBERTa/TF-IDF classifiers, AI-text heuristic and clickbait) are skipped
+with explicit trail reasons and the result is an `Unknown` abstention that explains
+why. This avoids sending empty or degenerate text to English-only models. The
+heuristic cannot identify Latin-script languages other than English, and wiring a
+configured multilingual NLI/model into the route is tracked in #40.
 
 ## Fact-check lookup (free, keyless by default)
 
@@ -649,6 +667,7 @@ This table lists the main open-source tools found in the current research. "Done
 | Local System 1 model | Optional via HTTP | Laya (Apache-2.0), Kev (Apache-2.0), SemIf scoring harness (MIT code) |
 | Satire / parody gate | Done (trained classifier + fallback) | Local TF-IDF logistic regression (`fnd/satire.py`, open Onion/HuffPost headlines + curated set); held-out eval in `benchmark/SATIRE.md` |
 | Local System 2 model | Done | Ollama + Qwen3 (Apache-2.0) or Phi-4-mini (MIT) |
+| Language/script detection | Done (routing phase 1) | `fnd/language.py` Unicode script heuristic; skips English-only stages for non-Latin scripts (see #40 for multilingual model routing) |
 | Multilingual stance | Next | `MoritzLaurer/mDeBERTa-v3-base-mnli-xnli` (MIT), `BAAI/bge-m3` zero-shot (MIT) |
 | Clickbait/style flag | Done (heuristic + optional model) | `fnd/clickbait.py`; optional `ENTUM-AI/distilbert-clickbait-classifier` (Apache-2.0) |
 | Open fake-news datasets | Reference | X-FACT (MIT), FEVER (CC BY-SA 3.0), AVeriTeC (CC BY-NC 4.0) |
