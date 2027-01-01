@@ -142,6 +142,16 @@ In the repo now:
   rules and cadence. `docs/assets/social-preview.png` is the 1280×640 GitHub
   social preview image, regenerated with `scripts/make_brand_assets.py` from
   the real UI screenshots alongside `docs/assets/hero.png`.
+- **Community push (2027-01-01):** [`docs/COMMUNITY.md`](COMMUNITY.md) maps
+  threads, labels, cadence and moderation; discussion labels `community`,
+  `showcase` and `rfc` plus category forms are live; pinned hub #57 and
+  contributor hub #77 were rewritten; six seeded threads (#181–#186) cover the
+  2027 Verification Challenge, introductions, the v0.4 vote, Q&A, Show and tell
+  and Failure files; five public gists and the README Community section are the
+  shareable entry points. External posts remain with the maintainer (see
+  `docs/LAUNCH.md`). Note: `awesome-selfhosted` and `awesome-osint` explicitly
+  prohibit agent/LLM submissions, so any listing there must be submitted by a
+  human maintainer.
 - `docs/assets/` charts (`architecture.svg`, `benchmark-stages.svg`,
   `calibration.svg`, `satire-eval.svg`) are generated from repo data by
   `scripts/make_docs_assets.py`; rerun it whenever benchmark or satire metrics
@@ -184,9 +194,12 @@ Maintainer checklist:
    from the tag through the fixed manual dispatch in #137).
 6. Follow `docs/LAUNCH.md` for the day-one posts, then open a monthly
    "benchmark run" issue where contributors post one new result or one labelled
-   row. Credit them in the release notes. **Started 2027-01-01:** open the
+   row. Credit them in the release notes. **Started 2027-01-01:** opened the
    [January 2027 benchmark run](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/179)
-   (#179); repeat monthly and summarize in the roadmap update.
+   (#179), the six community threads (#181–#186) and five public gists; repeat
+   monthly and summarize in the roadmap update. External launch posts and
+   directory submissions still need the maintainer's accounts (and a human
+   submitter where list rules prohibit agents).
 7. Ask 5 fact-checkers or researchers for one labelled row or one failure case
    each; add short write-ups under `docs/case-studies/`. **Not done yet.**
 8. Label a second and third reviewer from regular contributors (see
