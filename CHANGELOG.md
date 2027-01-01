@@ -14,6 +14,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- Tests hide optional host binaries (`ffmpeg`, `ffprobe`, `node`) by default in `tests/conftest.py`, so the suite takes the same code path on every runner and tests that need a tool must stub it explicitly. This prevents host-dependent CI failures like the ffprobe fallback test fixed in #172.
 - CI now runs a Windows and macOS smoke job on Python 3.12 (CLI, package import and a stable cross-platform test subset) so path, encoding and temp-file assumptions are caught on pull requests (#142).
 - Dependency range lower bounds now match the tested, patched versions in the lock files (`requirements*.txt`, `pyproject.toml` extras), so OSV/Scorecard dependency scans no longer report 152 already-fixed vulnerabilities from stale minimums. `SECURITY.md` now links the private advisory form directly (OpenSSF Scorecard Security-Policy).
 - Provenance checks reuse the live web stage's fact-checker evidence instead of repeating the `ddgs` search, cache standalone fact-check lookups for `FND_CACHE_TTL`, gate RDAP/WHOIS registration lookups behind `FND_ENABLE_EXTERNAL_OSINT`, and bound `python-whois` with `FND_OSINT_TIMEOUT` (#30).

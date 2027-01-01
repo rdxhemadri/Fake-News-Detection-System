@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shutil
+
 import pytest
 from helpers import FakeModel
 
@@ -13,6 +15,27 @@ from fnd.detector import Detector
 def _disable_dotenv(monkeypatch):
     """A developer's local .env file must not change test results."""
     monkeypatch.setenv("FND_DISABLE_DOTENV", "1")
+
+
+@pytest.fixture(autouse=True)
+def _hide_host_tools(monkeypatch):
+    """Make tests independent of optional host binaries.
+
+    CI runners, developer machines and containers disagree on whether
+    ``ffmpeg``, ``ffprobe`` or ``node`` exist. Tests that need one must stub
+    the command; this fixture keeps every other test on the same code path
+    everywhere (for example ``extract_metadata``, which only calls ffprobe
+    when ``shutil.which`` finds it).
+    """
+    real_which = shutil.which
+    hidden = {"ffmpeg", "ffprobe", "node"}
+
+    def hermetic_which(command, *args, **kwargs):
+        if str(command) in hidden:
+            return None
+        return real_which(command, *args, **kwargs)
+
+    monkeypatch.setattr(shutil, "which", hermetic_which)
 
 
 @pytest.fixture
