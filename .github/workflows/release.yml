@@ -59,6 +59,26 @@ jobs:
           python -m build
           twine check dist/*
 
+      - name: Build browser extension packages
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          python - <<'PYEOF'
+          import json
+          import os
+          import pathlib
+          import sys
+
+          tag = os.environ["RELEASE_TAG"].strip()
+          expected_version = tag.removeprefix("v")
+          manifest = json.loads(pathlib.Path("extension/manifest.json").read_text(encoding="utf-8"))
+          version = manifest.get("version")
+          if version != expected_version:
+              sys.exit(f"extension/manifest.json version {version!r} does not match tag {tag!r}")
+          print(f"Building browser extension packages for {expected_version}")
+          PYEOF
+          python scripts/build_extension.py --out dist
+
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@cbc38865ddc58538a945a03d89c790e960422bf2 # v0.24.4
         with:
@@ -78,6 +98,7 @@ jobs:
           inputs: |
             ./dist/*.tar.gz
             ./dist/*.whl
+            ./dist/fake-news-detection-*.zip
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@7328c0b6ca940af2e15c575577c40f7ed73f0d9c # v3
