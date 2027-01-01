@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 590" role="img" aria-labelledby="cal-title cal-desc">
+<title id="cal-title">Calibration of the 50-item benchmark run</title>
+<desc id="cal-desc">Reliability diagram for the full pipeline and RoBERTa with ECE and Brier scores. Full pipeline: 70% strict accuracy, ECE 0.236, Brier 0.278. Diagnostic only; the v1.0 calibration gate needs the independent held-out set.</desc>
+<rect width="1100" height="590" rx="24" fill="#f8fafc"/>
+<text x="40" y="50" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="23" font-weight="800" fill="#0b1220" text-anchor="start">Calibration: confidence is a raw score, not a probability</text>
+<text x="40" y="77" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="12.8" font-weight="400" fill="#5b6678" text-anchor="start">50-item development benchmark · top-label reliability · diagnostic only, not the v1.0 held-out gate</text>
+<rect x="40" y="104" width="620" height="398" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="64" y="136" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="14.5" font-weight="800" fill="#0b1220" text-anchor="start">Reliability diagram</text>
+<text x="64" y="155" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.3" font-weight="400" fill="#64748b" text-anchor="start">Perfect calibration is the dashed diagonal · marker area = items in bin</text>
+<circle cx="69" cy="177" r="5" fill="#2563eb"/>
+<text x="80" y="181" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="600" fill="#334155" text-anchor="start">Full pipeline</text>
+<circle cx="195" cy="177" r="5" fill="#7c3aed"/>
+<text x="206" y="181" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="600" fill="#334155" text-anchor="start">RoBERTa</text>
+<line x1="102" y1="446.0" x2="630" y2="446.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="450.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="end">0%</text>
+<line x1="102.0" y1="202" x2="102.0" y2="446" stroke="#e2e8f0" stroke-width="1"/>
+<text x="102.0" y="466" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="middle">0%</text>
+<line x1="102" y1="385.0" x2="630" y2="385.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="389.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="end">25%</text>
+<line x1="234.0" y1="202" x2="234.0" y2="446" stroke="#e2e8f0" stroke-width="1"/>
+<text x="234.0" y="466" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="middle">25%</text>
+<line x1="102" y1="324.0" x2="630" y2="324.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="328.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="end">50%</text>
+<line x1="366.0" y1="202" x2="366.0" y2="446" stroke="#e2e8f0" stroke-width="1"/>
+<text x="366.0" y="466" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="middle">50%</text>
+<line x1="102" y1="263.0" x2="630" y2="263.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="267.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="end">75%</text>
+<line x1="498.0" y1="202" x2="498.0" y2="446" stroke="#e2e8f0" stroke-width="1"/>
+<text x="498.0" y="466" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="middle">75%</text>
+<line x1="102" y1="202.0" x2="630" y2="202.0" stroke="#e2e8f0" stroke-width="1"/>
+<text x="92" y="206.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="end">100%</text>
+<line x1="630.0" y1="202" x2="630.0" y2="446" stroke="#e2e8f0" stroke-width="1"/>
+<text x="630.0" y="466" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#64748b" text-anchor="middle">100%</text>
+<line x1="102" y1="446" x2="630" y2="202" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="110" y="215" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">perfect calibration</text>
+<text x="366.0" y="489" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#475569" text-anchor="middle">Mean confidence in bin (%)</text>
+<text x="66" y="324" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" fill="#475569" text-anchor="middle" transform="rotate(-90 66 324)">Accuracy in bin (%)</text>
+<polyline points="399.3,202.0 434.6,263.0 499.8,290.7 546.9,229.1 624.7,293.5" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-opacity="0.55"/>
+<circle cx="399.3" cy="202.0" r="3.0" fill="#2563eb" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="434.6" cy="263.0" r="3.8" fill="#2563eb" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="499.8" cy="290.7" r="6.3" fill="#2563eb" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="546.9" cy="229.1" r="5.7" fill="#2563eb" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="624.7" cy="293.5" r="9.3" fill="#2563eb" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<text x="399.26399999999995" y="222.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.4" font-weight="700" fill="#1d4ed8" text-anchor="middle">n=2</text>
+<text x="434.64" y="250.0" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.4" font-weight="700" fill="#1d4ed8" text-anchor="middle">n=4</text>
+<text x="499.79519999999997" y="277.71840000000003" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.4" font-weight="700" fill="#1d4ed8" text-anchor="middle">n=11</text>
+<text x="546.8928000000001" y="249.1084" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.4" font-weight="700" fill="#1d4ed8" text-anchor="middle">n=9</text>
+<text x="624.6672" y="280.5" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.4" font-weight="700" fill="#1d4ed8" text-anchor="middle">n=24</text>
+<polyline points="444.0,364.7 501.7,202.0 550.0,324.0 628.3,312.4" fill="none" stroke="#7c3aed" stroke-width="1.6" stroke-opacity="0.55"/>
+<circle cx="444.0" cy="364.7" r="3.3" fill="#7c3aed" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="501.7" cy="202.0" r="3.0" fill="#7c3aed" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="550.0" cy="324.0" r="3.8" fill="#7c3aed" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<circle cx="628.3" cy="312.4" r="12.3" fill="#7c3aed" fill-opacity="0.82" stroke="#ffffff" stroke-width="1.4"/>
+<rect x="680" y="104" width="380" height="398" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+<text x="704" y="136" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="14.5" font-weight="800" fill="#0b1220" text-anchor="start">ECE and Brier by stage</text>
+<text x="704" y="155" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.3" font-weight="400" fill="#64748b" text-anchor="start">Lower is better · all answered items</text>
+<text x="704" y="189" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#64748b" text-anchor="start">Stage</text>
+<text x="890" y="189" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#64748b" text-anchor="end">Acc.</text>
+<text x="966" y="189" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#64748b" text-anchor="end">ECE</text>
+<text x="1036" y="189" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#64748b" text-anchor="end">Brier</text>
+<line x1="704" y1="197" x2="1036" y2="197" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="696" y="206" width="348" height="30" rx="8" fill="#eff6ff"/>
+<text x="704" y="225" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="700" fill="#1d4ed8" text-anchor="start">Full pipeline</text>
+<text x="890" y="225" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">70%</text>
+<text x="966" y="225" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">0.236</text>
+<text x="1036" y="225" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">0.278</text>
+<rect x="696" y="246" width="348" height="30" rx="8" fill="#ffffff"/>
+<text x="704" y="265" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="500" fill="#0b1220" text-anchor="start">RoBERTa</text>
+<text x="890" y="265" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">54%</text>
+<text x="966" y="265" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">0.429</text>
+<text x="1036" y="265" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">0.428</text>
+<rect x="696" y="286" width="348" height="30" rx="8" fill="#ffffff"/>
+<text x="704" y="305" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="500" fill="#0b1220" text-anchor="start">TF-IDF fallback</text>
+<text x="890" y="305" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">14%</text>
+<text x="966" y="305" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">0.428</text>
+<text x="1036" y="305" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">0.312</text>
+<rect x="696" y="326" width="348" height="30" rx="8" fill="#ffffff"/>
+<text x="704" y="345" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="500" fill="#0b1220" text-anchor="start">Live web check</text>
+<text x="890" y="345" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">62%</text>
+<text x="966" y="345" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">0.259</text>
+<text x="1036" y="345" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.4" font-weight="600" fill="#334155" text-anchor="end">0.270</text>
+<rect x="696" y="386" width="348" height="98" rx="12" fill="#0b1220"/>
+<text x="716" y="414" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.2" font-weight="800" fill="#93c5fd" text-anchor="start" letter-spacing="1.0">FULL PIPELINE · 50 ITEMS</text>
+<text x="716" y="449" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="24" font-weight="800" fill="#ffffff" text-anchor="start">70.0%</text>
+<text x="828" y="449" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">strict accuracy</text>
+<text x="716" y="470" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="600" fill="#e2e8f0" text-anchor="start">ECE 0.236 · Brier 0.278</text>
+<text x="956" y="470" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="end">50/50 answered</text>
+<text x="40" y="540" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#5b6678" text-anchor="start">Only 5 of 10 confidence bins contain items at n=50; confidence is still the model&#x27;s raw score at runtime.</text>
+<text x="40" y="562" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11" font-weight="400" fill="#5b6678" text-anchor="start">A calibration fit has to be validated on the independent held-out set (#138) before any confidence is called a probability.</text>
+</svg>

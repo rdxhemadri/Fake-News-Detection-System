@@ -1,123 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 660" role="img" aria-labelledby="title desc">
-  <title id="title">Fake News Detector architecture</title>
-  <desc id="desc">Inputs pass through a System 1 gate, claim-level evidence search, local model verdict, separate AI-text and provenance signals, and produce an audited result through the web UI, HTTP API, or webhook.</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#64748b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    </marker>
-    <style>
-      .bg { fill: #f6f8fc; }
-      .box { fill: #ffffff; stroke: #dbe3ee; stroke-width: 1.5; }
-      .box-soft { fill: #f8fafc; stroke: #e2e8f0; stroke-width: 1.2; stroke-dasharray: 4 4; }
-      .title { font: 700 15px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b1220; }
-      .sub { font: 400 12px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #5b6678; }
-      .kicker { font: 700 10px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #5b6678; letter-spacing: 1px; }
-      .label { font: 700 11.5px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1e3a8a; }
-      .flow { fill: none; stroke: #64748b; stroke-width: 1.6; marker-end: url(#arrow); }
-      .flow-soft { fill: none; stroke: #94a3b8; stroke-width: 1.3; stroke-dasharray: 5 4; marker-end: url(#arrow); }
-      .head { font: 800 18px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b1220; }
-    </style>
-  </defs>
-
-  <rect class="bg" width="1120" height="660" rx="24"/>
-  <text x="40" y="46" class="head">Fake News Detector · local-first verification pipeline</text>
-  <text x="40" y="66" class="sub">One request, independent signals, and an audit record. Paid APIs are optional; every default runs locally or keyless.</text>
-
-  <!-- Inputs -->
-  <rect class="box" x="40" y="104" width="180" height="216" rx="14"/>
-  <text x="58" y="130" class="kicker">INPUT</text>
-  <text x="58" y="156" class="title">URL or text</text>
-  <text x="58" y="174" class="sub">SSRF guard + scraper</text>
-  <rect class="box-soft" x="58" y="192" width="144" height="34" rx="9"/>
-  <text x="70" y="213" class="sub">POST /predict</text>
-  <rect class="box-soft" x="58" y="234" width="144" height="34" rx="9"/>
-  <text x="70" y="255" class="sub">POST /api/predict</text>
-  <rect class="box-soft" x="58" y="276" width="144" height="30" rx="9"/>
-  <text x="70" y="296" class="sub">Media upload (optional)</text>
-
-  <!-- System 1 gate -->
-  <rect class="box" x="270" y="104" width="200" height="168" rx="14"/>
-  <rect x="270" y="104" width="6" height="168" rx="3" fill="#0f766e"/>
-  <text x="292" y="130" class="kicker">SYSTEM 1 · GATE</text>
-  <text x="292" y="156" class="title">Is this check-worthy?</text>
-  <text x="292" y="180" class="sub">• Trained satire classifier</text>
-  <text x="292" y="198" class="sub">  (TF-IDF + logistic regression)</text>
-  <text x="292" y="218" class="sub">• Generic satire cues fallback</text>
-  <text x="292" y="238" class="sub">• Check-worthiness + claims</text>
-  <text x="292" y="258" class="sub">• Clickbait style (separate)</text>
-
-  <!-- Evidence -->
-  <rect class="box" x="520" y="104" width="256" height="168" rx="14"/>
-  <rect x="520" y="104" width="6" height="168" rx="3" fill="#1d4ed8"/>
-  <text x="542" y="130" class="kicker">EVIDENCE · CLAIM LEVEL</text>
-  <text x="542" y="156" class="title">Search trusted outlets</text>
-  <text x="542" y="180" class="sub">• Trusted outlets + fact-checkers</text>
-  <text x="542" y="198" class="sub">• Open ClaimReview index (offline)</text>
-  <text x="542" y="218" class="sub">• Debunk-aware stance matching</text>
-  <text x="542" y="238" class="sub">• Optional local NLI cross-encoder</text>
-  <text x="542" y="258" class="sub">• Domain reputation (CRED-1)</text>
-
-  <!-- Model verdict -->
-  <rect class="box" x="826" y="104" width="254" height="168" rx="14"/>
-  <rect x="826" y="104" width="6" height="168" rx="3" fill="#7c3aed"/>
-  <text x="848" y="130" class="kicker">VERDICT · LOCAL MODELS</text>
-  <text x="848" y="156" class="title">Read the wording</text>
-  <text x="848" y="180" class="sub">1. Evidence verdict if clear</text>
-  <text x="848" y="198" class="sub">2. RoBERTa fake-news model</text>
-  <text x="848" y="218" class="sub">3. TF-IDF fallback</text>
-  <text x="848" y="238" class="sub">No stage answer → Unknown</text>
-  <text x="848" y="258" class="sub">Satire never forced to Real/Fake</text>
-
-  <!-- Flows -->
-  <path class="flow" d="M220 166 H264"/>
-  <path class="flow" d="M470 166 H514"/>
-  <path class="flow" d="M776 166 H820"/>
-  <path class="flow" d="M953 272 V310"/>
-
-  <!-- Separate signals -->
-  <rect class="box-soft" x="520" y="320" width="560" height="126" rx="14"/>
-  <text x="542" y="346" class="kicker">SEPARATE SIGNALS · NEVER OVERRIDE THE VERDICT</text>
-  <rect class="box" x="540" y="360" width="164" height="68" rx="10"/>
-  <text x="556" y="384" class="label">AI-text check</text>
-  <text x="556" y="402" class="sub">chatgpt-detector-roberta</text>
-  <text x="556" y="418" class="sub">+ heuristic spans</text>
-  <rect class="box" x="716" y="360" width="164" height="68" rx="10"/>
-  <text x="732" y="384" class="label">Clickbait</text>
-  <text x="732" y="402" class="sub">headline style score</text>
-  <text x="732" y="418" class="sub">heuristic / local model</text>
-  <rect class="box" x="892" y="360" width="168" height="68" rx="10"/>
-  <text x="908" y="384" class="label">Provenance</text>
-  <text x="908" y="402" class="sub">hashes · C2PA · EXIF</text>
-  <text x="908" y="418" class="sub">media evidence</text>
-
-  <!-- Audit -->
-  <rect class="box" x="270" y="320" width="200" height="126" rx="14"/>
-  <rect x="270" y="320" width="6" height="126" rx="3" fill="#b45309"/>
-  <text x="292" y="346" class="kicker">TRUST LAYER</text>
-  <text x="292" y="372" class="title">Audit + guardrails</text>
-  <text x="292" y="392" class="sub">SHA-256 hash + optional HMAC</text>
-  <text x="292" y="408" class="sub">SQLite / PostgreSQL store</text>
-  <text x="292" y="424" class="sub">API keys + rate limits (Redis)</text>
-
-  <!-- Outputs -->
-  <rect class="box" x="40" y="496" width="1040" height="124" rx="14"/>
-  <text x="62" y="524" class="kicker">OUTPUT · EXPLAINABLE AND REPRODUCIBLE</text>
-  <rect class="box-soft" x="60" y="540" width="210" height="58" rx="10"/>
-  <text x="76" y="563" class="label">Web UI</text>
-  <text x="76" y="581" class="sub">verdict · evidence · trail</text>
-  <rect class="box-soft" x="288" y="540" width="230" height="58" rx="10"/>
-  <text x="304" y="563" class="label">HTTP API + OpenAPI</text>
-  <text x="304" y="581" class="sub">/api/predict · /api/audit/&lt;id&gt;</text>
-  <rect class="box-soft" x="536" y="540" width="242" height="58" rx="10"/>
-  <text x="552" y="563" class="label">Audit bundle export</text>
-  <text x="552" y="581" class="sub">JSON / Markdown · verifiable hash</text>
-  <rect class="box-soft" x="796" y="540" width="262" height="58" rx="10"/>
-  <text x="812" y="563" class="label">Browser extension + webhooks</text>
-  <text x="812" y="581" class="sub">Manifest V3 · Slack / generic JSON</text>
-
-  <path class="flow" d="M370 446 V462 Q370 476 480 476 H560 V490"/>
-  <path class="flow-soft" d="M953 446 V476 H560"/>
-  <path class="flow-soft" d="M1040 476 H700"/>
-
-  <text x="40" y="644" class="sub">Health probes: /livez (process alive) · /readyz (a Real/Fake engine ready) · /health (engine details)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 720" role="img" aria-labelledby="arch-title arch-desc">
+<title id="arch-title">Local-first verification pipeline</title>
+<desc id="arch-desc">One request flows through a System 1 satire gate, claim-level evidence search, local wording models and an audit-ready output. AI-text, clickbait, provenance and media signals are reported separately and never change the verdict.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#64748b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="arrow-soft" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#94a3b8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<style>
+  .card { fill: #ffffff; stroke: #dbe3ee; stroke-width: 1.4; }
+  .signal { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1.2; }
+  .muted { fill: #64748b; }
+</style>
+</defs>
+<rect width="1320" height="720" rx="24" fill="#f8fafc"/>
+<text x="40" y="50" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="24" font-weight="800" fill="#0b1220" text-anchor="start">Local-first verification pipeline</text>
+<text x="40" y="77" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.5" font-weight="400" fill="#5b6678" text-anchor="start">One request · independent signals · method, evidence and stage trail on every result.</text>
+<rect class="card" x="40" y="108" width="232" height="256" rx="16"/>
+<rect x="41" y="109" width="230" height="5" rx="2.5" fill="#64748b"/>
+<text x="58" y="138" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#64748b" text-anchor="start" letter-spacing="1.2">INPUT</text>
+<text x="58" y="161" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="15" font-weight="800" fill="#0b1220" text-anchor="start">URL, text or media</text>
+<circle cx="64" cy="187" r="2.2" fill="#64748b"/>
+<text x="74" y="191" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Public URL or pasted text</text>
+<circle cx="64" cy="212" r="2.2" fill="#64748b"/>
+<text x="74" y="216" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Image or video upload</text>
+<circle cx="64" cy="237" r="2.2" fill="#64748b"/>
+<text x="74" y="241" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">SSRF guard + article scraper</text>
+<circle cx="64" cy="262" r="2.2" fill="#64748b"/>
+<text x="74" y="266" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Web UI · API · CLI</text>
+<line x1="275" y1="236" x2="288" y2="236" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect class="card" x="292" y="108" width="232" height="256" rx="16"/>
+<rect x="293" y="109" width="230" height="5" rx="2.5" fill="#0f766e"/>
+<text x="310" y="138" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#0f766e" text-anchor="start" letter-spacing="1.2">SYSTEM 1 GATE</text>
+<text x="310" y="161" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="15" font-weight="800" fill="#0b1220" text-anchor="start">Is this check-worthy?</text>
+<circle cx="316" cy="187" r="2.2" fill="#0f766e"/>
+<text x="326" y="191" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Trained satire classifier</text>
+<circle cx="316" cy="212" r="2.2" fill="#0f766e"/>
+<text x="326" y="216" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Check-worthiness scoring</text>
+<circle cx="316" cy="237" r="2.2" fill="#0f766e"/>
+<text x="326" y="241" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Claim extraction</text>
+<circle cx="316" cy="262" r="2.2" fill="#0f766e"/>
+<text x="326" y="266" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Unclear → falls through</text>
+<line x1="527" y1="236" x2="540" y2="236" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect class="card" x="544" y="108" width="232" height="256" rx="16"/>
+<rect x="545" y="109" width="230" height="5" rx="2.5" fill="#2563eb"/>
+<text x="562" y="138" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#2563eb" text-anchor="start" letter-spacing="1.2">EVIDENCE</text>
+<text x="562" y="161" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="15" font-weight="800" fill="#0b1220" text-anchor="start">Claim-level verification</text>
+<circle cx="568" cy="187" r="2.2" fill="#2563eb"/>
+<text x="578" y="191" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Trusted outlets + fact-checks</text>
+<circle cx="568" cy="212" r="2.2" fill="#2563eb"/>
+<text x="578" y="216" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Open ClaimReview index</text>
+<circle cx="568" cy="237" r="2.2" fill="#2563eb"/>
+<text x="578" y="241" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Debunk-aware stance matching</text>
+<circle cx="568" cy="262" r="2.2" fill="#2563eb"/>
+<text x="578" y="266" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Optional local NLI</text>
+<circle cx="568" cy="287" r="2.2" fill="#2563eb"/>
+<text x="578" y="291" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">CRED-1 domain reputation</text>
+<line x1="779" y1="236" x2="792" y2="236" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect class="card" x="796" y="108" width="232" height="256" rx="16"/>
+<rect x="797" y="109" width="230" height="5" rx="2.5" fill="#7c3aed"/>
+<text x="814" y="138" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#7c3aed" text-anchor="start" letter-spacing="1.2">VERDICT</text>
+<text x="814" y="161" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="15" font-weight="800" fill="#0b1220" text-anchor="start">Local wording models</text>
+<circle cx="820" cy="187" r="2.2" fill="#7c3aed"/>
+<text x="830" y="191" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Evidence verdict if clear</text>
+<circle cx="820" cy="212" r="2.2" fill="#7c3aed"/>
+<text x="830" y="216" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">RoBERTa fake-news model</text>
+<circle cx="820" cy="237" r="2.2" fill="#7c3aed"/>
+<text x="830" y="241" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">TF-IDF fallback</text>
+<circle cx="820" cy="262" r="2.2" fill="#7c3aed"/>
+<text x="830" y="266" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">No answer → Unknown</text>
+<line x1="1031" y1="236" x2="1044" y2="236" stroke="#64748b" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect class="card" x="1048" y="108" width="232" height="256" rx="16"/>
+<rect x="1049" y="109" width="230" height="5" rx="2.5" fill="#b45309"/>
+<text x="1066" y="138" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.5" font-weight="800" fill="#b45309" text-anchor="start" letter-spacing="1.2">TRUST &amp; OUTPUT</text>
+<text x="1066" y="161" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="15" font-weight="800" fill="#0b1220" text-anchor="start">Audit-ready result</text>
+<circle cx="1072" cy="187" r="2.2" fill="#b45309"/>
+<text x="1082" y="191" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">SHA-256 + optional HMAC</text>
+<circle cx="1072" cy="212" r="2.2" fill="#b45309"/>
+<text x="1082" y="216" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Evidence snapshots</text>
+<circle cx="1072" cy="237" r="2.2" fill="#b45309"/>
+<text x="1082" y="241" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Stage trail + JSON / Markdown</text>
+<circle cx="1072" cy="262" r="2.2" fill="#b45309"/>
+<text x="1082" y="266" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="11.2" font-weight="400" fill="#334155" text-anchor="start">Webhooks + browser extension</text>
+<line x1="912" y1="364" x2="912" y2="395" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow-soft)"/>
+<rect x="40" y="398" width="1240" height="158" rx="16" fill="#ffffff" fill-opacity="0.55" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5 5"/>
+<text x="64" y="425" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="9.8" font-weight="800" fill="#475569" text-anchor="start" letter-spacing="1.05">SEPARATE SIGNALS · REPORTED BESIDE THE VERDICT · NEVER ALLOWED TO CHANGE IT</text>
+<rect class="signal" x="64" y="442" width="286" height="94" rx="12"/>
+<rect x="64" y="458" width="4" height="62" rx="2" fill="#0f766e"/>
+<text x="82" y="469" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.5" font-weight="800" fill="#0b1220" text-anchor="start">AI-text check</text>
+<text x="82" y="492" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569" text-anchor="start">RoBERTa classifier + spans</text>
+<text x="82" y="511" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569" text-anchor="start">Offline heuristic fallback</text>
+<text x="82" y="528" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#0f766e" text-anchor="start">Never changes the verdict</text>
+<rect class="signal" x="366" y="442" width="286" height="94" rx="12"/>
+<rect x="366" y="458" width="4" height="62" rx="2" fill="#b45309"/>
+<text x="384" y="469" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.5" font-weight="800" fill="#0b1220" text-anchor="start">Clickbait</text>
+<text x="384" y="492" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569" text-anchor="start">Headline style score</text>
+<text x="384" y="511" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569" text-anchor="start">Heuristic or local model</text>
+<text x="384" y="528" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#b45309" text-anchor="start">Never changes the verdict</text>
+<rect class="signal" x="668" y="442" width="286" height="94" rx="12"/>
+<rect x="668" y="458" width="4" height="62" rx="2" fill="#2563eb"/>
+<text x="686" y="469" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.5" font-weight="800" fill="#0b1220" text-anchor="start">Provenance</text>
+<text x="686" y="492" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569" text-anchor="start">Hashes · EXIF/XMP · C2PA</text>
+<text x="686" y="511" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569" text-anchor="start">RDAP · OSINT · Wayback</text>
+<text x="686" y="528" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#2563eb" text-anchor="start">Never changes the verdict</text>
+<rect class="signal" x="970" y="442" width="286" height="94" rx="12"/>
+<rect x="970" y="458" width="4" height="62" rx="2" fill="#7c3aed"/>
+<text x="988" y="469" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.5" font-weight="800" fill="#0b1220" text-anchor="start">Media</text>
+<text x="988" y="492" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569" text-anchor="start">Image + video keyframes</text>
+<text x="988" y="511" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#475569" text-anchor="start">Remote detector contract</text>
+<text x="988" y="528" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10" font-weight="700" fill="#7c3aed" text-anchor="start">Never changes the verdict</text>
+<rect x="40" y="584" width="1240" height="98" rx="16" fill="#0b1220"/>
+<text x="68" y="625" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.5" font-weight="800" fill="#ffffff" text-anchor="start">A verdict is a hint, not the truth.</text>
+<text x="68" y="649" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#cbd5e1" text-anchor="start">Confidence is a model score, not a calibrated probability.</text>
+<text x="500" y="625" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.5" font-weight="800" fill="#ffffff" text-anchor="start">Local and keyless by default.</text>
+<text x="500" y="649" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#cbd5e1" text-anchor="start">Hosted services and paid APIs are opt-in BYOK.</text>
+<text x="858" y="625" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="13.5" font-weight="800" fill="#ffffff" text-anchor="start">Built to run in production.</text>
+<text x="858" y="649" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#cbd5e1" text-anchor="start">API keys · Redis limits · CSP · /livez · /readyz</text>
+<line x1="478" y1="606" x2="478" y2="660" stroke="#334155" stroke-width="1"/>
+<line x1="836" y1="606" x2="836" y2="660" stroke="#334155" stroke-width="1"/>
+<text x="40" y="711" font-family='ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif' font-size="10.8" font-weight="400" fill="#64748b" text-anchor="start">A stage that cannot answer falls through. When no stage answers, the output is Unknown — never a made-up label.</text>
 </svg>
