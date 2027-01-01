@@ -78,6 +78,53 @@ jobs:
           python -m fnd version
           pytest -q tests/test_text_utils.py tests/test_config.py tests/test_routes.py tests/test_audit_listing.py tests/test_batch.py tests/test_docker_stack.py
 
+  cross-platform-smoke:
+    name: Smoke on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        python-version: ["3.12"]
+    env:
+      PYTHONUTF8: "1"
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install range dependencies and package
+        # The Linux hash lock is not portable to every wheel tag; this job is a
+        # cross-platform smoke check, not the reproducible release build.
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --no-deps .
+
+      - name: Lint
+        run: ruff check .
+
+      - name: CLI smoke
+        env:
+          FND_ENABLE_TRANSFORMER: "false"
+          FND_ENABLE_LEGACY: "false"
+          FND_ENABLE_WEB_CHECK: "false"
+          FND_ENABLE_AI_CHECK: "false"
+          FND_ENABLE_MEDIA_CHECK: "false"
+          FND_ENABLE_PROVENANCE: "false"
+          FND_ENABLE_DOMAIN_REPUTATION: "false"
+        run: |
+          fnd version
+          python -c "import fnd.app; assert callable(fnd.app.create_app)"
+          python -m fnd check "Local man says he will fix the economy by doing nothing, experts confused." --json
+
+      - name: Cross-platform test subset
+        run: |
+          python -m pytest -q tests/test_text_utils.py tests/test_config.py tests/test_routes.py tests/test_batch.py tests/test_cli.py tests/test_media_paths.py
+
   package-smoke:
     name: Build wheel and clean-venv smoke
     runs-on: ubuntu-latest
