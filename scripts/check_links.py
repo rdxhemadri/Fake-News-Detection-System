@@ -51,10 +51,12 @@ SKIP_HOSTS = {
     "provider.example",
     "hooks.slack.com",
 }
-# Hosts that return 403/429 to datacenter IPs but work in a normal browser.
+# Hosts that return 401/403/429 to datacenter IPs or unauthenticated clients
+# but work in a normal browser (Hugging Face account pages require login).
 # Their links are still checked for non-blocked error codes (404, 500, ...).
 BOT_BLOCKED_OK = {
     "datacommons.org",
+    "huggingface.co",
     "liberapay.com",
     "www.buymeacoffee.com",
     "buymeacoffee.com",
@@ -177,7 +179,7 @@ def _status(url: str) -> int | None:
     session = requests.Session()
     try:
         response = session.head(url, headers=headers, timeout=20, allow_redirects=True)
-        if response.status_code in {400, 403, 405, 406, 501}:
+        if response.status_code in {400, 401, 403, 405, 406, 501}:
             response.close()
             response = session.get(
                 url, headers=headers, timeout=20, allow_redirects=True, stream=True
@@ -198,7 +200,7 @@ def _acceptable(url: str, status: int | None) -> bool:
     if 200 <= status < 400:
         return True
     host = (urllib.parse.urlparse(url).hostname or "").lower()
-    return host in BOT_BLOCKED_OK and status in {403, 429}
+    return host in BOT_BLOCKED_OK and status in {401, 403, 429}
 
 
 def check_url(url: str, *, attempts: int = 3, delay: float = 1.0) -> tuple[str, int | None]:
