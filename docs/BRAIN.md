@@ -256,4 +256,14 @@ profiles, resolution order, key scoping, retries, fallback, key rotation, both
 API modes, tool execution, the loop, sessions, CLI and the API route. No test
 touches the network, so `make test` passes without a model or key.
 
+The system prompt and the built-in tool schemas also have snapshot tests in
+`tests/test_prompt_snapshot.py`, with the expected output under
+`tests/snapshots/`. They fail with a unified diff when `fnd/brain/prompts.py`
+or a tool definition changes. When the change is intentional, regenerate the
+snapshots and commit them with the change:
+
+```sh
+UPDATE_SNAPSHOTS=1 pytest tests/test_prompt_snapshot.py
+```
+
 See [`PLATFORM.md`](PLATFORM.md) for the rest of the platform layer.
