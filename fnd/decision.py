@@ -103,9 +103,11 @@ _PRESS_RELEASE_RE = re.compile(
     re.IGNORECASE,
 )
 _RUMOR_RE = re.compile(
-    r"\b(forward this|forward to|share with \d+|share this with|whatsapp|fwd:|"
-    r"must share|circulate|breaking!!!|urgent!!!|miracle cure|doctors are shocked|"
-    r"government is giving free|free recharge|free laptops?)\b",
+    r"\b(forward this|forward to|forwarded many|share with \d+|share this with|"
+    r"fwd:|must share|circulate|breaking!!!|urgent!!!|miracle cure|"
+    r"doctors are shocked|government is giving free|free recharge|free laptops?|"
+    r"send this (?:on|via|to)|share this (?:on|via|to)|"
+    r"(?:forward|share|send)\s+(?:it|this)\s+(?:on|via)\s+whatsapp)\b",
     re.IGNORECASE,
 )
 _OPINION_RE = re.compile(
@@ -568,7 +570,8 @@ class SystemOneGatekeeper:
             except Exception as exc:  # noqa: BLE001
                 logger.info("System 1 provider failed for stance: %s", exc)
         report = detect_language(claim or passage)
-        if is_english(report):
+        english = is_english(report)
+        if english:
             nli = self.nli if self._nli_ready(self.nli) else None
         else:
             nli = (
@@ -576,11 +579,34 @@ class SystemOneGatekeeper:
                 if self._nli_ready(self.multilingual_nli)
                 else None
             )
+        heuristic_decision = (
+            self.heuristic.evidence_stance(claim, passage, source_kind=source_kind)
+            if english
+            else None
+        )
         if nli is not None:
             result = nli.stance(claim, passage)
             if result is not None:
                 stance, confidence = result
+                if heuristic_decision is not None:
+                    # Explicit correction wording in a trusted/fact-checking
+                    # snippet should not be lost when NLI predicts neutral.
+                    if (
+                        heuristic_decision.stance == "refutes_debunks"
+                        and stance == "unrelated"
+                    ):
+                        return heuristic_decision
+                    # A weak NLI contradiction should not override clear lexical
+                    # support; this caused a false "Fake" on a supportive page.
+                    if (
+                        stance == "refutes_debunks"
+                        and confidence < 0.70
+                        and heuristic_decision.stance == "supports"
+                    ):
+                        return heuristic_decision
                 return StanceDecision(stance, confidence, nli.name)
+        if heuristic_decision is not None:
+            return heuristic_decision
         return self.heuristic.evidence_stance(claim, passage, source_kind=source_kind)
 
     def status(self) -> str:

@@ -101,6 +101,49 @@ def test_heuristic_classifier_integration_and_failure() -> None:
     ).content_type == "news_report"
 
 
+def test_satire_classifier_ignores_incidental_whatsapp_share_links() -> None:
+    h = HeuristicSystemOne(classifier=_FakeClassifier(0.88, 0.5))
+    page = (
+        "Share on Facebook Share on X Share on WhatsApp Email this page. "
+        "NEW YORK—A sweating, crying anchor admitted Thursday evening that taking "
+        "ayahuasca during a live broadcast was a bad idea."
+    )
+    assert h.classify_content(page).content_type == "satire_parody"
+    assert h.classify_content("Send this on WhatsApp to ten friends.").content_type == (
+        "rumor_forward"
+    )
+
+
+def test_gatekeeper_prefers_explicit_debunk_over_neutral_nli() -> None:
+    gk = SystemOneGatekeeper(_settings(), nli=_FakeNLI(("unrelated", 0.96)))
+    decision = gk.evidence_stance(
+        "free laptops",
+        "Officials say the offer is false and has been debunked.",
+        source_kind="trusted",
+    )
+    assert decision.stance == "refutes_debunks"
+    assert decision.method == "System 1 heuristic"
+
+
+def test_gatekeeper_ignores_low_confidence_nli_contradiction_for_support() -> None:
+    claim = (
+        "US President Donald Trump said the United States struck a Havana naval yard "
+        "in Cuba because Cuban drones and missiles posed a threat to the United States."
+    )
+    passage = (
+        "Trump says US launched precision strike on Cuba, destroying Havana naval "
+        "shipyard. Trump said American forces struck a Havana naval shipyard."
+    )
+    gk = SystemOneGatekeeper(_settings(), nli=_FakeNLI(("refutes_debunks", 0.61)))
+    decision = gk.evidence_stance(claim, passage)
+    assert decision.stance == "supports"
+    assert decision.method == "System 1 heuristic"
+    confident = SystemOneGatekeeper(
+        _settings(), nli=_FakeNLI(("refutes_debunks", 0.85))
+    )
+    assert confident.evidence_stance(claim, passage).stance == "refutes_debunks"
+
+
 def test_heuristic_checkworthy_and_evidence_stance() -> None:
     h = HeuristicSystemOne()
     ok, score, claims = h.checkworthy("")
