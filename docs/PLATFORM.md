@@ -627,10 +627,19 @@ the process exits are lost. Payloads keep the same `text`, `content` and
 
 Read [`extension/README.md`](../extension/README.md). Short version:
 
-1. Open `chrome://extensions`.
+1. Open `chrome://extensions` (or `edge://extensions`).
 2. Enable **Developer mode**.
-3. Click **Load unpacked** and select `extension/`.
+3. Click **Load unpacked** and select `extension/`, or load the packaged
+   Chromium/Firefox zip from a GitHub Release.
 4. Set the API URL and optional API key in the popup.
+
+Build deterministic Chromium and Firefox packages locally with
+`python scripts/build_extension.py` (default output `dist/extension/`). The
+Release workflow builds the same packages into `dist/`, verifies
+`extension/manifest.json` matches the release tag, signs them with Sigstore,
+attests provenance and attaches them to the GitHub Release. Store submission
+(Chrome Web Store, Edge Add-ons, AMO) still requires the maintainer's store
+accounts and review; store metadata and screenshots are in `extension/store/`.
 
 ## New API endpoints
 
@@ -686,7 +695,7 @@ The response keeps `label`, `confidence`, `reason`, `method`, `evidence`, `trail
 | WHOIS domain age | Optional package and registry rate limits | `pip install python-whois` |
 | C2PA signatures | Optional package | `pip install c2pa-python` |
 | Shared cache / multi-worker store | Needs a server | Self-host Redis or PostgreSQL with Docker |
-| Browser extension store listing | Not published | Load `extension/` unpacked in Chrome or Edge |
+| Browser extension store listing | Not published (needs owner store accounts) | Load `extension/` unpacked, or use the signed Chromium/Firefox zip from the latest GitHub Release; Firefox 140+ build is included |
 | Fresh benchmark | Re-run on 2026-12-20 with the current pipeline | `python benchmark/run_benchmark.py` (live search varies by day) |
 | GitHub Pages demo | Runs only the offline AI-text heuristic in JavaScript | Use the Flask app or the GHCR Docker image for the full platform |
 
@@ -731,5 +740,5 @@ Datasets and checkpoints have their own licenses. Check them before commercial u
 - **The ClaimReview index is a snapshot.** Rebuild it with `scripts/build_factcheck_db.py` to pick up new fact-checks; live search remains the default when no index is set.
 - **System 1 is still a model (or a heuristic).** It removes format errors, not factual mistakes. Calibrate and test on your own data.
 - **Benchmark is a 50-item failure analysis from one day.** `benchmark/REPORT.md` was rerun on 2026-12-20 with the current pipeline. Live web results vary by day; use it to study failures, not to claim general accuracy.
-- **The browser extension is a scaffold.** Load it unpacked; it is not on the Chrome Web Store.
+- **The browser extension is not on public store listings yet.** Load `extension/` unpacked or use the deterministic Chromium/Firefox zip attached to a release; store submission needs the maintainer's Chrome Web Store, Edge Add-ons and AMO accounts.
 - **The GitHub Pages demo is still text-only.** It runs the offline AI-text heuristic in JavaScript. The full platform needs the Flask app or Docker image.

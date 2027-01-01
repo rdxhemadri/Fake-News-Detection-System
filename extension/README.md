@@ -68,6 +68,12 @@ The build is deterministic (fixed zip timestamps) and writes:
 - `dist/extension/fake-news-detection-firefox-<version>.zip` — Firefox add-on upload; the merged manifest adds
   `browser_specific_settings.gecko` (add-on id, minimum version 140, data collection `none`)
 
+The Release workflow runs the same build into `dist/` (checking that
+`extension/manifest.json` matches the release tag), signs both zips with
+Sigstore and attaches them to the GitHub Release, so non-developers can
+download a package without running Python. Publishing to the stores still
+needs the maintainer's Chrome Web Store, Edge Add-ons and AMO accounts.
+
 ### Firefox install and AMO submission checklist
 
 1. Build the Firefox zip with `python scripts/build_extension.py`.

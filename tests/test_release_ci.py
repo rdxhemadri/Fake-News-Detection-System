@@ -154,9 +154,21 @@ def test_release_workflow_builds_signs_attests_and_publishes_sbom():
         "actions: write",
         "gh workflow run publish-pypi.yml",
         "RELEASE_TAG: ${{ inputs.tag || github.ref_name }}",
+        "Build browser extension packages",
+        "extension/manifest.json version",
+        "python scripts/build_extension.py --out dist",
+        "./dist/fake-news-detection-*.zip",
     ):
         assert expected in release, expected
     assert "target_commitish: ${{ github.sha }}" not in release
+
+
+def test_extension_manifest_version_matches_package_version():
+    import tomllib
+
+    pyproject = tomllib.loads(_read("pyproject.toml"))
+    manifest = json.loads(_read("extension/manifest.json"))
+    assert manifest["version"] == pyproject["project"]["version"]
 
 
 

@@ -4,7 +4,8 @@ Dependency pinning, scanning, the coverage floor and release signing are defined
 in [`DEPENDENCY_POLICY.md`](DEPENDENCY_POLICY.md). Releases align four published
 artifacts on one commit and one version:
 
-- the Git tag and GitHub Release (`vX.Y.Z`),
+- the Git tag and GitHub Release (`vX.Y.Z`), including deterministic Chromium and
+  Firefox extension zips,
 - the PyPI package `fake-news-detection-system`,
 - the GHCR image `ghcr.io/rdxhemadri/fake-news-detection-system`,
 - the metadata and package versions in the repository.
@@ -53,13 +54,18 @@ artifacts on one commit and one version:
    git push origin vX.Y.Z
    ```
 
-2. The **Release** workflow builds the sdist/wheel, generates a CycloneDX SBOM, attests build provenance, signs the artifacts with Sigstore keyless signing and creates the GitHub Release with the artifacts, `.sigstore.json` bundles and `sbom.cdx.json` attached. If it was run manually, use the same tag as the version commit.
+2. The **Release** workflow builds the sdist/wheel, verifies `extension/manifest.json` matches the release tag and builds the Chromium/Firefox extension zips (`scripts/build_extension.py --out dist`), generates a CycloneDX SBOM, attests build provenance, signs the Python and extension artifacts with Sigstore keyless signing and creates the GitHub Release with the artifacts, `.sigstore.json` bundles and `sbom.cdx.json` attached. If it was run manually, use the same tag as the version commit.
 3. After the **Release** workflow creates the GitHub Release for a `v*` tag, its final step queues **Publish to PyPI** (`publish-pypi.yml`) with `workflow_dispatch`. That workflow downloads the exact wheel and sdist attached to the GitHub Release (it does not rebuild them), checks that their version matches the tag and `twine check`, publishes with Trusted Publishing, and verifies that the SHA-256 digests on PyPI match the downloaded release artifacts. To retry or publish an existing GitHub Release manually, run **Actions → Publish to PyPI → Run workflow** with the same `vX.Y.Z` tag. Trusted Publishing is configured, so no secret is needed; use the local `twine` fallback only if the workflow is unavailable (see below).
 4. Confirm the GHCR image tag `vX.Y.Z` and `latest` point at the same commit; the Docker publish workflow runs on tag pushes, checks the tag against `pyproject.toml` before building, and attaches SBOM and provenance attestations.
 5. Verify links:
    - <https://rdxhemadri.github.io/Fake-News-Detection-System/> returns 200;
    - the PyPI project page shows Homepage, Repository, Issues and Changelog links;
-   - the GitHub Release, tag and GHCR package tags agree on the version.
+   - the GitHub Release, tag and GHCR package tags agree on the version;
+   - the release assets include `fake-news-detection-chromium-X.Y.Z.zip` and
+     `fake-news-detection-firefox-X.Y.Z.zip`, each with a `.sigstore.json`
+     bundle. These are the files to upload to the Chrome Web Store, Edge
+     Add-ons and AMO; store publication still needs the maintainer's store
+     accounts.
 
 ## PyPI publishing
 

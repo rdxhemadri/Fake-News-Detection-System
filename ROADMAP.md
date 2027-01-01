@@ -90,9 +90,9 @@ Active milestones:
 
 - [ ] **Skills / verification playbooks.** Add `skills/*.md` loaded on demand with a short index in the prompt (#174).
 - [ ] **MCP client.** Let users plug MCP evidence servers (Wikidata, archive, fact-check tools) without editing the loop (#175).
-- [ ] **Prompt-surface snapshot test.** Save the rendered system prompt and tool schemas so accidental rubric changes fail CI (#176, good first issue).
+- [x] **Prompt-surface snapshot test.** Save the rendered system prompt and tool schemas so accidental rubric changes fail CI (#176, contributed by @Beehtrix in #198).
 - [ ] **Slack / Mattermost slash command.** Small bot that calls `/api/predict` and posts the signed audit link (#178).
-- [ ] **Firefox build and store checklist.** Package the extension for Firefox and prepare Chrome Web Store / Edge Add-ons submissions (#177).
+- [x] **Firefox build, store checklist and release packages.** Deterministic Chromium/Firefox zip packages, store metadata and screenshots (#177/#193); Release workflow verifies the extension version, signs the zips and attaches them to the GitHub Release. Store submission remains owner-blocked on Chrome Web Store / Edge Add-ons / AMO accounts.
 - [ ] **Per-claim subagent fan-out.** One isolated subagent per claim, each returning an evidence summary that the parent merges.
 - [ ] **Trajectory export.** Export tool-call traces as ShareGPT-style JSONL for evaluation and fine-tuning.
 - [ ] **Usage dashboard UI.** Build a small view on top of the `/api/usage` counters and quotas shipped in #156.
@@ -106,7 +106,9 @@ Active milestones:
 - [ ] **Model card folder.** Add cards for every fine-tuned model under `training/models/` with data, license and held-out scores.
 - [ ] **Colab/Kaggle training notebooks.** Keep `training/colab_quickstart.ipynb` current and add a small System 1 server notebook.
 - [ ] **More free fact-check feeds and curated domain lists.** Add connectors for more open ClaimReview sources and Iffy.news.
+- [ ] **Multilingual route follow-ups.** Translated search queries, broader language coverage and out-of-distribution evaluation for the v0.1 encoder (#40).
 - [ ] **Multilingual interface.** Extract UI strings and add Hindi/Marathi translations.
+- [ ] **Browser store listings.** Publish the release Chromium/Firefox zips to Chrome Web Store, Edge Add-ons and AMO once the maintainer's store accounts are ready (#177).
 - [ ] **Newsroom case studies.** Collect short public write-ups from fact-checkers and classrooms that use the project.
 
 ## Good first issues and help wanted
@@ -118,18 +120,16 @@ model download; tests use fakes. Open tasks are labelled `good first issue` and
 | Issue | Where to start | Size |
 | --- | --- | --- |
 | [#4](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/4) Add 10 benchmark items with source URLs and expected labels | `benchmark/dataset.jsonl` | Small |
-| [#176](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/176) Snapshot rendered system prompt and tool schemas | `tests/`, `fnd/brain/` | Small (good first) |
 | [#179](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/179) January 2027 benchmark run: post one real run, one labelled row or one failure case | `benchmark/` | Small |
 | [#174](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/174) Brain skills: verification playbooks loaded on demand | `skills/`, `fnd/brain/` | Medium |
 | [#175](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/175) Add an MCP client for evidence servers | `fnd/brain/` | Medium |
-| [#177](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/177) Firefox build and store checklist for the browser extension | `extension/`, `scripts/check_extension.py` | Medium |
 | [#178](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/178) Slack / Mattermost slash-command bot example | `scripts/`, `docs/PLATFORM.md` | Medium |
-| [#40](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/40) Multilingual routing phase 2 (Latin-script detection, multilingual NLI) | `fnd/language.py`, `fnd/` | Large |
+| [#40](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/40) Multilingual route follow-ups: translated search queries and broader language coverage (v0.1 encoder and routing are merged) | `fnd/language.py`, `fnd/` | Large |
 | [#138](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/138) Independent 500+ item held-out evaluation set (human annotators) | `benchmark/evaluation/` | Large |
-| [#143](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/143) Hosted full-pipeline demo | deployment | Large |
+| [#143](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/143) Hosted full-pipeline demo (deploy kit merged; needs owner Space credentials) | deployment | Large |
 
-Completed good-first issues: #139, #140, #141, #142, #151, #152, #153 and #154
-(PRs #149, #159, #160, #165, #168, #169 and #172). `bash scripts/create_good_first_issues.sh`
+Completed good-first issues: #139, #140, #141, #142, #151, #152, #153, #154, #176 and #177
+(PRs #149, #159, #160, #165, #168, #169, #172, #193 and #198). `bash scripts/create_good_first_issues.sh`
 creates the starter queue idempotently (it skips titles that already exist).
 
 ## Ownership map

@@ -215,11 +215,11 @@ Maintainer checklist:
 
 Good places for experienced contributors:
 
-- NLI stance default and multilingual routing phase 2 (#40).
+- Translated search queries, broader language coverage and out-of-distribution evaluation for the v0.1 multilingual encoder (#40).
 - Calibration (ECE/Brier) on the independent v1.0 held-out evaluation set (#138).
 - Full-video, tamper-localisation and stronger audio models (`pellav2` / AASIST4) behind the media contract.
-- Brain skills (#174), MCP client (#175), prompt snapshot test (#176) and per-claim subagents.
-- Firefox extension build (#177), slash-command bot (#178), monthly benchmark runs (#179) and a full hosted demo (#143).
+- Brain skills (#174), MCP client (#175) and per-claim subagents (#176 prompt snapshot and #177 Firefox build/store metadata are merged).
+- Browser store submissions (Chrome Web Store, Edge Add-ons, AMO; owner accounts), slash-command bot (#178), monthly benchmark runs (#179) and a full hosted demo (#143).
 
 ## 5. Priority gaps still open
 
@@ -246,14 +246,15 @@ Good places for experienced contributors:
 - [x] Durable webhook retry queue (#31, async delivery with retries in #157) and per-key usage counters/quotas (`/api/usage`, #144/#156).
 - [x] Language detection phase 1 (#171) and multilingual routing phase 2 (#194): script/Latin-script profiles, multilingual NLI stance, original-language claim search and an optional v0.1 multilingual Real/Fake encoder (`training/models/multilingual-verdict.md`); translated queries and broader language coverage stay open in #40.
 - [ ] Multilingual UI strings.
-- [ ] Chrome/Edge/Firefox extension listings and Firefox build (#177).
+- [x] Browser extension Firefox 140+ build, store metadata and deterministic Chromium/Firefox release zips (#177, #193; release workflow attaches signed zips).
+- [ ] Chrome Web Store / Edge Add-ons / AMO public listings (needs maintainer store accounts).
 
 ### P2 — ecosystem and scale
 
 - [ ] Model cards and reproducible notebooks for every fine-tuned checkpoint (satire, local media and audio cards exist).
 - [ ] Leaderboard / community benchmark runs and case studies (#179 is the first monthly thread).
 - [ ] Usage dashboard UI on top of `/api/usage` (the API shipped in #156).
-- [ ] Brain skills, MCP evidence servers, prompt snapshot test and slash-command bot (#174–#178, `v0.4.0 — Newsroom beta`).
+- [ ] Brain skills, MCP evidence servers and slash-command bot (#174, #175, #178, `v0.4.0 — Newsroom beta`; prompt snapshot test merged in #198).
 - [x] OpenSSF Scorecard and signed releases (#132, attached to `v0.3.0`).
 
 ## 6. Related documents
