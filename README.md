@@ -108,7 +108,7 @@ fnd doctor
 python -m fnd version
 ```
 
-With `--jsonl`, each line is plain article text or a JSON object with a string `text` field and an optional `id`. Results stream one line at a time; a line that is too short or broken JSON gets an `error` row, the rest still run, and the exit code is 1.
+With `--jsonl`, each line is plain article text or a JSON object with a string `text` field and an optional `id`. Results stream one line at a time; a line that is too short or broken JSON gets an `error` row, the rest still run, and the exit code is 1. A single `fnd check` exits 0 for a verdict, 1 when the pipeline abstains (`Unknown`), and 2 for usage or input errors.
 
 Good to know:
 
@@ -335,7 +335,7 @@ Real media smoke test (needs FFmpeg, FFprobe, `requirements-ml.txt` and internet
 python scripts/media_smoke.py  # or: make media-smoke
 ```
 
-It downloads a real photo and an AI-generated image, makes a short video from each with FFmpeg, and checks that `python -m fnd media` scores all four files with the local model (`Organika/sdxl-detector` by default for evaluation only; use `--model umm-maybe/AI-image-detector` for the CC BY 4.0 option; first run downloads about 330 MB).
+It downloads a real photo and an AI-generated image, makes a short video from each with FFmpeg, and checks that `python -m fnd media` scores all four files with the local model (`Organika/sdxl-detector` by default for evaluation only; use `--model umm-maybe/AI-image-detector` for the CC BY 4.0 option; first run downloads about 330 MB). The permissive model is conservative: its AI smoke files display `Uncertain` rather than `AI-generated`, and the script accepts that while still requiring real files not to be flagged AI and AI scores to stay above real scores.
 
 CI runs the full suite on Python 3.11 and 3.12, smoke jobs on Python 3.13 and 3.14, Windows and macOS smoke jobs, a wheel build and clean-venv smoke test, a Docker Compose stack smoke test, CodeQL, pip-audit and link checks. Supply-chain policy (locked requirements, coverage floor, Scorecard, SBOM, signed releases) is in [`docs/DEPENDENCY_POLICY.md`](docs/DEPENDENCY_POLICY.md).
 

@@ -826,7 +826,10 @@ def test_offline_keeps_only_local_heuristics(clean_env, capsys):
     )
     detector = Detector(settings)
     assert detector.gatekeeper.provider is None
-    assert detector.gatekeeper.nli is None
+    # Local NLI stays available offline because the core preset prefetches it
+    # and Hugging Face offline flags block any download.
+    assert detector.gatekeeper.nli is not None
+    assert detector.gatekeeper.nli.model_name == settings.nli_model
     assert detector.gatekeeper.checkworthy("The population increased by 30%.")[2]
     assert detector.agent is None
     assert brain_status(settings)["tools"] == ["evidence_stance", "extract_claim_terms"]

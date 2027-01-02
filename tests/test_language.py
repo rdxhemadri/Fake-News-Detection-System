@@ -385,3 +385,35 @@ def test_multilingual_can_be_disabled_to_keep_phase_one_abstention():
     stages = {step["stage"]: step for step in verdict.trail}
     assert stages["web"]["status"] == "skipped"
     assert verdict.decision["route"] == "abstain"
+
+
+def test_offline_multilingual_abstention_explains_offline_limits(monkeypatch):
+    import os
+
+    keys = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE")
+    old = {key: os.environ.get(key) for key in keys}
+    for key in keys:
+        monkeypatch.delenv(key, raising=False)
+    try:
+        detector = Detector(
+            Settings(
+                offline=True,
+                enable_web_check=False,
+                enable_agent=False,
+                enable_satire_classifier=False,
+            ),
+            transformer=FakeModel("Fake", 90.0),
+        )
+        verdict = detector.analyze(HINDI)
+    finally:
+        for key, value in old.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+    assert verdict.label == "Unknown"
+    assert verdict.is_error is True
+    assert "live search is disabled offline" in verdict.reason
+    assert "FND_MULTILINGUAL_TRANSFORMER_MODEL" in verdict.reason
+    assert "English-only stages were skipped" in verdict.reason
+    assert "enable live search" not in verdict.reason

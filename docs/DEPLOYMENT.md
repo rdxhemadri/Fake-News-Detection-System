@@ -73,7 +73,9 @@ docker run --rm -p 5000:5000 -e FND_OFFLINE=true -e FND_ENABLE_WEB_CHECK=false f
 
 `PREFETCH_PRESET` accepts `core` (four default models: English verdict, AI-text,
 English NLI, multilingual NLI), `english` (the first three) or `all` (also media,
-clickbait and the permissive AI-text alternative). On a host venv, run
+clickbait and the permissive AI-text alternative). Offline mode keeps those cached
+local NLI models available for stance scoring while Hugging Face's offline flags
+block any download attempt for uncached models. On a host venv, run
 `python -m fnd models prefetch` and `python -m fnd doctor` directly. Local
 checkpoints configured with `FND_MULTILINGUAL_TRANSFORMER_MODEL` or
 `FND_SATIRE_TRANSFORMER_MODEL` are not on the Hugging Face Hub; copy their

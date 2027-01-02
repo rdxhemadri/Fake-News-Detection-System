@@ -46,6 +46,7 @@ def test_dockerfile_runs_as_non_root_with_healthcheck():
     assert "apt-get install" in dockerfile and "curl" in dockerfile
     assert "COPY requirements-container.lock ./" in dockerfile
     assert "pip install --no-cache-dir --require-hashes -r requirements-container.lock" in dockerfile
+    assert "https://download.pytorch.org/whl/cpu" in dockerfile
     assert "useradd" in dockerfile and "USER app" in dockerfile
     assert "EXPOSE 5000" in dockerfile
     assert "HEALTHCHECK" in dockerfile and "/livez" in dockerfile

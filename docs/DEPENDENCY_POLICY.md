@@ -31,10 +31,23 @@ unhashed `pip install` and never upgrade pip in place.
 
 The Docker image installs one hash-pinned lock,
 `requirements-container.lock`, compiled from `requirements-container.txt`
-(`requirements-ml.txt` plus `redis==8.2.1`) with `--allow-unsafe` so the
-setuptools dependency of Torch is pinned too. `requirements-ml.txt` stays a
-range file for local installs because Torch wheels vary by platform and
-accelerator; the container lock is the reproducible build path.
+(`requirements-ml.txt` plus `redis==8.2.1`) with `uv pip compile`, constrained
+to `requirements.lock` and the PyTorch CPU wheel index so the CPU image installs
+`torch==2.16.0+cpu` instead of pulling the CUDA/NVIDIA wheels:
+
+```bash
+uv pip compile --generate-hashes --strip-extras --constraint requirements.lock \
+  --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match \
+  --output-file requirements-container.lock requirements-container.txt
+```
+
+`pip-compile` still maintains `requirements.lock` and
+`requirements-tools.lock`; `uv` is only needed to regenerate the container lock
+against the CPU index. The `Dockerfile` passes the same CPU index to
+`pip install --require-hashes` explicitly because pip ignores the uv header
+comment. `requirements-ml.txt` stays a range file for local installs because
+Torch wheels vary by platform and accelerator; the container lock is the
+reproducible build path.
 
 Regenerate the relevant lock after changing its input and review the diff like
 code. Do not hand-edit a lock.

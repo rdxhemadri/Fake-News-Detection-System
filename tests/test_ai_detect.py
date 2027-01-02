@@ -77,6 +77,7 @@ def test_ai_result_to_dict_is_json_ready():
         "signals": ["signal"],
         "ai_span_ratio": 0.0,
         "flagged_spans": [],
+        "span_method": "",
     }
 
 
@@ -150,6 +151,28 @@ def test_ai_detector_uses_transformer_when_available():
     assert result.label == AI_LABEL
     assert result.ai_probability == 95.0
     assert "classifier" in result.method.lower()
+    assert "heuristic" in result.span_method.lower()
+    assert result.span_method != result.method
+
+
+def test_ai_span_method_is_labelled_when_classifier_and_spans_disagree():
+    transformer = AITextClassifier(pipeline_factory=lambda *a, **k: _FakePipeline("Human", 0.95))
+    detector = Detector(
+        Settings(enable_web_check=False),
+        transformer=FakeModel("Real", 80.0),
+        ai_detector=AIDetector(transformer=transformer),
+    )
+    verdict = detector.analyze(AI_TEXT)
+    assert verdict.label == "Real"
+    assert verdict.ai_generated is not None
+    assert verdict.ai_generated["label"] == HUMAN_LABEL
+    assert verdict.ai_generated["ai_probability"] == 5.0
+    assert "classifier" in verdict.ai_generated["method"].lower()
+    assert "heuristic" in verdict.ai_generated["span_method"].lower()
+    ai_step = next(step for step in verdict.trail if step["stage"] == "ai")
+    assert "sentence flags from" in ai_step["detail"]
+    assert "AI likelihood 5.0%" in ai_step["detail"]
+    assert verdict.ai_generated["method"] in ai_step["detail"]
 
 
 class _FailingClassifier:

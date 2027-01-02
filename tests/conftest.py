@@ -18,6 +18,19 @@ def _disable_dotenv(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _restore_hf_offline_constant():
+    """Undo the module-level HF offline flag set by ``configure_hf_offline``."""
+    try:
+        from huggingface_hub import constants as hf_constants
+    except Exception:  # noqa: BLE001 - optional dependency
+        yield
+        return
+    old = getattr(hf_constants, "HF_HUB_OFFLINE", False)
+    yield
+    hf_constants.HF_HUB_OFFLINE = old
+
+
+@pytest.fixture(autouse=True)
 def _hide_host_tools(monkeypatch):
     """Make tests independent of optional host binaries.
 

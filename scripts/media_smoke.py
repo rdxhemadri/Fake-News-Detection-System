@@ -19,7 +19,11 @@ downloads the image model (about 330 MB for the default model).
 The default ``Organika/sdxl-detector`` is CC BY-NC 3.0: it is kept as the
 evaluation-only default so the published smoke numbers are reproducible. For
 commercial or permissive use pick ``umm-maybe/AI-image-detector`` (CC BY 4.0);
-see ``MODEL_LICENSES.md`` and ``models/manifest.json``.
+it is more conservative and returns ``Uncertain`` rather than ``AI-generated``
+for the two AI smoke files, so the script accepts that as long as real files
+are not flagged AI, the AI scores stay above the real scores, and the labels
+match the 70/35 thresholds. See ``MODEL_LICENSES.md`` and
+``models/manifest.json``.
 """
 
 from __future__ import annotations
@@ -48,13 +52,107 @@ AI_IMAGE_URL = (
 )
 VIDEO_SECONDS = 6
 
-# name, source image key, expected media type, expected label, expect timestamps
+# name, source image key, expected media type
 CASES = (
-    ("ai_image", "ai", "image", "AI-generated", False),
-    ("real_image", "real", "image", "Human-created", False),
-    ("ai_video", "ai_video", "video", "AI-generated", True),
-    ("real_video", "real_video", "video", "Human-created", False),
+    ("ai_image", "ai", "image"),
+    ("real_image", "real", "image"),
+    ("ai_video", "ai_video", "video"),
+    ("real_video", "real_video", "video"),
 )
+# The evaluation-only default has published smoke numbers to reproduce.
+STRICT_MODELS = {
+    "Organika/sdxl-detector": {
+        "labels": {
+            "ai_image": "AI-generated",
+            "real_image": "Human-created",
+            "ai_video": "AI-generated",
+            "real_video": "Human-created",
+        },
+        "require_ai_video_timestamps": True,
+    },
+}
+AI_THRESHOLD = 70.0
+HUMAN_THRESHOLD = 35.0
+VALID_LABELS = ("AI-generated", "Human-created", "Uncertain")
+MEDIA_PAIRS = (("ai_image", "real_image"), ("ai_video", "real_video"))
+
+
+def expected_label(score: float) -> str:
+    """Mirror the display thresholds in ``fnd/media.py``."""
+    if score >= AI_THRESHOLD:
+        return "AI-generated"
+    if score <= HUMAN_THRESHOLD:
+        return "Human-created"
+    return "Uncertain"
+
+
+def evaluate_results(results: dict[str, dict], model: str) -> list[str]:
+    """Check smoke results for the selected model without needing the network."""
+    failures: list[str] = []
+    strict = STRICT_MODELS.get(model)
+    for name, _key, media_type in CASES:
+        result = results.get(name)
+        if not result:
+            failures.append(f"{name}: no result")
+            continue
+        score = result.get("ai_probability")
+        score_ok = (
+            isinstance(score, (int, float))
+            and not isinstance(score, bool)
+            and 0.0 <= float(score) <= 100.0
+        )
+        if result.get("media_type") != media_type:
+            failures.append(
+                f"{name}: media_type {result.get('media_type')!r} != {media_type!r}"
+            )
+        if not score_ok:
+            failures.append(f"{name}: missing or invalid ai_probability {score!r}")
+        label = result.get("label")
+        timestamps = (result.get("manipulation") or {}).get("timestamps", [])
+        if label not in VALID_LABELS:
+            failures.append(f"{name}: unexpected label {label!r}")
+        elif score_ok and label != expected_label(float(score)):
+            failures.append(
+                f"{name}: label {label!r} disagrees with score {score}% "
+                f"(thresholds {AI_THRESHOLD:g}/{HUMAN_THRESHOLD:g})"
+            )
+        if strict is not None:
+            expected = strict["labels"][name]
+            if label != expected:
+                failures.append(f"{name}: label {label!r} != {expected!r}")
+        elif name.startswith("ai_") and label == "Human-created":
+            failures.append(f"{name}: AI sample was classified Human-created")
+        elif name.startswith("real_") and label == "AI-generated":
+            failures.append(f"{name}: real sample was classified AI-generated")
+
+        if media_type == "image" and timestamps:
+            failures.append(f"{name}: unexpected flagged timestamp intervals")
+        if name == "real_video" and timestamps:
+            failures.append(f"{name}: unexpected flagged timestamp intervals")
+        if name == "ai_video":
+            if strict is not None and strict["require_ai_video_timestamps"]:
+                if not timestamps:
+                    failures.append(f"{name}: expected flagged timestamp intervals")
+            elif label == "AI-generated" and not timestamps:
+                failures.append(f"{name}: expected flagged timestamp intervals")
+
+    for ai_name, real_name in MEDIA_PAIRS:
+        ai_result = results.get(ai_name) or {}
+        real_result = results.get(real_name) or {}
+        ai_score = ai_result.get("ai_probability")
+        real_score = real_result.get("ai_probability")
+        valid = (
+            isinstance(ai_score, (int, float))
+            and not isinstance(ai_score, bool)
+            and isinstance(real_score, (int, float))
+            and not isinstance(real_score, bool)
+        )
+        if valid and float(ai_score) <= float(real_score):
+            failures.append(
+                f"{ai_name}: AI score {ai_score}% is not above "
+                f"{real_name} {real_score}%"
+            )
+    return failures
 
 
 def _download(url: str, destination: Path) -> None:
@@ -171,7 +269,8 @@ def main(argv: list[str] | None = None) -> int:
         default=os.environ.get("FND_MEDIA_IMAGE_MODEL", DEFAULT_MODEL),
         help=(
             "Hugging Face image-classification model (default: Organika/sdxl-detector, "
-            "CC BY-NC 3.0 evaluation only; use umm-maybe/AI-image-detector for CC BY 4.0)"
+            "CC BY-NC 3.0 evaluation only; use umm-maybe/AI-image-detector for CC BY 4.0; "
+            "the permissive model is conservative and may return Uncertain)"
         ),
     )
     parser.add_argument("--ffmpeg", default="", help="Path to the ffmpeg binary")
@@ -230,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         results: dict[str, dict] = {}
         failures: list[str] = []
-        for name, key, media_type, expected_label, expect_timestamps in CASES:
+        for name, key, _media_type in CASES:
             print(f"Checking {name} ({files[key].name}) ...")
             try:
                 result = _analyze(files[key], model=args.model, ffmpeg=ffmpeg, timeout=args.timeout)
@@ -246,16 +345,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"  type={result.get('media_type')} label={label} "
                 f"ai={score} timestamps={len(timestamps)} method={method}"
             )
-            if result.get("media_type") != media_type:
-                failures.append(f"{name}: media_type {result.get('media_type')!r} != {media_type!r}")
-            if not isinstance(score, (int, float)) or not 0.0 <= float(score) <= 100.0:
-                failures.append(f"{name}: missing or invalid ai_probability {score!r}")
-            if label != expected_label:
-                failures.append(f"{name}: label {label!r} != {expected_label!r}")
-            if expect_timestamps and not timestamps:
-                failures.append(f"{name}: expected flagged timestamp intervals")
-            if not expect_timestamps and timestamps:
-                failures.append(f"{name}: unexpected flagged timestamp intervals")
+        failures.extend(evaluate_results(results, args.model))
 
         print("\nSummary")
         for name in ("ai_image", "real_image", "ai_video", "real_video"):
