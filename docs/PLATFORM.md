@@ -623,6 +623,40 @@ The queue is in memory, not durable storage: notifications still pending when
 the process exits are lost. Payloads keep the same `text`, `content` and
 `title` keys.
 
+### Slack / Mattermost slash-command bot example
+
+`scripts/chat_slash_bot.py` is a stdlib-only example HTTP handler that verifies
+incoming Slack signatures (`X-Slack-Signature` / `X-Slack-Request-Timestamp`
+with HMAC-SHA256 and a replay window) or Mattermost slash-command tokens, calls
+`POST /api/predict`, and replies with the verdict label, confidence, method and
+audit link. It fails closed when neither auth secret is configured, enforces body
+and text size limits plus an HTTP timeout, and never echoes secrets.
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `FND_API_URL` | Base URL of the running server (`http://` or `https://`) | `http://127.0.0.1:5000` |
+| `FND_API_KEY` | Optional API key sent as `X-API-Key` | empty |
+| `FND_SLACK_SIGNING_SECRET` | Slack signing secret for `v0` HMAC verification | empty |
+| `FND_MATTERMOST_TOKEN` | Shared Mattermost slash-command token | empty |
+| `FND_BOT_TIMEOUT` | Upstream `/api/predict` timeout in seconds | `10` |
+| `FND_BOT_MAX_BODY_BYTES` | Maximum incoming form body size | `65536` |
+| `FND_BOT_MAX_TEXT_CHARS` | Maximum claim text length sent to `/api/predict` | `8000` |
+| `FND_BOT_MAX_TIMESTAMP_SKEW` | Maximum Slack timestamp skew in seconds | `300` |
+| `FND_BOT_HOST` / `FND_BOT_PORT` | Bind address and port | `127.0.0.1` / `8088` |
+
+```bash
+export FND_API_URL="http://127.0.0.1:5000"
+export FND_MATTERMOST_TOKEN="replace-with-random-token"
+python scripts/chat_slash_bot.py --check-config
+python scripts/chat_slash_bot.py
+```
+
+Example Mattermost/Slack form payload (`POST /slack` or `POST /mattermost`):
+
+```text
+token=replace-with-random-token&text=Breaking%20claim%20headline
+```
+
 ## Browser extension
 
 Read [`extension/README.md`](../extension/README.md). Short version:
