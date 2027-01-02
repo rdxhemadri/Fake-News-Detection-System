@@ -620,6 +620,8 @@ def test_brain_agent_reports_error_when_provider_fails(clean_env):
 def test_brain_agent_respects_turn_budget(clean_env):
     call_count = {"n": 0}
 
+    final_messages = []
+
     class LoopClient:
         def chat(self, messages, **kwargs):
             call_count["n"] += 1
@@ -629,6 +631,7 @@ def test_brain_agent_respects_turn_budget(clean_env):
                     text="",
                     tool_calls=(ToolCall(id=f"c{call_count['n']}", name="ping"),),
                 )
+            final_messages.extend(messages)
             return LLMResponse(text="final after budget")
 
     registry = ToolRegistry(
@@ -639,6 +642,10 @@ def test_brain_agent_respects_turn_budget(clean_env):
     assert result.stopped == "final"
     assert result.final_response == "final after budget"
     assert call_count["n"] == 3
+    # The final no-tools call reminds the model to answer instead of emitting
+    # tool-call markup (some models, e.g. DeepSeek, otherwise return XML prose).
+    assert final_messages[-1]["role"] == "user"
+    assert "Do not call any tools" in final_messages[-1]["content"]
 
 
 def test_brain_agent_persists_session_to_sqlite(tmp_path):
@@ -775,6 +782,28 @@ def test_needs_escalation_band_and_conflict():
     assert needs_escalation({"label": "Real", "confidence": 50.0}, settings) is True
     assert needs_escalation({"label": "Unknown", "confidence": 0.0}, settings) is True
     assert needs_escalation({"label": "Satire", "confidence": 80.0}, settings) is False
+    # A model-only verdict (empty evidence) is a hint, not proof: escalate even
+    # when the raw softmax score is high.
+    assert (
+        needs_escalation(
+            {"label": "Fake", "confidence": 99.9, "evidence": []}, settings
+        )
+        is True
+    )
+    assert (
+        needs_escalation(
+            {"label": "Real", "confidence": 99.0, "evidence": [{"url": "https://example.org"}]},
+            settings,
+        )
+        is False
+    )
+    assert (
+        needs_escalation(
+            {"label": "Real", "confidence": 99.0, "evidence": []},
+            Settings(enable_agent=True, agent_escalate_without_evidence=False),
+        )
+        is False
+    )
     assert (
         needs_escalation(
             {"label": "Real", "confidence": 95.0}, settings, conflict=True
@@ -1008,3 +1037,28 @@ def test_auxiliary_provider_does_not_receive_main_brain_key(clean_env):
     assert runtime is not None
     assert runtime.target.key_pool == ("sk-openrouter-real",)
     assert "sk-main-secret" not in runtime.target.key_pool
+
+
+def test_client_sends_configured_user_agent_only_when_set(clean_env):
+    for user_agent, expected in (
+        ("opencode/latest/2.7.0/cli", "opencode/latest/2.7.0/cli"),
+        ("", None),
+    ):
+        center = FakeCenter(
+            FakeResponse(200, {"choices": [{"message": {"content": "ok"}}]})
+        )
+        client = BrainClient(
+            make_runtime(),
+            http_post=center,
+            sleep=lambda _s: None,
+            user_agent=user_agent,
+        )
+        client.chat([{"role": "user", "content": "hi"}])
+        headers = center.calls[0]["headers"]
+        assert headers.get("User-Agent") == expected
+        assert ("User-Agent" in headers) is bool(expected)
+
+
+def test_settings_read_brain_user_agent(clean_env):
+    clean_env.setenv("FND_BRAIN_USER_AGENT", "custom-gateway/1.0")
+    assert Settings.from_env().brain_user_agent == "custom-gateway/1.0"

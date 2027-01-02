@@ -251,6 +251,10 @@ class Settings:
     agent_api_key: str = ""
     agent_uncertain_low: float = 0.35
     agent_uncertain_high: float = 0.75
+    # Model-only verdicts (no evidence) are hints, not proof. When the agent is
+    # enabled, ask it for a cited second opinion even if the first-pass score
+    # was high; raw softmax confidence is known to be overconfident out of domain.
+    agent_escalate_without_evidence: bool = True
 
     # Model brain (Hermes-style provider runtime, tools and fallback chain).
     # Empty provider means auto: local server first, then a provider with a key.
@@ -263,6 +267,9 @@ class Settings:
     brain_max_retries: int = 2
     brain_timeout: float = 60.0
     brain_session_db: str = ""
+    # Some OpenAI-compatible gateways reject the default python-requests
+    # User-Agent; set this to the value the gateway expects (sent as-is).
+    brain_user_agent: str = ""
     aux_provider: str = ""
     aux_model: str = ""
 
@@ -403,6 +410,9 @@ class Settings:
             agent_api_key=_env_str("FND_AGENT_API_KEY", ""),
             agent_uncertain_low=_env_float("FND_AGENT_UNCERTAIN_LOW", 0.35, minimum=0.0),
             agent_uncertain_high=_env_float("FND_AGENT_UNCERTAIN_HIGH", 0.75, minimum=0.0),
+            agent_escalate_without_evidence=_env_bool(
+                "FND_AGENT_ESCALATE_WITHOUT_EVIDENCE", True
+            ),
             brain_provider=_env_str("FND_BRAIN_PROVIDER", ""),
             brain_model=_env_str("FND_BRAIN_MODEL", ""),
             brain_base_url=_env_str("FND_BRAIN_BASE_URL", ""),
@@ -412,6 +422,7 @@ class Settings:
             brain_max_retries=_env_int("FND_BRAIN_MAX_RETRIES", 2, minimum=0),
             brain_timeout=_env_float("FND_BRAIN_TIMEOUT", 60.0, minimum=1.0),
             brain_session_db=_env_str("FND_BRAIN_SESSION_DB", ""),
+            brain_user_agent=_env_str("FND_BRAIN_USER_AGENT", ""),
             aux_provider=_env_str("FND_AUX_PROVIDER", ""),
             aux_model=_env_str("FND_AUX_MODEL", ""),
             api_keys=_env_secret_list("FND_API_KEYS"),

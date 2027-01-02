@@ -192,6 +192,13 @@ def _parse_chat_completions(data: dict[str, Any]) -> LLMResponse:
                 )
             )
     if not text and not tool_calls:
+        finish = str(choice.get("finish_reason") or "")
+        if reasoning and finish == "length":
+            raise ProviderError(
+                "Provider used the whole token budget on reasoning before answering "
+                "(raise max_tokens or lower reasoning effort)",
+                retryable=True,
+            )
         raise ProviderError("Provider returned an empty response", retryable=True)
     return LLMResponse(
         text=text,
@@ -358,6 +365,7 @@ class BrainClient:
         backoff: float = 0.5,
         timeout: float = 60.0,
         max_tokens: int = 4096,
+        user_agent: str = "",
     ) -> None:
         self.runtime = runtime
         self._http_post = http_post
@@ -366,6 +374,7 @@ class BrainClient:
         self.backoff = max(0.0, float(backoff))
         self.timeout = timeout
         self.max_tokens = max_tokens
+        self.user_agent = user_agent.strip()
         self.last_error: str = ""
 
     @property
@@ -461,6 +470,8 @@ class BrainClient:
                 "Content-Type": "application/json",
                 "anthropic-version": ANTHROPIC_VERSION,
             }
+            if self.user_agent:
+                headers["User-Agent"] = self.user_agent
             if api_key:
                 headers["x-api-key"] = api_key
             system, converted = to_anthropic_messages(messages)
@@ -478,6 +489,8 @@ class BrainClient:
         else:
             url = target.base_url.rstrip("/") + "/chat/completions"
             headers = {"Content-Type": "application/json"}
+            if self.user_agent:
+                headers["User-Agent"] = self.user_agent
             if api_key:
                 headers["Authorization"] = f"Bearer {api_key}"
             payload = {

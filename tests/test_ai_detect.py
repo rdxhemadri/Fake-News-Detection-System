@@ -103,6 +103,36 @@ def test_classifier_maps_human_label_to_ai_probability():
     assert probability == 20.0
 
 
+def test_classifier_rejects_short_text_to_avoid_false_positives():
+    called = []
+
+    def factory(*_args, **_kwargs):
+        called.append(True)
+        return _FakePipeline("ChatGPT", 0.95)
+
+    classifier = AITextClassifier(pipeline_factory=factory)
+    short_news = "Analysis: officials meet on Tuesday. The president launched military action."
+    try:
+        classifier.classify(short_news)
+    except AIUnavailable as exc:
+        assert "too short" in str(exc)
+    else:  # pragma: no cover - the guard must raise
+        raise AssertionError("short text reached the classifier")
+    # The model is not even loaded for text that is too short to score.
+    assert called == []
+
+
+def test_ai_detector_uses_heuristic_for_short_text():
+    transformer = AITextClassifier(pipeline_factory=lambda *a, **k: _FakePipeline("ChatGPT", 0.95))
+    detector = AIDetector(transformer=transformer)
+    result = detector.analyze(
+        "Analysis: Trump reignites Iran war and readies for fight with Congress. "
+        "The president has launched major military actions in Cuba and Iran."
+    )
+    assert "heuristic" in result.method.lower()
+    assert result.label != AI_LABEL
+
+
 def test_classifier_rejects_unknown_label():
     classifier = AITextClassifier(pipeline_factory=lambda *a, **k: _FakePipeline("WEIRD", 0.9))
     try:

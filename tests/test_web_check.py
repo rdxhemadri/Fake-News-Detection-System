@@ -53,6 +53,26 @@ def test_trusted_outlet_result_flags_real():
     assert result.evidence[0].source == "reuters.com"
 
 
+def test_conflicting_results_fall_through_to_next_stage():
+    checker = make_checker(
+        [
+            {
+                "href": "https://www.snopes.com/fact-check/vaccine-trial",
+                "title": ARTICLE,
+                "body": "This claim was debunked and is false.",
+            },
+            {
+                "href": "https://www.reuters.com/world/vaccine-trial",
+                "title": ARTICLE,
+                "body": "Reporting from the trial.",
+            },
+        ]
+    )
+    # Conflicting search evidence must not become a confident web verdict;
+    # the local verdict model / agent decides instead.
+    assert checker.check(ARTICLE) is None
+
+
 def test_unrelated_results_return_no_verdict():
     checker = make_checker(
         [

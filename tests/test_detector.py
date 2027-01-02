@@ -121,6 +121,33 @@ def test_loaded_backend_is_reported_as_ready():
     assert status["transformer"] == "ready"
 
 
+def test_model_only_verdict_escalates_to_agent_and_accepts_satire_or_unknown():
+    class FakeAgent:
+        def analyze(self, text, verdict, evidence=None, claims=None):
+            return {
+                "label": "Unknown",
+                "confidence": 70.0,
+                "reason": "The text is an opinion column, not a checkable claim.",
+                "citations": ["https://example.org/opinion"],
+                "method": "System 2 agent (test)",
+            }
+
+    detector = Detector(
+        Settings(enable_agent=True),
+        transformer=FakeModel("Fake", 99.9),
+        web_checker=lambda _text: None,
+        agent=FakeAgent(),
+    )
+    verdict = detector.analyze(ARTICLE)
+    assert verdict.label == "Unknown"
+    assert verdict.method == "System 2 agent (test)"
+    assert verdict.reason.startswith("The text is an opinion column")
+    assert any(item["url"] == "https://example.org/opinion" for item in verdict.evidence)
+    stages = {step["stage"]: step for step in verdict.trail}
+    assert stages["agent"]["status"] == "hit"
+    assert "Unknown at 70.0%" in stages["agent"]["detail"]
+
+
 def test_enable_claims_false_skips_claim_extraction_with_gatekeeper():
     settings = Settings(enable_claims=False, enable_decision=True)
     verdict = Detector(settings, transformer=FakeModel("Real", 80.0)).analyze(ARTICLE)

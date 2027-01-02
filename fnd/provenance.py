@@ -21,6 +21,7 @@ import ssl
 import subprocess
 import tempfile
 import threading
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -622,10 +623,24 @@ def _fact_check_osint(
         }
 
     allowed = tuple(domains) or DEFAULT_FACT_CHECKERS
-    try:
-        raw = list(DDGS().text(f"{query[:160]} fact check", max_results=max(limit * 2, 8)) or [])
-    except Exception as exc:  # noqa: BLE001 - network failures are expected offline
-        logger.info("Keyless fact-check search failed: %s", exc)
+    # DuckDuckGo occasionally drops the first request under load; one quick
+    # retry keeps the keyless fact-check search usable without hiding a real
+    # outage (the second failure still returns the error result).
+    raw = None
+    last_error: Exception | None = None
+    for attempt in range(2):
+        try:
+            raw = list(
+                DDGS().text(f"{query[:160]} fact check", max_results=max(limit * 2, 8)) or []
+            )
+            last_error = None
+            break
+        except Exception as exc:  # noqa: BLE001 - network failures are expected offline
+            last_error = exc
+            if attempt == 0:
+                time.sleep(0.3)
+    if last_error is not None:
+        logger.info("Keyless fact-check search failed: %s", last_error)
         return {
             "enabled": True,
             "source": "ddgs",

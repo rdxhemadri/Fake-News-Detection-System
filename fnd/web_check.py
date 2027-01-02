@@ -310,6 +310,11 @@ class WebChecker:
 
         if contradict_score == 0 and support_score == 0:
             return None
+        # When the web disagrees with itself, the next stage (the local verdict
+        # model, and the agent if uncertain) gets the final say instead of a
+        # confident Fake/Real built from conflicting search results.
+        if conflict:
+            return None
 
         if contradict_score > support_score:
             confidence = min(95.0, 78.0 + 5.0 * len(contradicting))
