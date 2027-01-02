@@ -1,0 +1,1018 @@
+{
+  "schema": "fnd.error_rate_probe_result.v1",
+  "n_items": 60,
+  "n_predictions": 60,
+  "label_counts": {
+    "Real": 16,
+    "Fake": 13,
+    "Satire": 20,
+    "Unknown": 11,
+    "Error": 0
+  },
+  "method_counts": {
+    "Live web verification": 4,
+    "RoBERTa deep learning": 15,
+    "System 1 gatekeeper (satire check)": 16,
+    "System 2 agent (deepseek-v4.1-flash-free)": 25
+  },
+  "categories": {
+    "news": {
+      "n": 20,
+      "label_counts": {
+        "Real": 8,
+        "Fake": 1,
+        "Satire": 4,
+        "Unknown": 7,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 1,
+        "n": 20,
+        "rate": 0.05,
+        "wilson_95": [
+          0.0089,
+          0.2361
+        ]
+      },
+      "satire_rate": {
+        "count": 4,
+        "n": 20,
+        "rate": 0.2,
+        "wilson_95": [
+          0.0807,
+          0.416
+        ]
+      },
+      "real_rate": {
+        "count": 8,
+        "n": 20,
+        "rate": 0.4,
+        "wilson_95": [
+          0.2188,
+          0.6134
+        ]
+      },
+      "abstention_or_error_rate": {
+        "count": 7,
+        "n": 20,
+        "rate": 0.35,
+        "wilson_95": [
+          0.1812,
+          0.5671
+        ]
+      }
+    },
+    "opinion": {
+      "n": 20,
+      "label_counts": {
+        "Real": 7,
+        "Fake": 7,
+        "Satire": 2,
+        "Unknown": 4,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 7,
+        "n": 20,
+        "rate": 0.35,
+        "wilson_95": [
+          0.1812,
+          0.5671
+        ]
+      },
+      "satire_rate": {
+        "count": 2,
+        "n": 20,
+        "rate": 0.1,
+        "wilson_95": [
+          0.0279,
+          0.301
+        ]
+      },
+      "real_rate": {
+        "count": 7,
+        "n": 20,
+        "rate": 0.35,
+        "wilson_95": [
+          0.1812,
+          0.5671
+        ]
+      },
+      "abstention_or_error_rate": {
+        "count": 4,
+        "n": 20,
+        "rate": 0.2,
+        "wilson_95": [
+          0.0807,
+          0.416
+        ]
+      }
+    },
+    "satire": {
+      "n": 20,
+      "label_counts": {
+        "Real": 1,
+        "Fake": 5,
+        "Satire": 14,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 5,
+        "n": 20,
+        "rate": 0.25,
+        "wilson_95": [
+          0.1119,
+          0.4687
+        ]
+      },
+      "satire_rate": {
+        "count": 14,
+        "n": 20,
+        "rate": 0.7,
+        "wilson_95": [
+          0.481,
+          0.8545
+        ]
+      },
+      "real_rate": {
+        "count": 1,
+        "n": 20,
+        "rate": 0.05,
+        "wilson_95": [
+          0.0089,
+          0.2361
+        ]
+      },
+      "abstention_or_error_rate": {
+        "count": 0,
+        "n": 20,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.1611
+        ]
+      }
+    }
+  },
+  "legitimate_non_fake": {
+    "categories": [
+      "news",
+      "opinion"
+    ],
+    "n": 40,
+    "fake_false_positive_rate": {
+      "count": 8,
+      "n": 40,
+      "rate": 0.2,
+      "wilson_95": [
+        0.105,
+        0.3476
+      ]
+    },
+    "satire_false_positive_rate": {
+      "count": 6,
+      "n": 40,
+      "rate": 0.15,
+      "wilson_95": [
+        0.0706,
+        0.2907
+      ]
+    },
+    "abstention_or_error_rate": {
+      "count": 11,
+      "n": 40,
+      "rate": 0.275,
+      "wilson_95": [
+        0.1611,
+        0.4284
+      ]
+    },
+    "specificity_for_fake": {
+      "count": 32,
+      "n": 40,
+      "rate": 0.8,
+      "wilson_95": [
+        0.6524,
+        0.895
+      ]
+    }
+  },
+  "satire": {
+    "n": 20,
+    "recall": {
+      "count": 14,
+      "n": 20,
+      "rate": 0.7,
+      "wilson_95": [
+        0.481,
+        0.8545
+      ]
+    },
+    "labeled_fake_rate": {
+      "count": 5,
+      "n": 20,
+      "rate": 0.25,
+      "wilson_95": [
+        0.1119,
+        0.4687
+      ]
+    },
+    "abstention_or_error_rate": {
+      "count": 0,
+      "n": 20,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.1611
+      ]
+    },
+    "predicted_positive_n": 20,
+    "precision": {
+      "count": 14,
+      "n": 20,
+      "rate": 0.7,
+      "wilson_95": [
+        0.481,
+        0.8545
+      ]
+    },
+    "f1": 0.7
+  },
+  "satire_detection": {
+    "positive_class": "Satire",
+    "true_positive": 14,
+    "false_negative": 6,
+    "false_positive": 6,
+    "true_negative": 34,
+    "precision": 0.7,
+    "recall": 0.7,
+    "f1": 0.7,
+    "note": "Unknown/Error abstentions count as negatives (misses) here; precision is computed over all predicted Satire labels."
+  },
+  "per_source": [
+    {
+      "source": "bbc_news",
+      "category": "news",
+      "n": 9,
+      "label_counts": {
+        "Real": 3,
+        "Fake": 0,
+        "Satire": 3,
+        "Unknown": 3,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 0,
+        "n": 9,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2992
+        ]
+      },
+      "satire_rate": {
+        "count": 3,
+        "n": 9,
+        "rate": 0.3333,
+        "wilson_95": [
+          0.1206,
+          0.6458
+        ]
+      },
+      "real_rate": {
+        "count": 3,
+        "n": 9,
+        "rate": 0.3333,
+        "wilson_95": [
+          0.1206,
+          0.6458
+        ]
+      }
+    },
+    {
+      "source": "clickhole",
+      "category": "satire",
+      "n": 7,
+      "label_counts": {
+        "Real": 0,
+        "Fake": 5,
+        "Satire": 2,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 5,
+        "n": 7,
+        "rate": 0.7143,
+        "wilson_95": [
+          0.3589,
+          0.9178
+        ]
+      },
+      "satire_rate": {
+        "count": 2,
+        "n": 7,
+        "rate": 0.2857,
+        "wilson_95": [
+          0.0822,
+          0.6411
+        ]
+      },
+      "real_rate": {
+        "count": 0,
+        "n": 7,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.3543
+        ]
+      }
+    },
+    {
+      "source": "nyt_opinion",
+      "category": "opinion",
+      "n": 4,
+      "label_counts": {
+        "Real": 1,
+        "Fake": 3,
+        "Satire": 0,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 3,
+        "n": 4,
+        "rate": 0.75,
+        "wilson_95": [
+          0.3006,
+          0.9544
+        ]
+      },
+      "satire_rate": {
+        "count": 0,
+        "n": 4,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4899
+        ]
+      },
+      "real_rate": {
+        "count": 1,
+        "n": 4,
+        "rate": 0.25,
+        "wilson_95": [
+          0.0456,
+          0.6994
+        ]
+      }
+    },
+    {
+      "source": "the_beaverton",
+      "category": "satire",
+      "n": 4,
+      "label_counts": {
+        "Real": 0,
+        "Fake": 0,
+        "Satire": 4,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 0,
+        "n": 4,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4899
+        ]
+      },
+      "satire_rate": {
+        "count": 4,
+        "n": 4,
+        "rate": 1.0,
+        "wilson_95": [
+          0.5101,
+          1.0
+        ]
+      },
+      "real_rate": {
+        "count": 0,
+        "n": 4,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4899
+        ]
+      }
+    },
+    {
+      "source": "the_chaser",
+      "category": "satire",
+      "n": 4,
+      "label_counts": {
+        "Real": 1,
+        "Fake": 0,
+        "Satire": 3,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 0,
+        "n": 4,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4899
+        ]
+      },
+      "satire_rate": {
+        "count": 3,
+        "n": 4,
+        "rate": 0.75,
+        "wilson_95": [
+          0.3006,
+          0.9544
+        ]
+      },
+      "real_rate": {
+        "count": 1,
+        "n": 4,
+        "rate": 0.25,
+        "wilson_95": [
+          0.0456,
+          0.6994
+        ]
+      }
+    },
+    {
+      "source": "the_conversation",
+      "category": "news",
+      "n": 7,
+      "label_counts": {
+        "Real": 4,
+        "Fake": 1,
+        "Satire": 1,
+        "Unknown": 1,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 1,
+        "n": 7,
+        "rate": 0.1429,
+        "wilson_95": [
+          0.0257,
+          0.5131
+        ]
+      },
+      "satire_rate": {
+        "count": 1,
+        "n": 7,
+        "rate": 0.1429,
+        "wilson_95": [
+          0.0257,
+          0.5131
+        ]
+      },
+      "real_rate": {
+        "count": 4,
+        "n": 7,
+        "rate": 0.5714,
+        "wilson_95": [
+          0.2505,
+          0.8418
+        ]
+      }
+    },
+    {
+      "source": "the_hindu_columns",
+      "category": "opinion",
+      "n": 4,
+      "label_counts": {
+        "Real": 0,
+        "Fake": 3,
+        "Satire": 1,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 3,
+        "n": 4,
+        "rate": 0.75,
+        "wilson_95": [
+          0.3006,
+          0.9544
+        ]
+      },
+      "satire_rate": {
+        "count": 1,
+        "n": 4,
+        "rate": 0.25,
+        "wilson_95": [
+          0.0456,
+          0.6994
+        ]
+      },
+      "real_rate": {
+        "count": 0,
+        "n": 4,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4899
+        ]
+      }
+    },
+    {
+      "source": "the_hindu_editorial",
+      "category": "opinion",
+      "n": 7,
+      "label_counts": {
+        "Real": 4,
+        "Fake": 1,
+        "Satire": 1,
+        "Unknown": 1,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 1,
+        "n": 7,
+        "rate": 0.1429,
+        "wilson_95": [
+          0.0257,
+          0.5131
+        ]
+      },
+      "satire_rate": {
+        "count": 1,
+        "n": 7,
+        "rate": 0.1429,
+        "wilson_95": [
+          0.0257,
+          0.5131
+        ]
+      },
+      "real_rate": {
+        "count": 4,
+        "n": 7,
+        "rate": 0.5714,
+        "wilson_95": [
+          0.2505,
+          0.8418
+        ]
+      }
+    },
+    {
+      "source": "the_hindu_national",
+      "category": "news",
+      "n": 4,
+      "label_counts": {
+        "Real": 1,
+        "Fake": 0,
+        "Satire": 0,
+        "Unknown": 3,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 0,
+        "n": 4,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4899
+        ]
+      },
+      "satire_rate": {
+        "count": 0,
+        "n": 4,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4899
+        ]
+      },
+      "real_rate": {
+        "count": 1,
+        "n": 4,
+        "rate": 0.25,
+        "wilson_95": [
+          0.0456,
+          0.6994
+        ]
+      }
+    },
+    {
+      "source": "the_hindu_opinion",
+      "category": "opinion",
+      "n": 5,
+      "label_counts": {
+        "Real": 2,
+        "Fake": 0,
+        "Satire": 0,
+        "Unknown": 3,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 0,
+        "n": 5,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4345
+        ]
+      },
+      "satire_rate": {
+        "count": 0,
+        "n": 5,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4345
+        ]
+      },
+      "real_rate": {
+        "count": 2,
+        "n": 5,
+        "rate": 0.4,
+        "wilson_95": [
+          0.1176,
+          0.7693
+        ]
+      }
+    },
+    {
+      "source": "the_onion",
+      "category": "satire",
+      "n": 5,
+      "label_counts": {
+        "Real": 0,
+        "Fake": 0,
+        "Satire": 5,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 0,
+        "n": 5,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4345
+        ]
+      },
+      "satire_rate": {
+        "count": 5,
+        "n": 5,
+        "rate": 1.0,
+        "wilson_95": [
+          0.5655,
+          1.0
+        ]
+      },
+      "real_rate": {
+        "count": 0,
+        "n": 5,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.4345
+        ]
+      }
+    }
+  ],
+  "examples": {
+    "fake_on_news_or_opinion": [
+      {
+        "id": "ERR-NEWS-037",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 99.1,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "From praise-singers to hypemen: how Nigeria turned flattery into a business"
+      },
+      {
+        "id": "ERR-OP-040",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Fake",
+        "confidence": 99.2,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "Chill and fog: On the winter session of Parliament"
+      },
+      {
+        "id": "ERR-OP-042",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "Madam Sir: How ‘Babita Singh Reporting’ shows the balancing act of women cops"
+      },
+      {
+        "id": "ERR-OP-044",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 99.8,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "Column by Devdutt Pattanaik | The betel leaf’s Indian makeover"
+      },
+      {
+        "id": "ERR-OP-046",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 94.2,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "Live-in relationships in India: Is marriage still the endgame?"
+      },
+      {
+        "id": "ERR-OP-058",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "Trump’s Attack on Cuba Is Illegal and Undisciplined"
+      },
+      {
+        "id": "ERR-OP-059",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "We Already Know How to Open Cuba"
+      },
+      {
+        "id": "ERR-OP-060",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "Trump’s Strikes on Cuba Are a Cold War Trap"
+      }
+    ],
+    "non_satire_on_satire": [
+      {
+        "id": "ERR-SAT-029",
+        "category": "satire",
+        "source": "the_chaser",
+        "label": "Real",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of factual reporting.",
+        "title": "Millions impacted after Lil’ Susie’s Lemonade is hacked"
+      },
+      {
+        "id": "ERR-SAT-031",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "CORRECTION: Grandma Just Died"
+      },
+      {
+        "id": "ERR-SAT-034",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "Did ‘Sesame Street’ Go Too Far When A Scientist Vivisected Grover And Used What He Learned To Develop A Powerful New Anti-Itch Cream To Teach Kids That The Suffering Of An Individual Is Worth It If It Benefits The Greater Good?"
+      },
+      {
+        "id": "ERR-SAT-035",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "God Help This Generation: Kids Are Asking ChatGPT What Windshield Wiper Fluid Tastes Like Instead Of Just Sneaking Into The Garage And Taking A Swig Of Some"
+      },
+      {
+        "id": "ERR-SAT-038",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "Not Buying It Anymore: Every Family Gathering For The Past 9 Years Has Been Framed As Potentially Grandma’s Last"
+      },
+      {
+        "id": "ERR-SAT-039",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 100.0,
+        "method": "RoBERTa deep learning",
+        "reason": "The language model found wording and structure that are typical of misinformation.",
+        "title": "An Amazing Gift: This Man Can Point Out What’s Problematic About Even The Most Well-Meaning And Benign Things"
+      }
+    ],
+    "satire_on_news_or_opinion": [
+      {
+        "id": "ERR-NEWS-001",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Satire",
+        "confidence": 75.6,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "Five-year-old boy dies in parents' arms after developing sepsis"
+      },
+      {
+        "id": "ERR-NEWS-023",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Satire",
+        "confidence": 72.4,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "Nigel Farage marries long-term partner Laure Ferrari"
+      },
+      {
+        "id": "ERR-NEWS-030",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Satire",
+        "confidence": 66.8,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "Leeds beat struggling Everton to jump into top four"
+      },
+      {
+        "id": "ERR-NEWS-049",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Satire",
+        "confidence": 65.6,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "In 2027, space agencies are preparing for space exploration that prioritizes people"
+      },
+      {
+        "id": "ERR-OP-037",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Satire",
+        "confidence": 52.4,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "Coming of age: on the three GST amendment Bills"
+      },
+      {
+        "id": "ERR-OP-043",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Satire",
+        "confidence": 90.4,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "Column by Devdutt Pattanaik | Who made Hinduism vegetarian?"
+      }
+    ]
+  },
+  "latency_ms": {
+    "mean": 31498.05,
+    "p50": 34558.6,
+    "p95": 75902.05,
+    "total": 1889882.9
+  },
+  "run_meta": {
+    "mode": "run-detector",
+    "web": true,
+    "agent": {
+      "max_turns": 4,
+      "max_retries": 2,
+      "escalate_without_evidence": true,
+      "provider": "custom",
+      "model": "deepseek-v4.1-flash-free",
+      "base_url": "http://172.18.0.1:8080/v1",
+      "api_mode": "chat_completions",
+      "key_configured": true
+    },
+    "offline": false,
+    "subset": true,
+    "selected_ids": [
+      "ERR-NEWS-001",
+      "ERR-NEWS-005",
+      "ERR-NEWS-009",
+      "ERR-NEWS-017",
+      "ERR-NEWS-019",
+      "ERR-NEWS-023",
+      "ERR-NEWS-024",
+      "ERR-NEWS-027",
+      "ERR-NEWS-030",
+      "ERR-NEWS-033",
+      "ERR-NEWS-037",
+      "ERR-NEWS-039",
+      "ERR-NEWS-041",
+      "ERR-NEWS-049",
+      "ERR-NEWS-053",
+      "ERR-NEWS-058",
+      "ERR-NEWS-062",
+      "ERR-NEWS-067",
+      "ERR-NEWS-075",
+      "ERR-NEWS-076",
+      "ERR-OP-003",
+      "ERR-OP-007",
+      "ERR-OP-016",
+      "ERR-OP-018",
+      "ERR-OP-019",
+      "ERR-OP-027",
+      "ERR-OP-028",
+      "ERR-OP-035",
+      "ERR-OP-036",
+      "ERR-OP-037",
+      "ERR-OP-039",
+      "ERR-OP-040",
+      "ERR-OP-042",
+      "ERR-OP-043",
+      "ERR-OP-044",
+      "ERR-OP-046",
+      "ERR-OP-054",
+      "ERR-OP-058",
+      "ERR-OP-059",
+      "ERR-OP-060",
+      "ERR-SAT-001",
+      "ERR-SAT-002",
+      "ERR-SAT-003",
+      "ERR-SAT-008",
+      "ERR-SAT-009",
+      "ERR-SAT-012",
+      "ERR-SAT-016",
+      "ERR-SAT-017",
+      "ERR-SAT-018",
+      "ERR-SAT-021",
+      "ERR-SAT-022",
+      "ERR-SAT-028",
+      "ERR-SAT-029",
+      "ERR-SAT-031",
+      "ERR-SAT-034",
+      "ERR-SAT-035",
+      "ERR-SAT-036",
+      "ERR-SAT-037",
+      "ERR-SAT-038",
+      "ERR-SAT-039"
+    ],
+    "sample_per_category": 20,
+    "sample_seed": 42,
+    "resumed_predictions": 11,
+    "dataset_sha256": "657118b8b6f34dcb82c8d520c12c373b0ad0874ffe8da11fe2f55f2aac65fd1d",
+    "started_at": "2027-01-02T10:34:29Z",
+    "finished_at": "2027-01-02T10:59:48Z",
+    "note": "Frozen error-rate probe run; not the v1.0 release gate.",
+    "models": {
+      "fnd_version": "0.3.0",
+      "python": "3.14.10",
+      "platform": "Linux-7.4.0-1-omarchy-x86_64-with-glibc2.44",
+      "transformer_model": "hamzab/roberta-fake-news-classification",
+      "transformer_enabled": true,
+      "nli_enabled": true,
+      "nli_model": "cross-encoder/nli-deberta-v3-xsmall",
+      "multilingual_enabled": true,
+      "multilingual_nli_model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "multilingual_transformer_model": "none",
+      "multilingual_transformer_english": false,
+      "multilingual_transformer_temperature": 0.0,
+      "satire_transformer_model": "none",
+      "web_check": true,
+      "offline": false,
+      "hf_offline": true,
+      "ai_check": false,
+      "legacy_enabled": false,
+      "agent_enabled": true,
+      "agent": {
+        "max_turns": 4,
+        "max_retries": 2,
+        "escalate_without_evidence": true,
+        "provider": "custom",
+        "model": "deepseek-v4.1-flash-free",
+        "base_url": "http://172.18.0.1:8080/v1",
+        "api_mode": "chat_completions",
+        "key_configured": true
+      },
+      "run_started_at": "2027-01-02T10:34:29Z"
+    }
+  },
+  "run_name": "2027-01-02-agent-web-sample60",
+  "dataset_sha256": "657118b8b6f34dcb82c8d520c12c373b0ad0874ffe8da11fe2f55f2aac65fd1d",
+  "manifest_sha256": "657118b8b6f34dcb82c8d520c12c373b0ad0874ffe8da11fe2f55f2aac65fd1d"
+}

@@ -27,6 +27,10 @@ satire gate, claim-level checks, RoBERTa, TF-IDF fallback and live web search.
   Dataset for Sarcasm Detection plus `../data/satire_train_extra.jsonl`.
 - `../models/satire_metrics.json`: validation, headline test and held-out
   metrics for the satire model.
+- `error_rates/`: frozen 180-item RSS probe measuring false-positive and
+  abstention rates on news, opinion and satire, with published per-item
+  predictions and independent replication steps. A supplementary diagnostic,
+  not the v1.0 gate.
 
 ## Run it
 

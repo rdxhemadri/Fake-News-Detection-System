@@ -1,0 +1,183 @@
+{
+  "schema": "fnd.error_rate_probe.v1",
+  "version": "1.0.0",
+  "not_v1_gate": true,
+  "description": "Frozen RSS probe (news, opinion, satire) for false-positive and error-rate measurement. Not the v1.0 release gate.",
+  "collected_at": "2027-01-02T09:37:34Z",
+  "seed": 42,
+  "categories": [
+    "news",
+    "opinion",
+    "satire"
+  ],
+  "counts": {
+    "total": 180,
+    "by_category": {
+      "news": 80,
+      "opinion": 60,
+      "satire": 40
+    },
+    "by_source": {
+      "bbc_news": 30,
+      "the_conversation": 30,
+      "the_hindu_national": 20,
+      "the_hindu_opinion": 20,
+      "the_hindu_editorial": 20,
+      "the_hindu_columns": 10,
+      "nyt_opinion": 10,
+      "the_onion": 10,
+      "the_beaverton": 10,
+      "the_chaser": 10,
+      "clickhole": 10
+    }
+  },
+  "feeds": [
+    {
+      "name": "bbc_news",
+      "source_name": "BBC News",
+      "category": "news",
+      "url": "https://feeds.bbci.co.uk/news/rss.xml",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 30,
+      "items_in_feed": 36,
+      "eligible_after_filters": 35,
+      "selected": 30
+    },
+    {
+      "name": "the_conversation",
+      "source_name": "The Conversation",
+      "category": "news",
+      "url": "https://theconversation.com/articles.atom",
+      "license": "CC BY-ND 4.0 (The Conversation)",
+      "quota": 30,
+      "items_in_feed": 50,
+      "eligible_after_filters": 50,
+      "selected": 30
+    },
+    {
+      "name": "the_hindu_national",
+      "source_name": "The Hindu (National)",
+      "category": "news",
+      "url": "https://www.thehindu.com/news/national/feeder/default.rss",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 20,
+      "items_in_feed": 60,
+      "eligible_after_filters": 53,
+      "selected": 20
+    },
+    {
+      "name": "the_hindu_opinion",
+      "source_name": "The Hindu (Opinion)",
+      "category": "opinion",
+      "url": "https://www.thehindu.com/opinion/feeder/default.rss",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 20,
+      "items_in_feed": 60,
+      "eligible_after_filters": 51,
+      "selected": 20
+    },
+    {
+      "name": "the_hindu_editorial",
+      "source_name": "The Hindu (Editorial)",
+      "category": "opinion",
+      "url": "https://www.thehindu.com/opinion/editorial/feeder/default.rss",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 20,
+      "items_in_feed": 60,
+      "eligible_after_filters": 55,
+      "selected": 20
+    },
+    {
+      "name": "the_hindu_columns",
+      "source_name": "The Hindu (Columns)",
+      "category": "opinion",
+      "url": "https://www.thehindu.com/opinion/columns/feeder/default.rss",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 10,
+      "items_in_feed": 60,
+      "eligible_after_filters": 56,
+      "selected": 10
+    },
+    {
+      "name": "nyt_opinion",
+      "source_name": "The New York Times (Opinion)",
+      "category": "opinion",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Opinion.xml",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 10,
+      "items_in_feed": 50,
+      "eligible_after_filters": 48,
+      "selected": 10
+    },
+    {
+      "name": "the_onion",
+      "source_name": "The Onion",
+      "category": "satire",
+      "url": "https://www.theonion.com/rss",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 10,
+      "items_in_feed": 12,
+      "eligible_after_filters": 11,
+      "selected": 10
+    },
+    {
+      "name": "the_beaverton",
+      "source_name": "The Beaverton",
+      "category": "satire",
+      "url": "https://www.thebeaverton.com/feed/",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 10,
+      "items_in_feed": 10,
+      "eligible_after_filters": 10,
+      "selected": 10
+    },
+    {
+      "name": "the_chaser",
+      "source_name": "The Chaser",
+      "category": "satire",
+      "url": "https://www.chaser.com.au/feed/",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 10,
+      "items_in_feed": 10,
+      "eligible_after_filters": 10,
+      "selected": 10
+    },
+    {
+      "name": "clickhole",
+      "source_name": "ClickHole",
+      "category": "satire",
+      "url": "https://clickhole.com/feed/",
+      "license": "publisher RSS metadata (attribution; evaluation use; takedown on request)",
+      "quota": 10,
+      "items_in_feed": 10,
+      "eligible_after_filters": 10,
+      "selected": 10
+    }
+  ],
+  "selection": {
+    "eligibility": "title >= 12 chars, summary >= 20 chars, combined text >= 80 chars",
+    "dedupe": "case-folded text sha256 and normalized source URL",
+    "overlap_guard": "excluded if 8-word shingles overlap an existing frozen repository item by at least 50% of the shorter set",
+    "sampling": "eligible items per feed shuffled with seed+f'{feed name}' and truncated to the per-feed quota",
+    "overlap_checked_against": [
+      "benchmark/dataset.jsonl",
+      "benchmark/heldout.jsonl",
+      "benchmark/external/items.jsonl",
+      "data/satire_train_extra.jsonl"
+    ]
+  },
+  "not_v1_gate_reasons": [
+    "Section labels only (news/opinion/satire from publisher feeds), not human double annotation with adjudication.",
+    "No fake-news stratum: Real/Fake precision and recall are measured on the supplementary external benchmark and the planned v1.0 gate set.",
+    "Short RSS title+summary text, not full article bodies; this is a harder headline/dek setting.",
+    "Single snapshot; RSS feeds change continuously, so the frozen items carry the collection timestamp.",
+    "No verified domain quotas; per-feed quotas are heuristic, and Wilson 95% intervals are wide at these sample sizes."
+  ],
+  "honest_limits": [
+    "The Onion headlines appear in the public News Headlines Dataset used to train the satire models; the other satire feeds are unseen publications, and all items are current 2027 feed entries.",
+    "Opinion is legitimate non-fake content; a Fake label on it is a false positive, but it is not a factual claim that should be rated Real or Fake in journalism.",
+    "The Conversation items are CC BY-ND 4.0; other items are RSS metadata under publisher copyright, included for attributed non-commercial evaluation with takedown on request.",
+    "Small per-source quotas mean per-source rates are noisy; aggregate rates and Wilson intervals are the primary reporting level."
+  ],
+  "sha256": "657118b8b6f34dcb82c8d520c12c373b0ad0874ffe8da11fe2f55f2aac65fd1d"
+}

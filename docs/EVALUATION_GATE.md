@@ -9,6 +9,26 @@ This page describes the gate implemented for issue
 [#119](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/119).
 Until a 500+ item independent held-out set is frozen and reviewed, the gate is
 **blocked** and no accuracy claim should be made from a small or tuned set.
+
+## Supplementary error-rate probe (not the gate)
+
+[`benchmark/error_rates/`](../benchmark/error_rates/README.md) is a frozen
+180-item RSS probe (news 80, opinion 60, satire 40; collected 2027-01-02) that
+publishes false-positive and abstention rates for legitimate news, opinion and
+satire while the held-out gate set is still pending. On the default cached
+offline pipeline it measured a 36.4% Fake false-positive rate on news+opinion
+(51/140, Wilson 95% CI 28.9–44.7%), 8.6% Satire false positives (12/140) and
+47.5% of satire labelled Fake (19/40); enabling the live web check lowered the
+Fake false-positive rate to 26.4% (37/140). Per-item predictions, reports and
+exact commands are committed there, along with an independent replication
+procedure (verify the frozen sha256, rerun the cached pipeline, or collect a
+fresh RSS snapshot and report the numbers in
+[#179](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/179)).
+It **cannot pass or fail the v1.0 gate**:
+labels are publisher sections rather than double-annotated ground truth, there
+is no fake-news stratum, items are short RSS title+summary text from a single
+snapshot, and there are no verified domain quotas. The gate remains blocked
+until the dataset requirements below are met.
 Related issues: [#39](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/39)
 (evaluation and calibration), [#4](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/4)
 (community benchmark runs), [#76](https://github.com/rdxhemadri/Fake-News-Detection-System/issues/76)
