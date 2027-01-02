@@ -2,7 +2,7 @@
 # Build with `--build-arg PREFETCH_MODELS=1` (and optionally
 # `--build-arg PREFETCH_PRESET=core|english|all`) to bake the models into the
 # image so the container can run with FND_OFFLINE=true.
-FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 ARG PREFETCH_MODELS=0
 ARG PREFETCH_PRESET=core
