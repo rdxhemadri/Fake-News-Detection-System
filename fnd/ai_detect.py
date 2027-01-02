@@ -486,6 +486,9 @@ class AIDetector:
 
     @classmethod
     def from_settings(cls, settings) -> AIDetector:
+        from .model_assets import configure_hf_offline  # noqa: PLC0415
+
+        configure_hf_offline(bool(getattr(settings, "offline", False)))
         transformer = None
         if settings.enable_ai_transformer:
             transformer = AITextClassifier(

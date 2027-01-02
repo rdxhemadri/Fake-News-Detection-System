@@ -77,7 +77,22 @@ fnd serve                                      # start the web app on 127.0.0.1:
 
 ```bash
 docker run --rm -p 5000:5000 ghcr.io/rdxhemadri/fake-news-detection-system:latest
+
+# Fully offline image: bake the default models in at build time (~1.8 GB core preset)
+docker build --build-arg PREFETCH_MODELS=1 -t fnd-offline .
+docker run --rm -p 5000:5000 -e FND_OFFLINE=true -e FND_ENABLE_WEB_CHECK=false fnd-offline
 ```
+
+**Offline from day one** (prefetch the models while online, then check with no network):
+
+```bash
+python -m fnd models list        # every model, license, size and cache status
+python -m fnd models prefetch    # download the core pipeline now (~1.8 GB); --set all adds media/optional
+python -m fnd doctor             # check deps, offline readiness, disk and brain
+FND_OFFLINE=true python -m fnd check "The ministry confirmed the campaign starts in April."
+```
+
+`fnd models prefetch` accepts `--set core|english|all`, `--keys verdict,ai_text,...`, `--dry-run` and `--json`. `--set core` downloads the four models the default pipeline uses (English verdict, AI-text, English NLI and multilingual NLI); `--set all` also fetches the optional media, clickbait and permissive AI-text models. Offline mode sets `HF_HUB_OFFLINE`/`TRANSFORMERS_OFFLINE` as well, so a missing model fails fast instead of reaching out to the network.
 
 **CLI** (`python -m fnd` works the same as `fnd`):
 
@@ -86,6 +101,8 @@ fnd check "The central bank left interest rates unchanged on Thursday and said i
 fnd check --url https://example.com/news/story --json
 fnd check --jsonl articles.jsonl   # one result per line; `-` reads stdin
 fnd media photo.jpg --json
+fnd models list                    # or: fnd models prefetch --set core
+fnd doctor
 python -m fnd version
 ```
 
@@ -93,7 +110,7 @@ With `--jsonl`, each line is plain article text or a JSON object with a string `
 
 Good to know:
 
-- The first analysis downloads `hamzab/roberta-fake-news-classification` (~500 MB) and the optional AI-text model, then caches them under `HF_HOME`.
+- The first analysis downloads `hamzab/roberta-fake-news-classification` (~500 MB), the AI-text model and the NLI stance models, then caches them under `HF_HOME` (`~/.cache/huggingface` by default). To download everything ahead of time and run fully offline from day one, run `fnd models prefetch` while online (or build the Docker image with `--build-arg PREFETCH_MODELS=1`), then set `FND_OFFLINE=true`; `fnd doctor` verifies offline readiness. Already-cached models are skipped, and `--dry-run` shows what would be downloaded.
 - The base PyPI package and `requirements.txt` start the app, run the live web check when online, and use the offline AI-text and clickbait heuristics. They have no local Real/Fake model, so `fnd check --offline` returns `Unknown`; install `fake-news-detection-system[ml]` or `requirements-ml.txt` for local verdict models. `/health` reports missing language stages.
 - Media ML models are never bundled. Images and video keyframes: set `FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector` (CC BY 4.0) or `Organika/sdxl-detector` (CC BY-NC 3.0, evaluation only); video also needs FFmpeg. Audio: set `FND_MEDIA_AUDIO_MODEL=MelodyMachine/Deepfake-audio-detection-V2` (Apache-2.0; needs FFmpeg and `[ml]`), which decodes at most the first 120 seconds into 4-second windows. An opt-in self-hosted reverse-image index can be enabled with `FND_MEDIA_REVERSE_LOOKUP_ENDPOINT`; only the image pHash is sent ([contract and self-hosting](docs/REVERSE_IMAGE.md)). See the [license inventory](MODEL_LICENSES.md).
 - Useful checks: `make run`, `make test`, `make lint`, `make docker`.
@@ -272,6 +289,7 @@ Every layer keeps a free local default. Use the table to pick a better model whe
 Rules for pairing them: search claims, rerank evidence with NLI, then let the wording model support the evidence — never let RoBERTa or an LLM decide alone. Satire, AI-text and clickbait stay separate labels and never force Real/Fake. Calibrate confidence on validation and report ECE/Brier on held-out data. Never train on benchmark or held-out items, and keep a fallback for every model.
 
 - **Model brain (`fnd/brain/`):** local-first provider runtime with Ollama, vLLM, llama.cpp and LM Studio profiles, BYOK hosted providers, tool calling, retries, key pools, fallback chains, SQLite sessions and a small CLI (`python -m fnd.brain status`). See [`docs/BRAIN.md`](docs/BRAIN.md).
+- **Offline / air-gapped installs:** `fnd models list`, `fnd models prefetch` and `fnd doctor` cover cache status, pre-downloading and readiness checks; `FND_OFFLINE=true` (or `fnd check --offline`) blocks all network use, including Hugging Face downloads. Docker builds accept `--build-arg PREFETCH_MODELS=1 PREFETCH_PRESET=core|english|all` to bake models into the image. Details in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#2-quick-docker-compose-deployment).
 - **System 2 agent:** optional second opinion only when confidence is uncertain or sources conflict. Off by default; use a local model through the brain.
 - **Training:** train the TF-IDF fallback from a CSV with `text` and `label` (`1` fake, `0` real):
 

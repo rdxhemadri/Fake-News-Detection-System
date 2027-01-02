@@ -30,6 +30,7 @@ from .config import Settings
 from .decision import ContentDecision, SystemOneGatekeeper
 from .language import detect_language, is_english, language_summary
 from .legacy import LegacyClassifier
+from .model_assets import configure_hf_offline
 from .text_utils import normalize_whitespace
 from .transformer import TransformerClassifier
 from .web_check import WebChecker, WebResult
@@ -121,6 +122,9 @@ class Detector:
         multilingual_transformer: SupportsPredict | None = None,
     ) -> None:
         self.settings = settings
+        # Offline mode must also stop transformers/huggingface_hub from checking
+        # the Hub when a model is loaded.
+        configure_hf_offline(settings.offline)
         self.transformer = transformer
         self.legacy = legacy
         if multilingual_transformer is not None:
@@ -175,6 +179,8 @@ class Detector:
         from pathlib import Path
 
         from .resources import resource_root
+
+        configure_hf_offline(settings.offline)
 
         if base_dir:
             root = Path(base_dir)

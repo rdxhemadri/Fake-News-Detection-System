@@ -23,6 +23,9 @@ from . import __version__, media
 from .batch import MIN_ARTICLE_CHARS, parse_line
 from .config import Settings
 from .detector import Detector, Verdict
+from .model_assets import PRESETS as _MODEL_PRESETS
+
+PRESET_NAMES = tuple(_MODEL_PRESETS)
 
 
 def build_detector(settings: Settings) -> Detector:
@@ -204,6 +207,109 @@ def _cmd_version(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_models_list(args: argparse.Namespace) -> int:
+    from .model_assets import all_asset_status  # noqa: PLC0415
+
+    settings = Settings.from_env()
+    cache_dir = getattr(args, "cache_dir", "") or None
+    rows = all_asset_status(settings, cache_dir=cache_dir)
+    if getattr(args, "json", False):
+        print(json.dumps(rows, indent=2, ensure_ascii=False))
+        return 0
+    for row in rows:
+        status = row["status"]
+        marker = {
+            "ready": "[ready]  ",
+            "cached": "[ready]  ",
+            "missing": "[missing]",
+            "missing-local": "[missing]",
+            "optional": "[optional]",
+            "not-configured": "[off]    ",
+        }.get(status, "[?]      ")
+        model_id = row["model_id"] or "(not configured)"
+        size = f"~{row['approx_mb']} MB" if row["remote"] else "local"
+        print(f"{marker} {row['key']:<21} {model_id}  ({size}, {row['license']})")
+        print(f"          {row['purpose']} [{row['env_var'] or 'alternative, no env var'}]")
+    print(
+        "\nDownload with `fnd models prefetch` (--set core|english|all or --keys key1,key2). "
+        "Local checkpoints (multilingual_verdict, satire_transformer) are not on the Hub."
+    )
+    return 0
+
+
+def _cmd_models_prefetch(args: argparse.Namespace) -> int:
+    from .model_assets import (  # noqa: PLC0415
+        prefetch_assets,
+        preset_size_mb,
+        resolve_prefetch_keys,
+    )
+
+    settings = Settings.from_env()
+    try:
+        keys = resolve_prefetch_keys(args.set or "", args.keys or "")
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if args.dry_run:
+        rows = []
+        from .model_assets import ASSETS_BY_KEY, configured_model_id, is_model_cached  # noqa: PLC0415
+
+        for key in keys:
+            asset = ASSETS_BY_KEY[key]
+            model_id, _configured = configured_model_id(asset, settings)
+            rows.append(
+                {
+                    "key": key,
+                    "model_id": model_id,
+                    "approx_mb": asset.approx_mb,
+                    "cached": is_model_cached(model_id, args.cache_dir or None),
+                    "status": "cached" if is_model_cached(model_id, args.cache_dir or None) else "to-download",
+                }
+            )
+        if args.json:
+            print(json.dumps(rows, indent=2, ensure_ascii=False))
+        else:
+            for row in rows:
+                print(f"{row['status']:<12} {row['key']:<21} {row['model_id']} (~{row['approx_mb']} MB)")
+            total = sum(row["approx_mb"] for row in rows if not row["cached"])
+            print(f"Approximate download for missing models: {total} MB")
+        return 0
+
+    if not args.json:
+        total = preset_size_mb(keys)
+        print(f"Prefetching {len(keys)} model(s) (about {total} MB if nothing is cached) ...")
+    results = prefetch_assets(
+        settings,
+        keys=keys,
+        cache_dir=args.cache_dir or None,
+        force=args.force,
+    )
+    if args.json:
+        print(json.dumps(results, indent=2, ensure_ascii=False))
+    else:
+        for row in results:
+            print(f"[{row['status']:<10}] {row['key']:<21} {row['model_id']} - {row.get('detail', '')}")
+    failed = any(row["status"] in {"error", "missing-local", "missing"} for row in results)
+    if not args.json:
+        if failed:
+            print("Some models could not be prefetched. Fix the errors above and retry.", file=sys.stderr)
+        else:
+            print("Done. All requested models are available offline.")
+    return 1 if failed else 0
+
+
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    from .doctor import format_checks, has_failures, run_checks  # noqa: PLC0415
+
+    settings = Settings.from_env()
+    checks = run_checks(settings, cache_dir=args.cache_dir or None)
+    if args.json:
+        print(json.dumps(checks, indent=2, ensure_ascii=False))
+    else:
+        print(format_checks(checks))
+    return 1 if has_failures(checks) else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m fnd",
@@ -234,6 +340,40 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="", help="Bind address (default: FND_HOST or 127.0.0.1)")
     serve.add_argument("--port", type=int, default=0, help="Port (default: FND_PORT or 5000)")
     serve.set_defaults(handler=_cmd_serve)
+
+    models = subparsers.add_parser(
+        "models", help="Show model cache status and prefetch models for offline use"
+    )
+    models.set_defaults(handler=_cmd_models_list)
+    model_commands = models.add_subparsers(dest="models_command")
+    model_list = model_commands.add_parser("list", help="List models and whether they are cached")
+    model_list.add_argument("--json", action="store_true", help="Print JSON")
+    model_list.add_argument("--cache-dir", default="", help="Override the Hugging Face hub cache dir")
+    model_list.set_defaults(handler=_cmd_models_list)
+    prefetch = model_commands.add_parser(
+        "prefetch", help="Download models before going offline or building an image"
+    )
+    prefetch.add_argument(
+        "--set",
+        default="",
+        choices=["", *PRESET_NAMES],
+        help="Preset: core (default, full default pipeline), english, or all",
+    )
+    prefetch.add_argument(
+        "--keys", default="", help="Comma-separated model keys instead of a preset"
+    )
+    prefetch.add_argument("--cache-dir", default="", help="Override the Hugging Face hub cache dir")
+    prefetch.add_argument("--force", action="store_true", help="Re-check/re-download even if cached")
+    prefetch.add_argument("--dry-run", action="store_true", help="Show what would be downloaded")
+    prefetch.add_argument("--json", action="store_true", help="Print JSON")
+    prefetch.set_defaults(handler=_cmd_models_prefetch)
+
+    doctor = subparsers.add_parser(
+        "doctor", help="Check Python deps, cached models, offline readiness and the brain"
+    )
+    doctor.add_argument("--json", action="store_true", help="Print JSON")
+    doctor.add_argument("--cache-dir", default="", help="Override the Hugging Face hub cache dir")
+    doctor.set_defaults(handler=_cmd_doctor)
 
     version = subparsers.add_parser("version", help="Print the version")
     version.set_defaults(handler=_cmd_version)
