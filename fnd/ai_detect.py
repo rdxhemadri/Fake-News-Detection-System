@@ -119,6 +119,10 @@ class AIResult:
     signals: tuple[str, ...] = ()
     ai_span_ratio: float = 0.0  # 0..1 share of sentences flagged as AI-style
     flagged_spans: tuple[dict, ...] = ()
+    # Method that produced the span flags. It stays separate from ``method``
+    # because the classifier can give the overall label while sentence flags
+    # come from the stylometric heuristic (they may disagree).
+    span_method: str = ""
 
     def to_dict(self) -> dict:
         return {
@@ -129,6 +133,7 @@ class AIResult:
             "signals": list(self.signals),
             "ai_span_ratio": self.ai_span_ratio,
             "flagged_spans": list(self.flagged_spans),
+            "span_method": self.span_method,
         }
 
 
@@ -371,6 +376,7 @@ class HeuristicAIDetector:
             signals=signals,
             ai_span_ratio=span_ratio,
             flagged_spans=flagged_spans,
+            span_method=self.method,
         )
 
 
@@ -526,5 +532,7 @@ class AIDetector:
                     signals=heuristic_result.signals[:3],
                     ai_span_ratio=heuristic_result.ai_span_ratio,
                     flagged_spans=heuristic_result.flagged_spans,
+                    span_method=heuristic_result.span_method
+                    or heuristic_result.method,
                 )
         return self.heuristic.analyze(text)

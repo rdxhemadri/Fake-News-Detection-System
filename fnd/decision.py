@@ -20,6 +20,7 @@ from typing import Protocol
 
 from .claims import Claim, best_claim, claim_overlap, extract_claims
 from .language import detect_language, is_english
+from .model_assets import configure_hf_offline
 from .nli import LocalNLI
 from .text_utils import normalize_whitespace
 
@@ -425,6 +426,9 @@ class SystemOneGatekeeper:
         satire_classifier=None,
     ) -> None:
         self.settings = settings
+        # Prefetched local models (NLI, optional transformers) must never ask
+        # the Hub for updates or missing files while offline.
+        configure_hf_offline(bool(getattr(settings, "offline", False)))
         if satire_classifier is not None:
             self.satire_classifier = satire_classifier
         elif getattr(settings, "enable_satire_classifier", True):
@@ -445,15 +449,18 @@ class SystemOneGatekeeper:
             self.satire_classifier = None
         self.heuristic = HeuristicSystemOne(classifier=self.satire_classifier)
         self.provider = provider if provider is not None else build_provider(settings)
+        # Local NLI models stay enabled offline: prefetching the core preset
+        # makes them available without network, and HF_HUB_OFFLINE (set above)
+        # makes a missing cache fail cleanly instead of downloading.
         if nli is not None:
             self.nli = nli
-        elif not settings.offline and getattr(settings, "enable_nli", False):
+        elif getattr(settings, "enable_nli", False) and getattr(settings, "nli_model", ""):
             self.nli = LocalNLI(settings.nli_model)
         else:
             self.nli = None
         if multilingual_nli is not None:
             self.multilingual_nli = multilingual_nli
-        elif not settings.offline and getattr(settings, "enable_multilingual", False):
+        elif getattr(settings, "enable_multilingual", False):
             model_name = getattr(settings, "multilingual_nli_model", "")
             self.multilingual_nli = LocalNLI(model_name) if model_name else None
         else:

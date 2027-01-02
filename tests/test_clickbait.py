@@ -1,6 +1,13 @@
+import os
+
 import pytest
 
-from fnd.clickbait import HeuristicClickbaitDetector
+from fnd.clickbait import (
+    ClickbaitDetector,
+    HeuristicClickbaitDetector,
+    TransformerClickbaitDetector,
+)
+from fnd.config import Settings
 
 
 @pytest.fixture()
@@ -95,3 +102,20 @@ def test_a_question_headline_is_only_a_small_signal(detector):
     assert result["label"] == "not_clickbait"
     assert result["score"] == 0.2
     assert result["signals"] == ["question headline"]
+
+
+def test_offline_clickbait_from_settings_configures_hf_offline(monkeypatch):
+    keys = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE")
+    for key in keys:
+        monkeypatch.delenv(key, raising=False)
+    try:
+        detector = ClickbaitDetector.from_settings(
+            Settings(offline=True, clickbait_model="org/clickbait-demo")
+        )
+        assert isinstance(detector.transformer, TransformerClickbaitDetector)
+        assert detector.transformer.model_name == "org/clickbait-demo"
+        assert os.environ["HF_HUB_OFFLINE"] == "1"
+        assert os.environ["TRANSFORMERS_OFFLINE"] == "1"
+    finally:
+        for key in keys:
+            os.environ.pop(key, None)

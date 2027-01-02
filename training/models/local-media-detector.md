@@ -90,9 +90,28 @@ The only published observations are one-file smoke checks from
 | --- | --- | --- |
 | Real Wikimedia photo | 0.1% AI | Human-created |
 | AI-generated Wikimedia image | 100.0% AI | AI-generated |
-| Six-frame video built from the real photo | 22.0% AI (peak) | Human-created |
+| Six-frame video built from the real photo | 6.5% AI (peak, current script run) | Human-created |
 | Six-frame video built from the AI image | 100.0% AI (peak), timestamps returned | AI-generated |
-| Real-photo video with JPEG vs lossless PNG frames | 86.8% vs 21.6% AI | AI-generated vs Human-created |
+| Real-photo video with JPEG vs lossless PNG frames (earlier run) | 86.8% vs 21.6% AI | AI-generated vs Human-created |
+
+The permissive production option `umm-maybe/AI-image-detector` was also checked
+with the same script on 2027-01-02:
+
+| Observation (single file, not a benchmark) | Score | Displayed label |
+| --- | --- | --- |
+| Real Wikimedia photo | 1.3% AI | Human-created |
+| AI-generated Wikimedia image | 44.5% AI | Uncertain |
+| Six-frame video built from the real photo | 2.5% AI (peak) | Human-created |
+| Six-frame video built from the AI image | 42.3% AI (peak), no timestamps | Uncertain |
+
+`umm-maybe/AI-image-detector` is conservative: its AI scores stay between the
+35% human and 70% AI display thresholds, so both AI smoke files display
+`Uncertain` and no frame crosses the 70% timestamp threshold. For non-strict
+models the smoke script therefore requires real files not to be classified AI,
+AI scores to stay above the matching real scores, and labels to agree with the
+70/35 thresholds instead of demanding an `AI-generated` label;
+`python scripts/media_smoke.py --model umm-maybe/AI-image-detector` passes with
+these outcomes.
 
 These are synthetic-file smoke checks with `n = 1` per case, not validation,
 held-out or field evaluation. Do not quote them as general accuracy.

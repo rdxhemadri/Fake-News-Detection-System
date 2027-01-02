@@ -69,10 +69,11 @@ python -m fnd media photo.jpg --json
   `umm-maybe/AI-image-detector`). Images are scored directly. Videos sample up
   to six lossless PNG keyframes with FFmpeg and report the peak score plus
   flagged `timestamps`. Lossless frames matter: with JPEG frames the same real
-  photo scored 86.8% AI, while PNG frames scored 21.6% (Human). Without FFmpeg
-  the deterministic checks still run and the report says why.
+  photo scored 86.8% AI in an earlier comparison, while PNG frames were Human
+  (21.6% then; the current script run scores 6.5%). Without FFmpeg the
+  deterministic checks still run and the report says why.
 - **Verified locally:** a real photo and an AI-generated image scored 0.1% and
-  100.0% AI; videos made from them scored 22.0% (Human) and 100.0% with 6
+  100.0% AI; videos made from them scored 6.5% (Human) and 100.0% with 6
   frames. This is a smoke test, not an accuracy claim.
 - **Docker:** the image now includes FFmpeg, the Redis client and Pillow, so
   Compose and the GHCR image support the same media path.

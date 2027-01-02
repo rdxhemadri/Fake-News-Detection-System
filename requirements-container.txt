@@ -1,6 +1,8 @@
 # Runtime dependencies for the Docker image: core app, ML extras and Redis.
-# Compile with:
-#   pip-compile --generate-hashes --strip-extras --constraint <runtime lock pins> \
-#     --output-file=requirements-container.lock requirements-container.txt
+# Compile with uv pip compile so the CPU image resolves the PyTorch CPU wheel
+# instead of CUDA wheels:
+#   uv pip compile --generate-hashes --strip-extras --constraint requirements.lock \
+#     --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match \
+#     --output-file requirements-container.lock requirements-container.txt
 -r requirements-ml.txt
 redis==8.2.1

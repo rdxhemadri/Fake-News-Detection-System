@@ -133,7 +133,11 @@
                     </p>
                     <p class="panel-desc">{{ ai.reason }}</p>
                     {% if ai.ai_span_ratio is defined %}
-                        <p class="panel-desc">AI-style span coverage: <strong>{{ (ai.ai_span_ratio * 100)|round(0) }}%</strong> of sentences flagged.</p>
+                        {% if ai.span_method and ai.span_method != ai.method %}
+                            <p class="panel-desc">Sentence flags ({{ ai.span_method }}): <strong>{{ (ai.ai_span_ratio * 100)|round(0) }}%</strong> of sentences flagged. Sentence flags come from a separate heuristic and may disagree with the classifier label above.</p>
+                        {% else %}
+                            <p class="panel-desc">AI-style span coverage: <strong>{{ (ai.ai_span_ratio * 100)|round(0) }}%</strong> of sentences flagged.</p>
+                        {% endif %}
                     {% endif %}
                     {% if ai.signals %}
                         <ul class="signal-list">

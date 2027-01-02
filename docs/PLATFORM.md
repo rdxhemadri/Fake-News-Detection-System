@@ -30,7 +30,7 @@ This guide covers the platform layer. The default install is free, open source a
 | Claim extraction | `fnd/claims.py` | Splits text into sentences, scores check-worthiness, builds one search query per claim |
 | System 1 gatekeeper | `fnd/decision.py`, `fnd/nli.py` | Content type (news, satire, opinion, rumour, press release), check-worthiness and evidence stance |
 | Claim-level web check | `fnd/web_check.py` | Searches top claims with `ddgs`; debunks count as contradiction, not support |
-| Partial AI-text scoring | `fnd/ai_detect.py` | Adds `ai_span_ratio` and `flagged_spans` for sentence windows |
+| Partial AI-text scoring | `fnd/ai_detect.py` | Adds `ai_span_ratio`, `flagged_spans` (heuristic sentence windows) and `span_method` so they are not attributed to the classifier |
 | Clickbait signal | `fnd/clickbait.py` | Separate headline/style score; never changes Real/Fake |
 | Provenance / OSINT | `fnd/provenance.py` | SHA-256, EXIF/XMP, perceptual hash, C2PA, domain/TLS/WHOIS, keyless fact-check search, open reference lookups, Wayback |
 | Domain reputation | `fnd/reputation.py` | CRED-1 category and score for known domains; unknown is not reliable |
@@ -321,7 +321,7 @@ export FND_MEDIA_IMAGE_MODEL=umm-maybe/AI-image-detector  # CC BY 4.0, permissiv
 # evaluation only: export FND_MEDIA_IMAGE_MODEL=Organika/sdxl-detector  # CC BY-NC 3.0, non-commercial
 ```
 
-Pick an open Hugging Face model that loads with the `transformers` **image-classification** pipeline and whose labels include AI/fake/synthetic and real/human classes. The app maps the labels to a 0..100 AI likelihood. It does not claim region-level localization unless the model returns it. Tested in December 2026: `Organika/sdxl-detector` (best scores, non-commercial licence, evaluation only) and `umm-maybe/AI-image-detector` (CC BY 4.0, more conservative, permissive). `OwensLab/commfor-model-384` is a custom PyTorch model, not a pipeline model; serve it (or `DefakerOne2`) behind the detector endpoint below. License details are in [`MODEL_LICENSES.md`](../MODEL_LICENSES.md).
+Pick an open Hugging Face model that loads with the `transformers` **image-classification** pipeline and whose labels include AI/fake/synthetic and real/human classes. The app maps the labels to a 0..100 AI likelihood. It does not claim region-level localization unless the model returns it. Tested in December 2026: `Organika/sdxl-detector` (best scores, non-commercial licence, evaluation only) and `umm-maybe/AI-image-detector` (CC BY 4.0, more conservative, permissive; its smoke files scored 44.5% and 42.3% AI, displayed as `Uncertain`, while real files scored 1.3% and 2.5%). `OwensLab/commfor-model-384` is a custom PyTorch model, not a pipeline model; serve it (or `DefakerOne2`) behind the detector endpoint below. License details are in [`MODEL_LICENSES.md`](../MODEL_LICENSES.md).
 
 For **video**, install FFmpeg (`apt install ffmpeg` or `brew install ffmpeg`) and set the same `FND_MEDIA_IMAGE_MODEL`. The app samples up to six lossless PNG keyframes with `ffmpeg -nostdin` (downscaled only when wider than 1280 px, because JPEG recompression can push some classifiers to false AI scores), scores each frame, reports the peak 0..100 AI likelihood and adds `manipulation.timestamps` for frames at or above 0.7. Frame sampling shares a 20-second total budget (10 seconds per frame), so a slow or malformed video stops early instead of blocking for up to a minute; a timed-out or failed frame is skipped and remaining frames are still tried. Without FFmpeg the report says so and the deterministic checks still run. This is a screen for suspicious clips, not proof of manipulation. The tested
 models, label mapping, observed smoke numbers and limits are in the
@@ -682,7 +682,7 @@ The response keeps `label`, `confidence`, `reason`, `method`, `evidence`, `trail
 - `conflict` (true when evidence has both support and contradiction)
 - `provenance` (hashes, metadata, C2PA, domain, keyless fact-check search, open references)
 - `audit` (full signed audit bundle)
-- `ai_generated.ai_span_ratio` and `ai_generated.flagged_spans`
+- `ai_generated.ai_span_ratio`, `ai_generated.flagged_spans` and `ai_generated.span_method` (the sentence flags are heuristic and may disagree with a classifier label)
 
 ## What needs extra setup, and the free way to do it
 

@@ -290,3 +290,34 @@ def test_quick_stance() -> None:
     assert quick_stance("", "Officials say the viral claim is false.") == "refutes_debunks"
     assert quick_stance("budget approved", "The council approved the budget.") == "supports"
     assert quick_stance("moon cheese", "Rain is expected tomorrow evening.") == "unrelated"
+
+
+def test_offline_gatekeeper_builds_prefetched_local_nli_models(monkeypatch):
+    import os
+
+    from fnd.config import Settings
+
+    keys = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE")
+    old = {key: os.environ.get(key) for key in keys}
+    for key in keys:
+        monkeypatch.delenv(key, raising=False)
+    try:
+        settings = Settings(
+            offline=True,
+            enable_satire_classifier=False,
+            enable_agent=False,
+        )
+        gatekeeper = SystemOneGatekeeper(settings)
+        assert gatekeeper.provider is None
+        assert gatekeeper.nli is not None
+        assert gatekeeper.nli.model_name == settings.nli_model
+        assert gatekeeper.multilingual_nli is not None
+        assert gatekeeper.multilingual_nli.model_name == settings.multilingual_nli_model
+        assert os.environ["HF_HUB_OFFLINE"] == "1"
+        assert os.environ["TRANSFORMERS_OFFLINE"] == "1"
+    finally:
+        for key, value in old.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value

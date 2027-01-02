@@ -364,13 +364,45 @@ class Detector:
 
         if not english:
             if multilingual_route:
-                reason = (
-                    f"The input appears to use {language['language_name']}. The "
-                    "English-only stages were skipped and the multilingual route found "
-                    "no confirming evidence or configured verdict model. Install the "
-                    "ML extras for multilingual NLI, enable live search, or set "
-                    "FND_MULTILINGUAL_TRANSFORMER_MODEL to a local multilingual model."
+                language_name = language["language_name"]
+                multilingual_nli = getattr(
+                    getattr(self, "gatekeeper", None), "multilingual_nli", None
                 )
+                nli_ready = bool(
+                    multilingual_nli is not None
+                    and getattr(multilingual_nli, "available", True)
+                )
+                if getattr(self.settings, "offline", False):
+                    nli_note = (
+                        "multilingual NLI is ready but had no evidence to judge "
+                        "because live search is disabled offline"
+                        if nli_ready
+                        else "multilingual NLI is unavailable (install the ML extras "
+                        "or check the local model cache), and live search is disabled "
+                        "offline"
+                    )
+                    reason = (
+                        f"The input appears to use {language_name}. English-only stages "
+                        f"were skipped. The multilingual route found no verdict model, and "
+                        f"{nli_note}. Set FND_MULTILINGUAL_TRANSFORMER_MODEL to a local "
+                        "multilingual verdict model to score this language offline."
+                    )
+                else:
+                    suggestions = []
+                    if not nli_ready:
+                        suggestions.append("install the ML extras for multilingual NLI")
+                    if self.web_checker is None:
+                        suggestions.append("enable live search")
+                    suggestions.append(
+                        "set FND_MULTILINGUAL_TRANSFORMER_MODEL to a local multilingual model"
+                    )
+                    reason = (
+                        f"The input appears to use {language_name}. English-only stages "
+                        "were skipped and the multilingual route found no confirming "
+                        "evidence or configured verdict model. Try: "
+                        + "; ".join(suggestions)
+                        + "."
+                    )
             else:
                 reason = (
                     f"The input appears to use {language['language_name']}. The configured "
@@ -504,12 +536,17 @@ class Detector:
             return None
 
         span_pct = round(getattr(result, "ai_span_ratio", 0.0) * 100.0)
+        span_method = getattr(result, "span_method", "") or ""
+        if span_method and span_method != result.method:
+            span_note = f"sentence flags from {span_method}: {span_pct}%"
+        else:
+            span_note = f"{span_pct}% of sentences flagged"
         trail.append(
             TrailStep(
                 "ai",
                 "info",
                 f"{result.label} (AI likelihood {result.ai_probability}%, "
-                f"{span_pct}% of sentences flagged, {result.method})",
+                f"{span_note}, {result.method})",
             )
         )
         return result.to_dict()

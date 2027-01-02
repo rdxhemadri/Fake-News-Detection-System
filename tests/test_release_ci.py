@@ -27,6 +27,11 @@ def test_lockfile_is_hash_pinned_and_used_by_ci_and_docker():
     assert "--hash=sha256:" in container_lock
     for package in ("torch==", "transformers==", "scikit-learn==", "pandas==", "redis==", "flask=="):
         assert package in container_lock, package
+    # The CPU Docker image must not pull multi-GB CUDA/NVIDIA wheels.
+    assert "torch==2.16.0+cpu" in container_lock
+    assert "nvidia-" not in container_lock
+    assert "cuda-toolkit==" not in container_lock
+    assert "triton==" not in container_lock
 
     ci = _read(".github/workflows/ci.yml")
     assert "pip install --require-hashes -r requirements.lock" in ci
@@ -34,6 +39,7 @@ def test_lockfile_is_hash_pinned_and_used_by_ci_and_docker():
     dockerfile = _read("Dockerfile")
     assert "COPY requirements-container.lock ./" in dockerfile
     assert "pip install --no-cache-dir --require-hashes -r requirements-container.lock" in dockerfile
+    assert "https://download.pytorch.org/whl/cpu" in dockerfile
     assert "pip install --no-cache-dir -r requirements-ml.txt" not in dockerfile
 
 

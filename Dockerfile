@@ -22,7 +22,9 @@ RUN apt-get update \
 COPY requirements-container.lock ./
 # Runtime, ML extras (Torch, Transformers, scikit-learn, pandas, numpy,
 # Pillow) and the Redis client are installed from one hash-pinned lock.
-RUN pip install --no-cache-dir --require-hashes -r requirements-container.lock
+# The lock pins CPU-only Torch, which lives on PyTorch's CPU wheel index;
+# pip does not read the uv header comment, so pass the index explicitly.
+RUN pip install --no-cache-dir --require-hashes -r requirements-container.lock --extra-index-url https://download.pytorch.org/whl/cpu
 
 COPY . .
 

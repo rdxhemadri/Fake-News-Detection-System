@@ -188,6 +188,9 @@ class ClickbaitDetector:
 
     @classmethod
     def from_settings(cls, settings) -> ClickbaitDetector:
+        from .model_assets import configure_hf_offline  # noqa: PLC0415
+
+        configure_hf_offline(bool(getattr(settings, "offline", False)))
         model_name = getattr(settings, "clickbait_model", "") or ""
         transformer = TransformerClickbaitDetector(model_name) if model_name else None
         return cls(transformer=transformer)

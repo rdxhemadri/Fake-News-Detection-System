@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 from helpers import FakeModel
 
+from fnd.ai_detect import AIDetector, AITextClassifier
 from fnd.app import create_app
 from fnd.config import Settings
 from fnd.detector import Detector
@@ -42,6 +43,28 @@ def test_result_page_shows_ai_check_panel(client):
     assert response.status_code == 200
     assert b"AI-generated text check" in response.data
     assert b"AI likelihood" in response.data
+
+
+def test_result_page_marks_heuristic_spans_when_classifier_disagrees():
+    class FakeClassifierPipeline:
+        def __call__(self, _text):
+            return [{"label": "ChatGPT", "score": 0.99}]
+
+    classifier = AITextClassifier(
+        "demo/model", pipeline_factory=lambda *a, **k: FakeClassifierPipeline()
+    )
+    settings = Settings(enable_web_check=False)
+    detector = Detector(
+        settings,
+        transformer=FakeModel("Real", 80.0),
+        ai_detector=AIDetector(transformer=classifier),
+    )
+    app = create_app(settings, detector=detector)
+    app.config.update(TESTING=True)
+    response = app.test_client().post("/predict", data={"news_text": AI_TEXT})
+    assert response.status_code == 200
+    assert b"Sentence flags (Stylometric heuristic (offline))" in response.data
+    assert b"may disagree with the classifier label" in response.data
 
 
 def test_health_lists_ai_engine(client):
