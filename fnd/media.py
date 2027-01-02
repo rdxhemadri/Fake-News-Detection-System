@@ -30,6 +30,7 @@ import time
 from pathlib import Path
 
 from . import provenance, reverse_image
+from .model_assets import configure_hf_offline, is_model_cached
 
 logger = logging.getLogger(__name__)
 
@@ -701,6 +702,7 @@ def analyze_media(
 
     media_type = classify_media_type(filename, data, content_type)
     offline = bool(getattr(settings, "offline", False)) if settings else False
+    configure_hf_offline(offline)
     c2pa_enabled = bool(getattr(settings, "enable_c2pa", True)) if settings else True
 
     metadata = provenance.extract_metadata(data, filename, content_type)
@@ -714,23 +716,35 @@ def analyze_media(
     detector: dict | None = None
     local_probability = False
     reverse_lookup: dict | None = None
-    if settings is not None and not offline:
+    skipped_offline_model = False
+    if settings is not None:
         endpoint = getattr(settings, "media_detector_endpoint", "")
         image_model = getattr(settings, "media_image_model", "")
         audio_model = getattr(settings, "media_audio_model", "")
         reverse_endpoint = getattr(settings, "media_reverse_lookup_endpoint", "")
-        if endpoint:
+        # Local model pipelines can run offline when the weights are already
+        # cached (``fnd models prefetch --set all``). Remote endpoints and
+        # reverse-image lookup always need the network.
+        image_ready = bool(image_model) and (
+            not offline or is_model_cached(image_model)
+        )
+        audio_ready = bool(audio_model) and (
+            not offline or is_model_cached(audio_model)
+        )
+        if offline and ((image_model and not image_ready) or (audio_model and not audio_ready)):
+            skipped_offline_model = True
+        if endpoint and not offline:
             detector = _remote_detector(filename, data, media_type, settings)
-        elif media_type == "image" and image_model:
+        elif media_type == "image" and image_ready:
             detector = _local_image_detector(data, image_model)
             local_probability = True
-        elif media_type == "video" and image_model:
+        elif media_type == "video" and image_ready:
             detector = _local_video_detector(data, filename, image_model, metadata)
             local_probability = True
-        elif media_type == "audio" and audio_model:
+        elif media_type == "audio" and audio_ready:
             detector = _local_audio_detector(data, filename, audio_model, metadata)
             local_probability = True
-        if media_type == "image" and phash and reverse_endpoint:
+        if media_type == "image" and phash and reverse_endpoint and not offline:
             reverse_lookup = reverse_image.lookup(
                 phash,
                 reverse_endpoint,
@@ -779,6 +793,11 @@ def analyze_media(
         notes.append(
             "A reverse-image match means the image (or a very similar one) exists elsewhere; "
             "it does not prove the image or its claim is true or false."
+        )
+    if skipped_offline_model:
+        notes.append(
+            "A configured local media model is not in the local cache and was skipped in "
+            "offline mode. Run `fnd models prefetch --set all` while online first."
         )
 
     return {

@@ -1,5 +1,11 @@
 # CPU image. Models are downloaded on first use and cached in the HF_HOME volume.
+# Build with `--build-arg PREFETCH_MODELS=1` (and optionally
+# `--build-arg PREFETCH_PRESET=core|english|all`) to bake the models into the
+# image so the container can run with FND_OFFLINE=true.
 FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+
+ARG PREFETCH_MODELS=0
+ARG PREFETCH_PRESET=core
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -24,6 +30,12 @@ RUN useradd --create-home app \
     && mkdir -p /home/app/.cache/huggingface /app/audit \
     && chown -R app:app /app /home/app/.cache
 USER app
+
+# Optional offline image: download the requested model preset at build time.
+# The default image stays small and downloads models on first use instead.
+RUN if [ "$PREFETCH_MODELS" = "1" ]; then \
+        python -m fnd models prefetch --set "$PREFETCH_PRESET"; \
+    fi
 
 EXPOSE 5000
 

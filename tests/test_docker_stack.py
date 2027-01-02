@@ -55,6 +55,28 @@ def test_dockerfile_runs_as_non_root_with_healthcheck():
     assert "chown -R app:app /app /home/app/.cache" in dockerfile
 
 
+def test_dockerfile_supports_optional_build_time_model_prefetch():
+    dockerfile = _read("Dockerfile")
+    assert "ARG PREFETCH_MODELS=0" in dockerfile
+    assert "ARG PREFETCH_PRESET=core" in dockerfile
+    assert "python -m fnd models prefetch" in dockerfile
+    assert "PREFETCH_MODELS" in dockerfile and "PREFETCH_PRESET" in dockerfile
+    # Prefetch runs after the non-root user is set up and inside the HF_HOME cache.
+    assert dockerfile.index("USER app") < dockerfile.index("models prefetch")
+    assert "HF_HOME=/home/app/.cache/huggingface" in dockerfile
+    # Default builds stay small and online: the step is gated on the build arg.
+    assert 'if [ "$PREFETCH_MODELS" = "1" ]' in dockerfile
+
+
+def test_quickstart_supports_prefetch_and_no_run():
+    script = _read("scripts/quickstart.sh")
+    assert "--prefetch" in script
+    assert "--no-run" in script
+    assert 'fnd models prefetch --set "$PREFETCH_SET"' in script or 'models prefetch --set' in script
+    assert "fnd doctor" in script
+    assert "FND_OFFLINE=true" in script
+
+
 def test_dockerfile_installs_redis_client_for_compose():
     dockerfile = _read("Dockerfile")
     compose = _read("docker-compose.yml")

@@ -57,16 +57,38 @@ does not mark the container dead.
 ### First request and model warm-up
 
 Models are loaded on first use, so the first analysis is slower and needs
-network access unless the model cache is already populated. In a network
-restricted deployment:
+network access unless the model cache is already populated. For a network
+restricted deployment, prefetch while online instead of warming up by hand:
 
-1. Run the image once with network access and send one real request (or preload
-   the Hugging Face cache into the `hf_cache` volume).
-2. Set `FND_OFFLINE=true` and `FND_ENABLE_WEB_CHECK=false` if the deployment must
-   make no outbound calls.
-3. Check `/readyz`; it returns `503` until a Real/Fake engine is ready. With
+```bash
+# Option A: download into the shared hf_cache volume used by Compose
+docker compose run --rm app python -m fnd models prefetch            # core, ~1.8 GB
+docker compose run --rm app python -m fnd models prefetch --set all  # + media/clickbait
+docker compose run --rm app python -m fnd models list                # verify status
+
+# Option B: bake the models into a self-contained image
+docker build --build-arg PREFETCH_MODELS=1 --build-arg PREFETCH_PRESET=core -t fnd-offline .
+docker run --rm -p 5000:5000 -e FND_OFFLINE=true -e FND_ENABLE_WEB_CHECK=false fnd-offline
+```
+
+`PREFETCH_PRESET` accepts `core` (four default models: English verdict, AI-text,
+English NLI, multilingual NLI), `english` (the first three) or `all` (also media,
+clickbait and the permissive AI-text alternative). On a host venv, run
+`python -m fnd models prefetch` and `python -m fnd doctor` directly. Local
+checkpoints configured with `FND_MULTILINGUAL_TRANSFORMER_MODEL` or
+`FND_SATIRE_TRANSFORMER_MODEL` are not on the Hugging Face Hub; copy their
+directories and mount or build them into the image.
+
+Then:
+
+1. Set `FND_OFFLINE=true` and `FND_ENABLE_WEB_CHECK=false` if the deployment must
+   make no outbound calls. Offline mode also sets Hugging Face's own offline
+   flags, so any uncached model fails fast rather than attempting a download.
+2. Check `/readyz`; it returns `503` until a Real/Fake engine is ready. With
    `FND_ENABLE_WEB_CHECK=true` (default) the web engine is ready immediately; in
    offline mode run a warm-up analysis after start.
+3. Run `python -m fnd doctor` (or `docker compose run --rm app python -m fnd doctor`)
+   to verify cached models, offline readiness, disk space and the brain.
 
 ## 3. Reverse proxy example (Caddy)
 
