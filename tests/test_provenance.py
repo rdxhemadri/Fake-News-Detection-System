@@ -764,6 +764,31 @@ def test_fact_check_osint_handles_missing_package_errors_and_ratings(monkeypatch
     assert provenance._fact_check_osint("claim")["results"] == []
 
 
+def test_fact_check_osint_retries_one_transient_search_failure(monkeypatch):
+    module = types.ModuleType("ddgs")
+    attempts = {"n": 0}
+
+    class FlakyDDGS:
+        def text(self, _query, max_results=8):
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                raise RuntimeError("temporary search error")
+            return [
+                {
+                    "href": "https://www.snopes.com/fact-check/claim",
+                    "title": "Snopes",
+                    "body": "This claim is false.",
+                }
+            ]
+
+    module.DDGS = FlakyDDGS
+    monkeypatch.setitem(sys.modules, "ddgs", module)
+    monkeypatch.setattr(provenance.time, "sleep", lambda _s: None)
+    result = provenance._fact_check_osint("claim")
+    assert attempts["n"] == 2
+    assert result["results"] and result["results"][0]["rating"].lower() == "false"
+
+
 def test_fact_check_lookup_empty_local_index_and_api_key(monkeypatch):
     assert provenance.fact_check_lookup("   ") == {
         "enabled": True,

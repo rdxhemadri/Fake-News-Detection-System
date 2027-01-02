@@ -276,7 +276,7 @@ sessions. Full setup: [`BRAIN.md`](BRAIN.md).
 
 ### Legacy single-endpoint notes
 
-The agent is off by default. It runs only when the first-pass confidence is between `FND_AGENT_UNCERTAIN_LOW` and `FND_AGENT_UNCERTAIN_HIGH` (defaults 0.35 and 0.75), when no engine answered, or when evidence conflicts.
+The agent is off by default. It runs when the first-pass confidence is between `FND_AGENT_UNCERTAIN_LOW` and `FND_AGENT_UNCERTAIN_HIGH` (defaults 0.35 and 0.75), when no engine answered, when evidence conflicts, or when a model-only verdict has no evidence (`FND_AGENT_ESCALATE_WITHOUT_EVIDENCE=true`, the default). Raw model confidence is overconfident out of domain, so a model-only label is treated as a hint that the tool-using agent should verify.
 
 The free default is a local open-source model through [Ollama](https://ollama.com). Install Ollama, pull a model, and turn the agent on:
 

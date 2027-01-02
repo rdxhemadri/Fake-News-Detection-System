@@ -166,7 +166,14 @@ class System2Agent:
             )
         claim_lines = [f"- {item.get('text', '')}" for item in claims[:8]]
         return (
-            "Decide whether the claim is Fake, Real, Satire or Unknown. "
+            "Decide whether the text is Fake, Real, Satire or Unknown. "
+            "Fake means the core factual claim is fabricated or contradicted by reliable "
+            "evidence. Do not label text Fake just because it is opinion, analysis or a "
+            "feature, or because its viewpoint is controversial. Satire means parody or "
+            "ironic mock-news. Real means legitimate reporting, analysis or opinion with no "
+            "evidence of fabrication. Unknown means you cannot verify it. "
+            "A first-pass label without evidence is only a hint, not a fact: verify with "
+            "the tools before agreeing with it. "
             "Use only the given text, evidence and tool results. Do not invent sources. "
             "Return one JSON object with keys: label, confidence (0-100), reason, citations "
             "(list of URLs from the evidence or tools).\n\n"
@@ -187,6 +194,7 @@ class System2Agent:
                 runtime,
                 max_retries=int(getattr(settings, "brain_max_retries", 2)) if settings else 2,
                 timeout=self.timeout,
+                user_agent=str(getattr(settings, "brain_user_agent", "") or "") if settings else "",
             )
         if self._tools is None:
             self._tools = build_default_tools(self._settings) if self._settings else ToolRegistry()
@@ -259,7 +267,14 @@ class System2Agent:
 
 
 def needs_escalation(verdict: dict, settings, *, conflict: bool = False) -> bool:
-    """True when the first-pass result is in the configured uncertain band."""
+    """True when the first-pass result needs a cited second opinion.
+
+    Besides the configured uncertain-confidence band, a model-only verdict
+    (empty evidence) is escalated when ``agent_escalate_without_evidence`` is
+    on. Raw model confidence is overconfident out of domain, so a confident
+    Fake/Real with no supporting or contradicting source is exactly the case a
+    tool-using agent should verify.
+    """
     if not getattr(settings, "enable_agent", False):
         return False
     if conflict:
@@ -267,6 +282,12 @@ def needs_escalation(verdict: dict, settings, *, conflict: bool = False) -> bool
     label = str(verdict.get("label", ""))
     if label in {"Error", "Satire"}:
         return False
+    if (
+        getattr(settings, "agent_escalate_without_evidence", True)
+        and "evidence" in verdict
+        and not verdict.get("evidence")
+    ):
+        return True
     try:
         confidence = float(verdict.get("confidence", 0.0)) / 100.0
     except (TypeError, ValueError):

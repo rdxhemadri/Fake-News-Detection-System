@@ -34,6 +34,10 @@ UNCERTAIN_LABEL = "Uncertain"
 AI_THRESHOLD = 70.0
 HUMAN_THRESHOLD = 35.0
 MIN_HEURISTIC_CHARS = 100
+# chatgpt-detector-roberta was trained on long-form answers. On short headlines
+# and summaries it flags roughly half of real news as AI-generated, so shorter
+# text falls back to the stylometric heuristic instead.
+MIN_CLASSIFIER_CHARS = 400
 
 _WORD_RE = re.compile(r"[A-Za-z][A-Za-z'’-]*")
 _CONTRACTION_RE = re.compile(
@@ -394,10 +398,12 @@ class AITextClassifier:
         model_name: str = "Hello-SimpleAI/chatgpt-detector-roberta",
         *,
         max_chars: int = 1_500,
+        min_chars: int = MIN_CLASSIFIER_CHARS,
         pipeline_factory=None,
     ) -> None:
         self.model_name = model_name
         self.max_chars = max_chars
+        self.min_chars = min_chars
         self._pipeline = None
         self._factory = pipeline_factory
         self._lock = threading.Lock()
@@ -440,13 +446,16 @@ class AITextClassifier:
 
     def classify(self, text: str) -> tuple[str, float]:
         """Return ``(label, ai_probability)`` where probability is 0..100."""
-        self.load()
-        if self._pipeline is None:  # pragma: no cover - defensive
-            raise AIUnavailable("The AI-text model is not loaded.")
-
         cleaned = truncate_sentences(text, self.max_chars)
         if len(cleaned) < 40:
             raise AIUnavailable("Not enough text for the AI-text model.")
+        if len(cleaned) < self.min_chars:
+            raise AIUnavailable(
+                "Text is too short for the AI-text classifier; using the heuristic."
+            )
+        self.load()
+        if self._pipeline is None:  # pragma: no cover - defensive
+            raise AIUnavailable("The AI-text model is not loaded.")
 
         try:
             output = self._pipeline(cleaned)

@@ -244,7 +244,20 @@ class BrainAgent:
                     "detail": f"turn budget of {self.max_turns} reached",
                 }
             )
-            # Ask once more for a final answer without tools.
+            # Ask once more for a final answer without tools. Some models keep
+            # emitting tool-call markup in their prose when tools are removed,
+            # so the extra user turn makes the expected format explicit.
+            messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        "Tool budget is exhausted. Do not call any tools or emit "
+                        "tool-call markup. Reply now with your final answer only"
+                        " (for a verdict request, one JSON object)."
+                    ),
+                }
+            )
+            self._save(session_id, messages[-1])
             try:
                 response = self.client.chat(prune_tool_messages(messages), tools=None)
                 provider = response.provider or provider

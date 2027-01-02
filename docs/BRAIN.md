@@ -238,6 +238,7 @@ a prompt preview.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `FND_ENABLE_AGENT` | `false` | Turn on System 2 escalation in the pipeline |
+| `FND_AGENT_ESCALATE_WITHOUT_EVIDENCE` | `true` | Escalate model-only verdicts with no evidence even when the first-pass confidence is high |
 | `FND_BRAIN_PROVIDER` | empty (auto) | Provider id from the table above |
 | `FND_BRAIN_MODEL` | provider default | Model id |
 | `FND_BRAIN_BASE_URL` | provider default | Override the endpoint, or use it as a custom endpoint when no provider is set |
@@ -246,6 +247,7 @@ a prompt preview.
 | `FND_BRAIN_MAX_TURNS` | `4` | Tool loop budget |
 | `FND_BRAIN_MAX_RETRIES` | `2` | Retries per target on transient errors |
 | `FND_BRAIN_TIMEOUT` | `60` | Request timeout in seconds |
+| `FND_BRAIN_USER_AGENT` | empty (library default) | `User-Agent` header for gateways that reject the default client agent |
 | `FND_BRAIN_SESSION_DB` | empty | SQLite session file |
 | `FND_AUX_PROVIDER` / `FND_AUX_MODEL` | empty (main) | Side-task model |
 

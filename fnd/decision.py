@@ -604,6 +604,17 @@ class SystemOneGatekeeper:
                         and heuristic_decision.stance == "supports"
                     ):
                         return heuristic_decision
+                    # Search snippets from trusted news outlets often cover the
+                    # same event without correcting the claim. NLI frequently
+                    # labels such related coverage a contradiction; only treat
+                    # it as a debunk when the page also uses correction wording
+                    # (or comes from a dedicated fact-checker).
+                    if (
+                        stance == "refutes_debunks"
+                        and source_kind == "trusted"
+                        and heuristic_decision.stance != "refutes_debunks"
+                    ):
+                        return heuristic_decision
                 return StanceDecision(stance, confidence, nli.name)
         if heuristic_decision is not None:
             return heuristic_decision

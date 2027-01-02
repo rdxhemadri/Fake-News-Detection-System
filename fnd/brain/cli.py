@@ -64,6 +64,7 @@ def cmd_status(args) -> int:
         "brain_fallback": settings.brain_fallback,
         "brain_max_turns": settings.brain_max_turns,
         "brain_max_retries": settings.brain_max_retries,
+        "brain_user_agent": settings.brain_user_agent or "(default)",
         "session_db": bool(settings.brain_session_db),
     }
     print(json.dumps(payload, indent=2))
@@ -77,14 +78,17 @@ def cmd_test(args) -> int:
         runtime,
         max_retries=settings.brain_max_retries,
         timeout=float(args.timeout or settings.brain_timeout),
+        user_agent=settings.brain_user_agent,
     )
     try:
+        # Reasoning models spend completion tokens on hidden reasoning before
+        # the visible answer, so a 16-token budget can return an empty answer.
         response = client.chat(
             [
                 {"role": "system", "content": "Reply with one word: OK"},
                 {"role": "user", "content": "Connection test."},
             ],
-            max_tokens=16,
+            max_tokens=512,
         )
     except ProviderError as exc:
         print(f"FAILED: {exc}", file=sys.stderr)
@@ -100,6 +104,7 @@ def cmd_chat(args) -> int:
         runtime,
         max_retries=settings.brain_max_retries,
         timeout=float(args.timeout or settings.brain_timeout),
+        user_agent=settings.brain_user_agent,
     )
     tools = build_default_tools(settings)
     store = _store(settings)

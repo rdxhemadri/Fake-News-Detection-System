@@ -144,6 +144,25 @@ def test_gatekeeper_ignores_low_confidence_nli_contradiction_for_support() -> No
     assert confident.evidence_stance(claim, passage).stance == "refutes_debunks"
 
 
+def test_gatekeeper_trusted_nli_contradiction_needs_debunk_wording() -> None:
+    claim = "Analysis: Trump reignites Iran war and readies for fight with Congress."
+    related = (
+        "The House and Senate fight over war powers and Congress' role in Iran is "
+        "just the latest wrangling in a constitutional tug of war."
+    )
+    gk = SystemOneGatekeeper(_settings(), nli=_FakeNLI(("refutes_debunks", 0.97)))
+    # A trusted outlet covering the same topic is not a debunk unless the
+    # snippet itself uses correction wording.
+    decision = gk.evidence_stance(claim, related, source_kind="trusted")
+    assert decision.stance == "mentions_only"
+    assert decision.method == "System 1 heuristic"
+
+    explicit = "Fact check: the claim that Trump reignited the Iran war is false."
+    assert gk.evidence_stance(claim, explicit, source_kind="trusted").stance == "refutes_debunks"
+    # Dedicated fact-checkers still use NLI contradictions directly.
+    assert gk.evidence_stance(claim, related, source_kind="fact_checker").stance == "refutes_debunks"
+
+
 def test_heuristic_checkworthy_and_evidence_stance() -> None:
     h = HeuristicSystemOne()
     ok, score, claims = h.checkworthy("")

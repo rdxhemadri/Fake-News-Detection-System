@@ -51,6 +51,7 @@ class AuxiliaryClient:
                     runtime,
                     max_retries=int(getattr(settings, "brain_max_retries", 2)),
                     timeout=float(getattr(settings, "brain_timeout", 60.0)),
+                    user_agent=str(getattr(settings, "brain_user_agent", "") or ""),
                 )
                 if runtime is not None
                 else None

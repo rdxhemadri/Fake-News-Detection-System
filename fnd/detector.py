@@ -7,8 +7,8 @@ Stage order:
 1. Live claim-level web check - evidence from fact-checkers and trusted outlets.
 2. RoBERTa - language-model judgement of the text itself.
 3. Legacy TF-IDF model - last resort when the transformer is unavailable.
-4. Optional System 2 agent - only when confidence is in the uncertain band or
-   sources conflict.
+4. Optional System 2 agent - when confidence is in the uncertain band,
+   sources conflict, or a model-only verdict has no evidence.
 
 A separate AI-generated text check runs on every input. It reports its own
 ``ai_generated`` field with partial span coverage and never changes the
@@ -21,6 +21,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
+from urllib.parse import urlparse
 
 from .agent import System2Agent, needs_escalation
 from .ai_detect import AIDetector, HeuristicAIDetector
@@ -747,20 +748,42 @@ class Detector:
         if not result:
             trail.append(TrailStep("agent", "miss", "no usable answer"))
             return self._refresh_trail(verdict, trail)
-        if result["label"] in {"Fake", "Real"}:
+        label = result.get("label")
+        if label in {"Fake", "Real", "Satire", "Unknown"}:
             trail.append(
                 TrailStep(
                     "agent",
                     "hit",
-                    f"{result['label']} at {result['confidence']}%",
+                    f"{label} at {result['confidence']}%",
                 )
             )
+            # Keep any first-pass evidence and add the agent's citations as
+            # linkable evidence rows so the verdict stays auditable.
+            evidence = list(verdict.evidence)
+            known_urls = {str(item.get("url") or "") for item in evidence}
+            for url in result.get("citations") or []:
+                url = str(url or "").strip()
+                if not url.startswith(("http://", "https://")) or url in known_urls:
+                    continue
+                known_urls.add(url)
+                evidence.append(
+                    {
+                        "source": urlparse(url).netloc or url,
+                        "url": url,
+                        "stance": "agent_citation",
+                        "title": "System 2 citation",
+                        "claim": "",
+                        "snippet": "",
+                        "source_kind": "agent",
+                        "query": "",
+                    }
+                )
             return Verdict(
-                label=result["label"],
+                label=label,
                 confidence=result["confidence"],
                 reason=result.get("reason") or verdict.reason,
                 method=result.get("method") or "System 2 agent",
-                evidence=verdict.evidence,
+                evidence=tuple(evidence),
                 trail=tuple(step.to_dict() for step in trail),
                 truncated=verdict.truncated,
                 ai_generated=verdict.ai_generated,
