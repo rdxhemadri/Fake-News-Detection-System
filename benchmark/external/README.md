@@ -10,6 +10,10 @@ is still being collected.
 > protocol requires satire strata, verified domain quotas, double annotation
 > with Krippendorff's alpha and an adjudicator. This set has none of those. The
 > frozen manifest records every reason it is not the gate set.
+>
+> For false-positive and abstention rates on legitimate news, opinion and
+> satire (where this set has no such strata), see the supplementary
+> [`benchmark/error_rates/`](../error_rates/README.md) probe.
 
 ## Frozen files
 

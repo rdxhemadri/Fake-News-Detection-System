@@ -1,0 +1,1847 @@
+{
+  "schema": "fnd.error_rate_probe_result.v1",
+  "n_items": 180,
+  "n_predictions": 180,
+  "label_counts": {
+    "Real": 55,
+    "Fake": 102,
+    "Satire": 23,
+    "Unknown": 0,
+    "Error": 0
+  },
+  "method_counts": {
+    "Multilingual transformer": 157,
+    "System 1 gatekeeper (satire check)": 23
+  },
+  "categories": {
+    "news": {
+      "n": 80,
+      "label_counts": {
+        "Real": 24,
+        "Fake": 53,
+        "Satire": 3,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 53,
+        "n": 80,
+        "rate": 0.6625,
+        "wilson_95": [
+          0.5536,
+          0.7565
+        ]
+      },
+      "satire_rate": {
+        "count": 3,
+        "n": 80,
+        "rate": 0.0375,
+        "wilson_95": [
+          0.0128,
+          0.1045
+        ]
+      },
+      "real_rate": {
+        "count": 24,
+        "n": 80,
+        "rate": 0.3,
+        "wilson_95": [
+          0.2106,
+          0.4077
+        ]
+      },
+      "abstention_or_error_rate": {
+        "count": 0,
+        "n": 80,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.0458
+        ]
+      }
+    },
+    "opinion": {
+      "n": 60,
+      "label_counts": {
+        "Real": 27,
+        "Fake": 31,
+        "Satire": 2,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 31,
+        "n": 60,
+        "rate": 0.5167,
+        "wilson_95": [
+          0.3931,
+          0.6383
+        ]
+      },
+      "satire_rate": {
+        "count": 2,
+        "n": 60,
+        "rate": 0.0333,
+        "wilson_95": [
+          0.0092,
+          0.1136
+        ]
+      },
+      "real_rate": {
+        "count": 27,
+        "n": 60,
+        "rate": 0.45,
+        "wilson_95": [
+          0.3309,
+          0.5751
+        ]
+      },
+      "abstention_or_error_rate": {
+        "count": 0,
+        "n": 60,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.0602
+        ]
+      }
+    },
+    "satire": {
+      "n": 40,
+      "label_counts": {
+        "Real": 4,
+        "Fake": 18,
+        "Satire": 18,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 18,
+        "n": 40,
+        "rate": 0.45,
+        "wilson_95": [
+          0.3071,
+          0.6017
+        ]
+      },
+      "satire_rate": {
+        "count": 18,
+        "n": 40,
+        "rate": 0.45,
+        "wilson_95": [
+          0.3071,
+          0.6017
+        ]
+      },
+      "real_rate": {
+        "count": 4,
+        "n": 40,
+        "rate": 0.1,
+        "wilson_95": [
+          0.0396,
+          0.2305
+        ]
+      },
+      "abstention_or_error_rate": {
+        "count": 0,
+        "n": 40,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.0876
+        ]
+      }
+    }
+  },
+  "legitimate_non_fake": {
+    "categories": [
+      "news",
+      "opinion"
+    ],
+    "n": 140,
+    "fake_false_positive_rate": {
+      "count": 84,
+      "n": 140,
+      "rate": 0.6,
+      "wilson_95": [
+        0.5172,
+        0.6774
+      ]
+    },
+    "satire_false_positive_rate": {
+      "count": 5,
+      "n": 140,
+      "rate": 0.0357,
+      "wilson_95": [
+        0.0153,
+        0.0809
+      ]
+    },
+    "abstention_or_error_rate": {
+      "count": 0,
+      "n": 140,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.0267
+      ]
+    },
+    "specificity_for_fake": {
+      "count": 56,
+      "n": 140,
+      "rate": 0.4,
+      "wilson_95": [
+        0.3226,
+        0.4828
+      ]
+    }
+  },
+  "satire": {
+    "n": 40,
+    "recall": {
+      "count": 18,
+      "n": 40,
+      "rate": 0.45,
+      "wilson_95": [
+        0.3071,
+        0.6017
+      ]
+    },
+    "labeled_fake_rate": {
+      "count": 18,
+      "n": 40,
+      "rate": 0.45,
+      "wilson_95": [
+        0.3071,
+        0.6017
+      ]
+    },
+    "abstention_or_error_rate": {
+      "count": 0,
+      "n": 40,
+      "rate": 0.0,
+      "wilson_95": [
+        0.0,
+        0.0876
+      ]
+    },
+    "predicted_positive_n": 23,
+    "precision": {
+      "count": 18,
+      "n": 23,
+      "rate": 0.7826,
+      "wilson_95": [
+        0.581,
+        0.9034
+      ]
+    },
+    "f1": 0.5714
+  },
+  "satire_detection": {
+    "positive_class": "Satire",
+    "true_positive": 18,
+    "false_negative": 22,
+    "false_positive": 5,
+    "true_negative": 135,
+    "precision": 0.7826,
+    "recall": 0.45,
+    "f1": 0.5714,
+    "note": "Unknown/Error abstentions count as negatives (misses) here; precision is computed over all predicted Satire labels."
+  },
+  "per_source": [
+    {
+      "source": "bbc_news",
+      "category": "news",
+      "n": 30,
+      "label_counts": {
+        "Real": 5,
+        "Fake": 25,
+        "Satire": 0,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 25,
+        "n": 30,
+        "rate": 0.8333,
+        "wilson_95": [
+          0.6644,
+          0.9266
+        ]
+      },
+      "satire_rate": {
+        "count": 0,
+        "n": 30,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.1135
+        ]
+      },
+      "real_rate": {
+        "count": 5,
+        "n": 30,
+        "rate": 0.1667,
+        "wilson_95": [
+          0.0734,
+          0.3356
+        ]
+      }
+    },
+    {
+      "source": "clickhole",
+      "category": "satire",
+      "n": 10,
+      "label_counts": {
+        "Real": 0,
+        "Fake": 10,
+        "Satire": 0,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7225,
+          1.0
+        ]
+      },
+      "satire_rate": {
+        "count": 0,
+        "n": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775
+        ]
+      },
+      "real_rate": {
+        "count": 0,
+        "n": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775
+        ]
+      }
+    },
+    {
+      "source": "nyt_opinion",
+      "category": "opinion",
+      "n": 10,
+      "label_counts": {
+        "Real": 1,
+        "Fake": 9,
+        "Satire": 0,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 9,
+        "n": 10,
+        "rate": 0.9,
+        "wilson_95": [
+          0.5958,
+          0.9821
+        ]
+      },
+      "satire_rate": {
+        "count": 0,
+        "n": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775
+        ]
+      },
+      "real_rate": {
+        "count": 1,
+        "n": 10,
+        "rate": 0.1,
+        "wilson_95": [
+          0.0179,
+          0.4042
+        ]
+      }
+    },
+    {
+      "source": "the_beaverton",
+      "category": "satire",
+      "n": 10,
+      "label_counts": {
+        "Real": 0,
+        "Fake": 0,
+        "Satire": 10,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 0,
+        "n": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775
+        ]
+      },
+      "satire_rate": {
+        "count": 10,
+        "n": 10,
+        "rate": 1.0,
+        "wilson_95": [
+          0.7225,
+          1.0
+        ]
+      },
+      "real_rate": {
+        "count": 0,
+        "n": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775
+        ]
+      }
+    },
+    {
+      "source": "the_chaser",
+      "category": "satire",
+      "n": 10,
+      "label_counts": {
+        "Real": 2,
+        "Fake": 5,
+        "Satire": 3,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 5,
+        "n": 10,
+        "rate": 0.5,
+        "wilson_95": [
+          0.2366,
+          0.7634
+        ]
+      },
+      "satire_rate": {
+        "count": 3,
+        "n": 10,
+        "rate": 0.3,
+        "wilson_95": [
+          0.1078,
+          0.6032
+        ]
+      },
+      "real_rate": {
+        "count": 2,
+        "n": 10,
+        "rate": 0.2,
+        "wilson_95": [
+          0.0567,
+          0.5098
+        ]
+      }
+    },
+    {
+      "source": "the_conversation",
+      "category": "news",
+      "n": 30,
+      "label_counts": {
+        "Real": 10,
+        "Fake": 19,
+        "Satire": 1,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 19,
+        "n": 30,
+        "rate": 0.6333,
+        "wilson_95": [
+          0.4551,
+          0.7813
+        ]
+      },
+      "satire_rate": {
+        "count": 1,
+        "n": 30,
+        "rate": 0.0333,
+        "wilson_95": [
+          0.0059,
+          0.1667
+        ]
+      },
+      "real_rate": {
+        "count": 10,
+        "n": 30,
+        "rate": 0.3333,
+        "wilson_95": [
+          0.1923,
+          0.5122
+        ]
+      }
+    },
+    {
+      "source": "the_hindu_columns",
+      "category": "opinion",
+      "n": 10,
+      "label_counts": {
+        "Real": 2,
+        "Fake": 8,
+        "Satire": 0,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 8,
+        "n": 10,
+        "rate": 0.8,
+        "wilson_95": [
+          0.4902,
+          0.9433
+        ]
+      },
+      "satire_rate": {
+        "count": 0,
+        "n": 10,
+        "rate": 0.0,
+        "wilson_95": [
+          0.0,
+          0.2775
+        ]
+      },
+      "real_rate": {
+        "count": 2,
+        "n": 10,
+        "rate": 0.2,
+        "wilson_95": [
+          0.0567,
+          0.5098
+        ]
+      }
+    },
+    {
+      "source": "the_hindu_editorial",
+      "category": "opinion",
+      "n": 20,
+      "label_counts": {
+        "Real": 13,
+        "Fake": 6,
+        "Satire": 1,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 6,
+        "n": 20,
+        "rate": 0.3,
+        "wilson_95": [
+          0.1455,
+          0.519
+        ]
+      },
+      "satire_rate": {
+        "count": 1,
+        "n": 20,
+        "rate": 0.05,
+        "wilson_95": [
+          0.0089,
+          0.2361
+        ]
+      },
+      "real_rate": {
+        "count": 13,
+        "n": 20,
+        "rate": 0.65,
+        "wilson_95": [
+          0.4329,
+          0.8188
+        ]
+      }
+    },
+    {
+      "source": "the_hindu_national",
+      "category": "news",
+      "n": 20,
+      "label_counts": {
+        "Real": 9,
+        "Fake": 9,
+        "Satire": 2,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 9,
+        "n": 20,
+        "rate": 0.45,
+        "wilson_95": [
+          0.2582,
+          0.6579
+        ]
+      },
+      "satire_rate": {
+        "count": 2,
+        "n": 20,
+        "rate": 0.1,
+        "wilson_95": [
+          0.0279,
+          0.301
+        ]
+      },
+      "real_rate": {
+        "count": 9,
+        "n": 20,
+        "rate": 0.45,
+        "wilson_95": [
+          0.2582,
+          0.6579
+        ]
+      }
+    },
+    {
+      "source": "the_hindu_opinion",
+      "category": "opinion",
+      "n": 20,
+      "label_counts": {
+        "Real": 11,
+        "Fake": 8,
+        "Satire": 1,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 8,
+        "n": 20,
+        "rate": 0.4,
+        "wilson_95": [
+          0.2188,
+          0.6134
+        ]
+      },
+      "satire_rate": {
+        "count": 1,
+        "n": 20,
+        "rate": 0.05,
+        "wilson_95": [
+          0.0089,
+          0.2361
+        ]
+      },
+      "real_rate": {
+        "count": 11,
+        "n": 20,
+        "rate": 0.55,
+        "wilson_95": [
+          0.3421,
+          0.7418
+        ]
+      }
+    },
+    {
+      "source": "the_onion",
+      "category": "satire",
+      "n": 10,
+      "label_counts": {
+        "Real": 2,
+        "Fake": 3,
+        "Satire": 5,
+        "Unknown": 0,
+        "Error": 0
+      },
+      "fake_rate": {
+        "count": 3,
+        "n": 10,
+        "rate": 0.3,
+        "wilson_95": [
+          0.1078,
+          0.6032
+        ]
+      },
+      "satire_rate": {
+        "count": 5,
+        "n": 10,
+        "rate": 0.5,
+        "wilson_95": [
+          0.2366,
+          0.7634
+        ]
+      },
+      "real_rate": {
+        "count": 2,
+        "n": 10,
+        "rate": 0.2,
+        "wilson_95": [
+          0.0567,
+          0.5098
+        ]
+      }
+    }
+  ],
+  "examples": {
+    "fake_on_news_or_opinion": [
+      {
+        "id": "ERR-NEWS-001",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 93.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Five-year-old boy dies in parents' arms after developing sepsis"
+      },
+      {
+        "id": "ERR-NEWS-002",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 97.6,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Arrests after 52 dogs stolen from research site"
+      },
+      {
+        "id": "ERR-NEWS-003",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 71.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "The Papers: 'Nigel weds in secret' and 'Power struggle over oil'"
+      },
+      {
+        "id": "ERR-NEWS-004",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 52.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "What we know about US and Israel's latest strikes on Iran"
+      },
+      {
+        "id": "ERR-NEWS-005",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 73.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Jason Manford hosts a spectacular celebration of musical theatre"
+      },
+      {
+        "id": "ERR-NEWS-006",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 58.0,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "'I'm a dreamer' - Fabregas' rise from Arsenal teenager to exciting coach"
+      },
+      {
+        "id": "ERR-NEWS-007",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 76.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Analysis: Trump reignites Iran war and readies for fight with Congress"
+      },
+      {
+        "id": "ERR-NEWS-008",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 68.6,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Download now"
+      },
+      {
+        "id": "ERR-NEWS-009",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 87.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "My family received death threats - Calvert-Lewin"
+      },
+      {
+        "id": "ERR-NEWS-011",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 75.8,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "'Elbows up': How Carney's Canada is pushing back against Trump"
+      },
+      {
+        "id": "ERR-NEWS-012",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 83.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Paul Mescal and Denzel Washington star in Ridley Scott’s epic sequel"
+      },
+      {
+        "id": "ERR-NEWS-013",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 74.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Raducanu helps GB win on her return from injury"
+      },
+      {
+        "id": "ERR-NEWS-014",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 92.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Truck explosion in New York City injures eight people"
+      },
+      {
+        "id": "ERR-NEWS-017",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 61.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Storm Eric brings snow and ice for parts of the UK"
+      },
+      {
+        "id": "ERR-NEWS-018",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 67.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Will I get the £100 energy payment and when will I receive it?"
+      },
+      {
+        "id": "ERR-NEWS-019",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 73.8,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "The sidearm men - meet England's secret weapons"
+      },
+      {
+        "id": "ERR-NEWS-020",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 80.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Burnham urged alternative to Iran strikes in Trump call, No 10 says"
+      },
+      {
+        "id": "ERR-NEWS-021",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 97.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Inside the Havana shipyard targeted by US strikes"
+      },
+      {
+        "id": "ERR-NEWS-022",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 53.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Can the food we eat boost our mood?"
+      },
+      {
+        "id": "ERR-NEWS-023",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 82.0,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Nigel Farage marries long-term partner Laure Ferrari"
+      },
+      {
+        "id": "ERR-NEWS-024",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 62.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Traitors series 5 reviews: 'A delightfully chaotic start' but is novelty 'wearing off'?"
+      },
+      {
+        "id": "ERR-NEWS-025",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 56.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "We're hearing sirens and seeing flares: BBC reporter in Jerusalem"
+      },
+      {
+        "id": "ERR-NEWS-026",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 89.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Moyes 'knows Everton DNA' - but can he stop their slump?"
+      },
+      {
+        "id": "ERR-NEWS-027",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 95.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Pine martens spotted in Glasgow as species recovers from near extinction"
+      },
+      {
+        "id": "ERR-NEWS-028",
+        "category": "news",
+        "source": "bbc_news",
+        "label": "Fake",
+        "confidence": 63.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Myanmar rings in new year with Rain, the biggest K-pop act to perform since the coup"
+      },
+      {
+        "id": "ERR-NEWS-031",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 67.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "How climate change is complicating lending to some of the world’s poorest"
+      },
+      {
+        "id": "ERR-NEWS-032",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 64.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Leaking urine when exercising is seen as a ‘fact of life’ for many women. It doesn’t have to be"
+      },
+      {
+        "id": "ERR-NEWS-033",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 70.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Lagos and Nairobi are emerging fashion cities. Where do designers find their inspiration?"
+      },
+      {
+        "id": "ERR-NEWS-034",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 67.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "US and Israel strikes on Iran mean the war will go on for a long time, and at great cost"
+      },
+      {
+        "id": "ERR-NEWS-036",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 68.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "AI reached new heights last year. Here are 4 expert predictions for what will happen in 2027"
+      },
+      {
+        "id": "ERR-NEWS-037",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 65.0,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "From praise-singers to hypemen: how Nigeria turned flattery into a business"
+      },
+      {
+        "id": "ERR-NEWS-041",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 74.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Is it possible to slow or reverse aging? When it comes to your heart, the answer is yes"
+      },
+      {
+        "id": "ERR-NEWS-043",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 62.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Cuba strikes underline a Trump return to quasi-feudal imperialism in Latin America"
+      },
+      {
+        "id": "ERR-NEWS-044",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 59.5,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "I’m a weight loss doctor, and here are 5 myths I wish my patients would ignore – and 1 thing I always recommend"
+      },
+      {
+        "id": "ERR-NEWS-046",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 78.5,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Can a bellbird really kill a gum tree? Amazingly, the answer is yes (with some help)"
+      },
+      {
+        "id": "ERR-NEWS-047",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 51.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "What will you read on the beach this summer? 6 expert readers share their book piles"
+      },
+      {
+        "id": "ERR-NEWS-050",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 79.6,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "How long will I live, doc? AI may one day tell you"
+      },
+      {
+        "id": "ERR-NEWS-054",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 51.0,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "When it comes to AI in health care, some say the future looks utopian. Others see a darker world"
+      },
+      {
+        "id": "ERR-NEWS-055",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 69.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Is AI good for our mental health or making it worse?"
+      },
+      {
+        "id": "ERR-NEWS-056",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 54.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "The medium is the monster: how the video tape became a trope of the horror genre"
+      },
+      {
+        "id": "ERR-NEWS-057",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 61.8,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "How a word for loneliness became a rallying point for misogyny"
+      },
+      {
+        "id": "ERR-NEWS-058",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 63.6,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Why some people think a Brazilian made the first powered flight instead of the Wright brothers"
+      },
+      {
+        "id": "ERR-NEWS-059",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 76.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "How AI fake news can shape our health system – if we let it"
+      },
+      {
+        "id": "ERR-NEWS-060",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Fake",
+        "confidence": 81.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Australia’s first bushranger was a Black convict. Why isn’t he part of the legend?"
+      },
+      {
+        "id": "ERR-NEWS-062",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 64.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Maharashtra to set up medicine warehouses with cold-chain facilities in 20 districts, including Mumbai"
+      },
+      {
+        "id": "ERR-NEWS-064",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 74.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "West Asia strife: Several flights between Kochi and UAE cancelled"
+      },
+      {
+        "id": "ERR-NEWS-066",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 84.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Karnataka government will act against private finance companies that harass farmers: Minister"
+      },
+      {
+        "id": "ERR-NEWS-069",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 55.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "PM expresses concern over renewed West Asia attacks, to chair Cabinet committee meeting"
+      },
+      {
+        "id": "ERR-NEWS-071",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 63.6,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "22 streets in Perambur, Vyasarpadi to get a ₹42-cr. makeover in six months"
+      },
+      {
+        "id": "ERR-NEWS-074",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 84.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "I.K. Amitha: The forgotten pioneer of the watch industry from Karnataka"
+      },
+      {
+        "id": "ERR-NEWS-076",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 80.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "CBI arrests three Union Bank of India officials in bribery case"
+      },
+      {
+        "id": "ERR-NEWS-079",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 86.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "2 security guards injured in 'explosion' at cultural institute in Patna"
+      },
+      {
+        "id": "ERR-NEWS-080",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Fake",
+        "confidence": 76.8,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "NIA arrests key accused in Manipur ethnic violence from Odisha’s Angul"
+      },
+      {
+        "id": "ERR-OP-001",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Fake",
+        "confidence": 72.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "In praise of imperfection"
+      },
+      {
+        "id": "ERR-OP-004",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Fake",
+        "confidence": 51.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Building a stronger foundation for IAF pilot training"
+      },
+      {
+        "id": "ERR-OP-007",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Fake",
+        "confidence": 68.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "A cow protection Bill that misses the bigger picture"
+      },
+      {
+        "id": "ERR-OP-009",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Fake",
+        "confidence": 53.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "The stakes in relocation of Tihar jail"
+      },
+      {
+        "id": "ERR-OP-014",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Fake",
+        "confidence": 52.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "The road ahead for India along the LAC"
+      },
+      {
+        "id": "ERR-OP-016",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Fake",
+        "confidence": 90.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "False flag: On the restrictions on OCI cardholders"
+      },
+      {
+        "id": "ERR-OP-017",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Fake",
+        "confidence": 50.6,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Is overseas education still worth the investment?"
+      },
+      {
+        "id": "ERR-OP-018",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Fake",
+        "confidence": 50.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Ties in turmoil: on India-Bangladesh ties"
+      },
+      {
+        "id": "ERR-OP-024",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Fake",
+        "confidence": 58.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Back from the border: on Sheikh Hasina’s bid to return to Bangladesh"
+      },
+      {
+        "id": "ERR-OP-032",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Fake",
+        "confidence": 52.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Intended consequences: on States, welfare and the SIR"
+      },
+      {
+        "id": "ERR-OP-033",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Fake",
+        "confidence": 61.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "New openings: on the Ladakh vote"
+      },
+      {
+        "id": "ERR-OP-034",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Fake",
+        "confidence": 80.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Confront the bully: On the U.S. attack on Cuba"
+      },
+      {
+        "id": "ERR-OP-036",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Fake",
+        "confidence": 58.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Collective failure: on the Donald Trump-hosted G-20 summit"
+      },
+      {
+        "id": "ERR-OP-039",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Fake",
+        "confidence": 85.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Safety undermined: on the Chinakuri mine disaster"
+      },
+      {
+        "id": "ERR-OP-041",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 53.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Why are we attracted to people older or younger than us?"
+      },
+      {
+        "id": "ERR-OP-042",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 69.6,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Madam Sir: How ‘Babita Singh Reporting’ shows the balancing act of women cops"
+      },
+      {
+        "id": "ERR-OP-043",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 89.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Column by Devdutt Pattanaik | Who made Hinduism vegetarian?"
+      },
+      {
+        "id": "ERR-OP-044",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 71.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Column by Devdutt Pattanaik | The betel leaf’s Indian makeover"
+      },
+      {
+        "id": "ERR-OP-045",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 71.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Satire | My son has questions"
+      },
+      {
+        "id": "ERR-OP-047",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 77.8,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Satire | Going to Jantar Mantar"
+      },
+      {
+        "id": "ERR-OP-049",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 72.8,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Anti-talk shows: How YouTube reinvented the celebrity interview"
+      },
+      {
+        "id": "ERR-OP-050",
+        "category": "opinion",
+        "source": "the_hindu_columns",
+        "label": "Fake",
+        "confidence": 78.8,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Steve Smith returns to South Africa: Between the deed and the redemption falls the shadow"
+      },
+      {
+        "id": "ERR-OP-051",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 87.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Trump Thinks He Can Break Cuba. He’s Wrong."
+      },
+      {
+        "id": "ERR-OP-053",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 93.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Michelle Cottle’s Winners and Losers of 2026"
+      },
+      {
+        "id": "ERR-OP-054",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 75.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Who Will Keep Us Out of World War III?"
+      },
+      {
+        "id": "ERR-OP-055",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 81.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Unemployment Stats Look Good. Why Aren’t People Getting Raises?"
+      },
+      {
+        "id": "ERR-OP-056",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 69.5,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Historic Preservation Can Help Solve the Housing Crisis"
+      },
+      {
+        "id": "ERR-OP-057",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 91.0,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "We Know What Stops Crime. Democrats Need to Do It."
+      },
+      {
+        "id": "ERR-OP-058",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 64.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Trump’s Attack on Cuba Is Illegal and Undisciplined"
+      },
+      {
+        "id": "ERR-OP-059",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 51.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "We Already Know How to Open Cuba"
+      },
+      {
+        "id": "ERR-OP-060",
+        "category": "opinion",
+        "source": "nyt_opinion",
+        "label": "Fake",
+        "confidence": 63.0,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Trump’s Strikes on Cuba Are a Cold War Trap"
+      }
+    ],
+    "non_satire_on_satire": [
+      {
+        "id": "ERR-SAT-001",
+        "category": "satire",
+        "source": "the_onion",
+        "label": "Fake",
+        "confidence": 67.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Pros And Cons Of Fossil Fuels"
+      },
+      {
+        "id": "ERR-SAT-004",
+        "category": "satire",
+        "source": "the_onion",
+        "label": "Real",
+        "confidence": 57.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of factual reporting.",
+        "title": "Trump Demands Cuba Explain Why He Just Bombed Them"
+      },
+      {
+        "id": "ERR-SAT-005",
+        "category": "satire",
+        "source": "the_onion",
+        "label": "Fake",
+        "confidence": 58.0,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Americans Make New Year’s Resolutions"
+      },
+      {
+        "id": "ERR-SAT-006",
+        "category": "satire",
+        "source": "the_onion",
+        "label": "Real",
+        "confidence": 54.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of factual reporting.",
+        "title": "Woman Locked Out Of Parents’ HBO Figures She Might As Well Hop On ‘Harry Potter’ Boycott"
+      },
+      {
+        "id": "ERR-SAT-010",
+        "category": "satire",
+        "source": "the_onion",
+        "label": "Fake",
+        "confidence": 93.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Tips For Taking Care Of Your Cat"
+      },
+      {
+        "id": "ERR-SAT-021",
+        "category": "satire",
+        "source": "the_chaser",
+        "label": "Real",
+        "confidence": 90.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of factual reporting.",
+        "title": "Drownings spike as Jess Wilson removes all red and yellow flags"
+      },
+      {
+        "id": "ERR-SAT-022",
+        "category": "satire",
+        "source": "the_chaser",
+        "label": "Fake",
+        "confidence": 72.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Sydney to Hobart interrupted by drowning streaker"
+      },
+      {
+        "id": "ERR-SAT-023",
+        "category": "satire",
+        "source": "the_chaser",
+        "label": "Fake",
+        "confidence": 73.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Trump vetoes Santa’s Naughty and Nice list"
+      },
+      {
+        "id": "ERR-SAT-024",
+        "category": "satire",
+        "source": "the_chaser",
+        "label": "Fake",
+        "confidence": 75.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Cummins seriously considering ducking to Bunnings this morning"
+      },
+      {
+        "id": "ERR-SAT-028",
+        "category": "satire",
+        "source": "the_chaser",
+        "label": "Real",
+        "confidence": 52.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of factual reporting.",
+        "title": "Christmas cancelled after data breach hits Santa’s naughty and nice list"
+      },
+      {
+        "id": "ERR-SAT-029",
+        "category": "satire",
+        "source": "the_chaser",
+        "label": "Fake",
+        "confidence": 84.5,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Millions impacted after Lil’ Susie’s Lemonade is hacked"
+      },
+      {
+        "id": "ERR-SAT-030",
+        "category": "satire",
+        "source": "the_chaser",
+        "label": "Fake",
+        "confidence": 52.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Pauline defends giving beer to big clumsy animal, “Barnaby was really thirsty”"
+      },
+      {
+        "id": "ERR-SAT-031",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 86.1,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "CORRECTION: Grandma Just Died"
+      },
+      {
+        "id": "ERR-SAT-032",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 93.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "The Abysmal State Of America’s Schools: This Teacher Has To Demonstrate Condom Use On A 30-Year-Old Banana"
+      },
+      {
+        "id": "ERR-SAT-033",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 85.4,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Hard To Watch: President Trump Has Started Waving Like He’s Deboarding Air Force One Every Time He Steps Out Of The Bathroom"
+      },
+      {
+        "id": "ERR-SAT-034",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 56.7,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Did ‘Sesame Street’ Go Too Far When A Scientist Vivisected Grover And Used What He Learned To Develop A Powerful New Anti-Itch Cream To Teach Kids That The Suffering Of An Individual Is Worth It If It Benefits The Greater Good?"
+      },
+      {
+        "id": "ERR-SAT-035",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 88.3,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "God Help This Generation: Kids Are Asking ChatGPT What Windshield Wiper Fluid Tastes Like Instead Of Just Sneaking Into The Garage And Taking A Swig Of Some"
+      },
+      {
+        "id": "ERR-SAT-036",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 68.8,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Compassionate Innovation: This Shelter Is Increasing Pet Adoptions By Claiming The Animals Slept With Celebrities"
+      },
+      {
+        "id": "ERR-SAT-037",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 74.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Never A Dull Moment: Grandma Somehow Got Mixed In With The Thanksgiving Leftovers"
+      },
+      {
+        "id": "ERR-SAT-038",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 57.9,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Not Buying It Anymore: Every Family Gathering For The Past 9 Years Has Been Framed As Potentially Grandma’s Last"
+      },
+      {
+        "id": "ERR-SAT-039",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 79.2,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "An Amazing Gift: This Man Can Point Out What’s Problematic About Even The Most Well-Meaning And Benign Things"
+      },
+      {
+        "id": "ERR-SAT-040",
+        "category": "satire",
+        "source": "clickhole",
+        "label": "Fake",
+        "confidence": 87.6,
+        "method": "Multilingual transformer",
+        "reason": "The multilingual language model found wording and structure that are typical of misinformation.",
+        "title": "Heartbreaking: This Man Who Just Accidentally Walked In The Background Of A TikTok A Teen Was Filming Is Hoping He Looked Stupid Enough To Go Viral, Quit His Job, Become An Influencer, Appear On A C-Tier Reality Dating Show, Turn That Into A Podcast About The Experience, Then Die Of A Rare Ozempic Complication In 2032"
+      }
+    ],
+    "satire_on_news_or_opinion": [
+      {
+        "id": "ERR-NEWS-035",
+        "category": "news",
+        "source": "the_conversation",
+        "label": "Satire",
+        "confidence": 56.8,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "Are you cheering them on or driving them crazy? How to support someone’s goals without becoming the person they avoid"
+      },
+      {
+        "id": "ERR-NEWS-061",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Satire",
+        "confidence": 71.8,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "High Court revives 1988 case against Rajasthan BJP president, 28 others"
+      },
+      {
+        "id": "ERR-NEWS-068",
+        "category": "news",
+        "source": "the_hindu_national",
+        "label": "Satire",
+        "confidence": 95.0,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "BMRDA launches app to verify approved layouts, plots before purchase"
+      },
+      {
+        "id": "ERR-OP-008",
+        "category": "opinion",
+        "source": "the_hindu_opinion",
+        "label": "Satire",
+        "confidence": 95.0,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "Reflections on women’s reservation"
+      },
+      {
+        "id": "ERR-OP-026",
+        "category": "opinion",
+        "source": "the_hindu_editorial",
+        "label": "Satire",
+        "confidence": 57.9,
+        "method": "System 1 gatekeeper (satire check)",
+        "reason": "The text looks like satire or parody. Satire is not a factual claim, so the app does not label it Real or Fake.",
+        "title": "Ports in a storm: on Sagarmala 2.0"
+      }
+    ]
+  },
+  "latency_ms": {
+    "mean": 19.55,
+    "p50": 7.14,
+    "p95": 10.9,
+    "total": 3519.19
+  },
+  "run_meta": {
+    "mode": "run-detector",
+    "web": false,
+    "agent": null,
+    "offline": false,
+    "subset": false,
+    "selected_ids": null,
+    "sample_per_category": null,
+    "sample_seed": null,
+    "resumed_predictions": 0,
+    "dataset_sha256": "657118b8b6f34dcb82c8d520c12c373b0ad0874ffe8da11fe2f55f2aac65fd1d",
+    "started_at": "2027-01-02T09:37:49Z",
+    "finished_at": "2027-01-02T09:37:52Z",
+    "note": "Frozen error-rate probe run; not the v1.0 release gate.",
+    "models": {
+      "fnd_version": "0.3.0",
+      "python": "3.14.10",
+      "platform": "Linux-7.4.0-1-omarchy-x86_64-with-glibc2.44",
+      "transformer_model": "hamzab/roberta-fake-news-classification",
+      "transformer_enabled": true,
+      "nli_enabled": true,
+      "nli_model": "cross-encoder/nli-deberta-v3-xsmall",
+      "multilingual_enabled": true,
+      "multilingual_nli_model": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "multilingual_transformer_model": ".cache/multilingual-verdict",
+      "multilingual_transformer_english": true,
+      "multilingual_transformer_temperature": 0.0,
+      "satire_transformer_model": ".cache/satire-transformer",
+      "web_check": false,
+      "offline": false,
+      "hf_offline": true,
+      "ai_check": false,
+      "legacy_enabled": false,
+      "agent_enabled": false,
+      "agent": null,
+      "run_started_at": "2027-01-02T09:37:49Z"
+    }
+  },
+  "run_name": "2027-01-02-claim-safe",
+  "dataset_sha256": "657118b8b6f34dcb82c8d520c12c373b0ad0874ffe8da11fe2f55f2aac65fd1d",
+  "manifest_sha256": "657118b8b6f34dcb82c8d520c12c373b0ad0874ffe8da11fe2f55f2aac65fd1d"
+}
